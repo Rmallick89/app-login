@@ -3464,10 +3464,11 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 @media (prefers-reduced-motion: reduce) { .shs-link { transition: none; } }
 </style>
 <!-- ▲ PAGE · share-sheet -->
-<!-- ▼ COMPONENT · hamburger-menu v1.4.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.css — do not edit here -->
+<!-- ▼ COMPONENT · hamburger-menu v1.5.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.css — do not edit here -->
 <style data-component="hamburger-menu">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.4.0
+   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.5.0
+   v1.5.0 (user 2026-12-09) · options one DS step smaller: label Body / md 14 → Body / sm 12 · icon size.icon.lg 20 → md 16 · chevron md 16 → sm 14 (rows unchanged)
    v1.4.0 (user 2026-12-09) · View profile in the app's black (the buttons atom's Primary: surface.inverse.base), a little wider (sides 22 → 30)
    v1.3.0 (user 2026-12-09) · profile block: sits lower (top 20 → 32), photo 25 % smaller (72 → 54), View profile pill wider (side padding 12 → 22)
    v1.2.0 (user 2026-12-09) · more room between the options: rows 52 → 60 (12 above / below), 52 on screens up to 680 tall
@@ -3695,7 +3696,7 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
 .hm-row {
   display: flex; align-items: center; gap: var(--hm-spacing-inline-lg); width: 100%;
   padding: var(--hm-row-py) var(--hm-spacing-inset-lg); border-radius: var(--hm-row-radius);
-  font: var(--hm-weight-semibold) var(--hm-body-md-size)/var(--hm-body-md-lh) var(--hm-typeface-brand);   /* Body / md 14 (v1.1.0, was Body / lg 16) */
+  font: var(--hm-weight-semibold) var(--hm-body-sm-size)/var(--hm-body-sm-lh) var(--hm-typeface-brand);   /* Body / sm 12 (v1.5.0; v1.1.0 Body / md 14; v1.0 Body / lg 16) */
   transition: background-color 120ms ease;
 }
 /* v1.1.0 · the separator between two options — the onboarding sheets' soft line (combo box v4.6.0 `data-combo-divided`,
@@ -3713,12 +3714,12 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
 @media (hover: hover) { .hm-row:hover { background: var(--hm-surface-neutral-state-hover); } }
 .hm-ico {
   display: grid; place-items: center; flex: none; border-radius: var(--hm-radius-full);
-  width: calc(var(--hm-icon-lg) + 2 * var(--hm-spacing-inset-md)); height: calc(var(--hm-icon-lg) + 2 * var(--hm-spacing-inset-md));   /* 36 = icon 20 + 8 · 2 */
+  width: calc(var(--hm-icon-lg) + 2 * var(--hm-spacing-inset-md)); height: calc(var(--hm-icon-lg) + 2 * var(--hm-spacing-inset-md));   /* 36 = 20 + 8 · 2 — the disc keeps its size (v1.5.0) so the rows stay 60 */
   background: var(--hm-surface-neutral-base); color: var(--hm-content-neutral-brand);
 }
-.hm-ico svg { width: var(--hm-icon-lg); height: var(--hm-icon-lg); }
+.hm-ico svg { width: var(--hm-icon-md); height: var(--hm-icon-md); }   /* size.icon.md 16 (v1.5.0, was lg 20) */
 .hm-label { flex: 1; min-width: 0; }
-.hm-row > svg { width: var(--hm-icon-md); height: var(--hm-icon-md); color: var(--hm-content-neutral-faded); }
+.hm-row > svg { width: var(--hm-icon-sm); height: var(--hm-icon-sm); color: var(--hm-content-neutral-faded); }   /* chevron size.icon.sm 14 (v1.5.0, was md 16) */
 
 /* ── 4 · App version ───────────────────────────────────────────────── */
 .hm-ver { margin: var(--hm-spacing-stack-md) 0 0; text-align: center; font: var(--hm-weight-medium) var(--hm-body-sm-size)/var(--hm-body-sm-lh) var(--hm-typeface-brand); color: var(--hm-content-neutral-muted); }
@@ -5901,10 +5902,10 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
 })(window);
 </script>
 <!-- ▲ COMPONENT · nav-card -->
-<!-- ▼ COMPONENT · hamburger-menu v1.4.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.js — do not edit here -->
+<!-- ▼ COMPONENT · hamburger-menu v1.5.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.js — do not edit here -->
 <script data-component="hamburger-menu">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.4.0
+   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.5.0
    Pair with hamburger-menu.css — and load the bottom-sheet component's CSS first: the menu uses ITS scrim
    (`.bs-scrim`) and status-bar strip (`.bs-statusbar`), so the page dims exactly as under a bottom sheet.
    Zero dependencies (ShineSheet / ShineTopBar are not needed, only bottom-sheet.css). No build step.
@@ -5957,7 +5958,7 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
   'use strict';
   if (global.ShineHamburgerMenu) return;
   var doc = global.document;
-  var VERSION = '1.4.0';
+  var VERSION = '1.5.0';
 
   /* icons — verbatim from the icons atom (App-components/atoms/icons/icons.json).
      Alerts · Company · Settings use stand-ins until a bell, a building and a gear are added to the atom. */
