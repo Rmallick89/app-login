@@ -21,6 +21,13 @@
   })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<script data-ios-nozoom>
+  (function () {
+    var iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var m = document.querySelector('meta[name="viewport"]');
+    if (iOS && m && !/maximum-scale/.test(m.content)) m.content += ', maximum-scale=1';
+  })();
+</script>
 <meta name="theme-color" content="#FAF9F6" />
 <!-- SHINE APP · LOGGED-IN HOMEPAGE (dashboard) — App-login/App Dashboard/
      Carved from the mobile view (≤768px) of homepage-login.html: same markup, styles and behaviour for
@@ -4677,10 +4684,11 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
 }
 </style>
 <!-- ▲ COMPONENT · hamburger-menu -->
-<!-- ▼ COMPONENT · web-view v1.0.0 · verbatim copy of App-components/Modals/web-view/web-view.css — do not edit here -->
+<!-- ▼ COMPONENT · web-view v1.2.0 · verbatim copy of App-components/Modals/web-view/web-view.css — do not edit here -->
 <style data-component="web-view">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · IN-APP WEB VIEW  (app component · App-login · Modals)      v1.0.0
+   SHINE · IN-APP WEB VIEW  (app component · App-login · Modals)      v1.2.0
+   v1.2.0 (user 2026-12-09) · the ⋮ sheet: an options list in the app's list-sheet look — Copy link · Open in browser
    Opens a web page inside the app (like Instagram's in-app browser) — the user's pick, 2026-12-09: sample 3 "App screen",
    refined: it slides in from the right like any app screen · the bar: ← back (36 Muted pill, 16 icon) · the page title
    (Body / md bold 14) with the site under it (Body / sm 12) · ⋮ → the bottom sheet with Copy link · Share · Open in
@@ -4688,7 +4696,7 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
    First use: the hamburger menu's Jobseeker Services and Courses → https://learning.shine.com/.
 
    • Pair with web-view.js (ShineWebView) — it builds the markup into <body>; nothing to paste.
-   • Needs the bottom-sheet component (bottom-sheet.css + .js) for the ⋮ actions sheet — load it first.
+   • Needs the bottom-sheet component (bottom-sheet.css + .js) for the ⋮ options sheet — load it first.
    • Token layer `--wv-*` mirrors design-system/DESIGN-SYSTEM.md; rules use semantic tokens only.
    • Closed = [hidden]. Inside the Android app (html.in-app) the top safe area is ignored, as in the bottom sheet.
    ═══════════════════════════════════════════════════════════════════════ */
@@ -4710,6 +4718,8 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
   --wv-surface-neutral-raised: var(--wv-p-white);         /* the page area                                       */
   --wv-surface-neutral-muted: var(--wv-p-cn-100);         /* the Muted icon pill (buttons atom)                   */
   --wv-surface-neutral-state-pressed: var(--wv-p-cn-200);
+  --wv-surface-neutral-state-hover: var(--wv-p-cn-100);    /* an option row, hover / pressed (as the list rows)       */
+  --wv-content-status-positive: #027A48;                  /* green-700 — the ✓ after Copy link                      */
   --wv-surface-brand-intense: var(--wv-p-brand-500);      /* the loading line                                    */
   --wv-stroke-neutral-base: var(--wv-p-cn-200);           /* the soft separator in the actions sheet             */
   --wv-stroke-neutral-muted: var(--wv-p-cn-100);          /* the bar's bottom hairline                           */
@@ -4727,13 +4737,13 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
   --wv-spacing-inline-sm: 4px; --wv-spacing-inline-md: 8px; --wv-spacing-inline-lg: 12px;
 
   /* SIZE — §2.4 */
-  --wv-radius-full: 1024px;
+  --wv-radius-full: 1024px; --wv-radius-md: 8px;   /* size.radius.md — an option row (the list rows' radius) */
   --wv-stroke-thin: 1px; --wv-stroke-thick: 2px;
   --wv-icon-xs: 12px; --wv-icon-md: 16px; --wv-icon-lg: 20px;
+  --wv-row-py: 24px;             /* above / below an option — the list rows' 24 (rows 68)               */
   --wv-pill: 36px;               /* the back / ⋮ pill (user 2026-12-09: 40 → 36) — 48 touch area kept */
   --wv-bar-h: 56px;              /* the bar under the status bar                                       */
   --wv-progress-h: 2px;          /* the loading line — "very thin" (user)                              */
-  --wv-row-h: 56px;              /* an action row in the sheet                                         */
 
   /* motion — the sheet's easing; slide in 300 · out 260; loading line creeps to 90 % over 8 s */
   --wv-ease: cubic-bezier(.32,.72,0,1);
@@ -4751,6 +4761,8 @@ html.in-app .wv { --wv-safe-top: 0px; }
   --wv-surface-neutral-raised: var(--wv-p-cn-800);
   --wv-surface-neutral-muted: var(--wv-p-cn-900);
   --wv-surface-neutral-state-pressed: var(--wv-p-cn-600);
+  --wv-surface-neutral-state-hover: var(--wv-p-cn-700);
+  --wv-content-status-positive: #34D77F;
   --wv-stroke-neutral-base: var(--wv-p-cn-700);
   --wv-stroke-neutral-muted: var(--wv-p-cn-700);
   --wv-stroke-neutral-focus: var(--wv-p-brand-300);
@@ -4807,19 +4819,827 @@ html.wv-lock, html.wv-lock body { overflow: hidden !important; }
 .wv-skel i { display: block; border-radius: 12px; background: linear-gradient(90deg, var(--wv-p-cn-100) 0%, var(--wv-p-cn-50) 50%, var(--wv-p-cn-100) 100%); background-size: 200% 100%; animation: wvShim 1.4s linear infinite; }
 @keyframes wvShim { to { background-position: -200% 0; } }
 
-/* 3 · the ⋮ sheet (bottom-sheet component · title bar · Medium) — rows with the onboarding sheets' soft separator */
+/* 3 · the ⋮ options sheet (v1.2.0) — the bottom-sheet component as the app's list sheets use it (the Sort sheet): title bar ·
+   Medium · floating close · no bottom section. Its rows are the combo-box list rows (the onboarding / Sort lists):
+   68 tall (24 above / below), Body / md medium, a 20 leading glyph 12 from the text, pulled 8 into the gutter so the
+   glyph sits on the 24 edge, radius 8, hover / pressed surface.neutral-state.hover, and the soft separator between rows. */
 .bs.wv-sheet, .bs-scrim:has(+ .wv-sheet) { --bs-z: 120; }   /* above the web view */
-.wv-acts { display: flex; flex-direction: column; margin: 0; padding: 0 0 var(--wv-spacing-inset-md); list-style: none; }
-.wv-act { position: relative; display: flex; align-items: center; gap: var(--wv-spacing-inline-lg); width: 100%; min-height: var(--wv-row-h);
-  margin: 0; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent;
-  font: var(--wv-weight-semibold) var(--wv-body-md-size)/var(--wv-body-md-lh) var(--wv-typeface-brand); color: var(--wv-content-neutral-base); }
+.wv-acts { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.wv-act {
+  position: relative; display: flex; align-items: center; gap: var(--wv-spacing-inline-lg); box-sizing: border-box;
+  width: calc(100% + 2 * var(--wv-spacing-inset-md)); margin: 0 calc(-1 * var(--wv-spacing-inset-md));
+  padding: var(--wv-row-py) var(--wv-spacing-inset-md); border: 0; border-radius: var(--wv-radius-md); background: none;
+  font: var(--wv-weight-medium) var(--wv-body-md-size)/var(--wv-body-md-lh) var(--wv-typeface-brand); color: var(--wv-content-neutral-base);
+  text-align: left; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 120ms ease;
+}
 .wv-act svg { display: block; flex: none; width: var(--wv-icon-lg); height: var(--wv-icon-lg); color: var(--wv-content-neutral-muted); }
-.wv-acts > li + li .wv-act::before { content: ""; position: absolute; top: 0; left: 4%; right: 4%; height: var(--wv-stroke-thin); pointer-events: none;
-  background: linear-gradient(90deg, transparent, var(--wv-stroke-neutral-base) 18%, var(--wv-stroke-neutral-base) 82%, transparent); }
+.wv-act:active { background: var(--wv-surface-neutral-state-hover); }
+@media (hover: hover) { .wv-act:hover { background: var(--wv-surface-neutral-state-hover); } }
+.wv-act:focus-visible { outline: var(--wv-stroke-thick) solid var(--wv-stroke-neutral-focus); outline-offset: -2px; }
+.wv-acts > li + li .wv-act::after {                      /* the soft separator — combo box v4.6.0 `data-combo-divided` */
+  content: ""; position: absolute; top: 0; left: 4%; right: 4%; height: var(--wv-stroke-thin); pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--wv-stroke-neutral-base) 18%, var(--wv-stroke-neutral-base) 82%, transparent);
+}
+.wv-act [data-icon="ic_check-outline"] { display: none; color: var(--wv-content-status-positive); }
+.wv-act.is-copied [data-icon="ic_copy-outline"] { display: none; }
+.wv-act.is-copied [data-icon="ic_check-outline"] { display: block; }
+.wv-status { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 @media (prefers-reduced-motion: reduce) { .wv, .wv * { transition-duration: 1ms !important; animation: none !important; } }
 </style>
 <!-- ▲ COMPONENT · web-view -->
+<!-- ▼ COMPONENT · badges v1.0.0 · verbatim copy of App-components/atoms/badges/badges.css — do not edit here -->
+<style data-component="badges">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · BADGES  (app component · App-components · atoms/)          v1.0.0
+   A small, read-only status label — "Actively hiring", "Applied", "Expired", "+10" — on a card, a row or beside a
+   title. Design-system A.04 Badge (component-system.md), sized on the tags atom's scale (user, 2026-11-03: study the
+   tags' sizes, then build badges and pills): the tags run 40 · 36 · 32 · 28, the badges carry on below them in the
+   same 4-step — 24 · 20 · 16 — so a badge always reads smaller than a tag. Semantic tokens only, light and dark.
+
+     ( ● Actively hiring )    ( ✓ Applied )    ( Early applicant )    ( +22 ↑ )
+       [dot] label              [icon] label      label                  label [icon]
+       lg 24 · md 20 (default) · sm 16 tall · fully round · Label / md 12 bold (sm: Label / sm 10)
+
+   Classes
+     .badge                         base — always (md by default; neutral when no intent is given)
+     .badge--lg | --md | --sm       size
+     Intent (meaning)    .badge--brand · --positive · --negative · --notice · --neutral
+     Decorative (category only, never a status)   .badge--pink · --violet · --aqua · --cyan · --lime · --ey (electric yellow)
+     .badge-dot                     a dot before the label — it pulses: only for live states ("Actively hiring")
+     .badge-dot--static             the same dot, still (a quiet marker)
+     svg                            an icons-atom icon, before or after the label (currentColor, sized per size)
+   States: none. A badge is not a control — no hover, focus or press (A.04). To make a label tappable, use a chip / button.
+   The fill is the badge — no edge, no shadow.
+
+   ▶ BEFORE CHANGING IT: read README.md here and component-system.md A.04. Semantic tokens only.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.badge {
+  /* COLOUR — DESIGN-SYSTEM.md §2.2 (light) · intent */
+  --bdg-brand-bg: #EBF0FF;       --bdg-brand-fg: #0B3FCC;         /* surface.brand.brand-subtle · content.neutral.brand */
+  --bdg-pos-bg: #EAFAF0;         --bdg-pos-fg: #027A48;           /* surface.status.positive-subtle · content.status.positive */
+  --bdg-neg-bg: #FEF2F2;         --bdg-neg-fg: #B42318;           /* surface.status.negative-subtle · content.status.negative */
+  --bdg-notice-bg: #FFF4ED;      --bdg-notice-fg: #A35A04;        /* surface.status.notice-subtle · content.status.notice */
+  --bdg-neutral-bg: #EEF1F5;     --bdg-neutral-fg: #0D1117;       /* surface.neutral.muted · content.neutral.base */
+  /* · decorative (categories) */
+  --bdg-pink-bg: #FCE7F3;        --bdg-pink-fg: #BE185D;          /* surface.decorative.pink-subtle · content.decorative.pink */
+  --bdg-violet-bg: #F3EEFE;      --bdg-violet-fg: #6F46E0;        /* surface.decorative.violet-subtle · content.decorative.violet */
+  --bdg-aqua-bg: #CCFBEE;        --bdg-aqua-fg: #0F766A;          /* surface.decorative.aqua-subtle · content.decorative.aqua */
+  --bdg-cyan-bg: #CFFAFE;        --bdg-cyan-fg: #0E7490;          /* surface.decorative.cyan-subtle · content.decorative.cyan */
+  --bdg-lime-bg: #EBFFB0;        --bdg-lime-fg: #56770B;          /* surface.decorative.lime-subtle · content.decorative.lime */
+  --bdg-ey-bg: #FFFCC0;          --bdg-ey-fg: #5F5200;            /* surface.decorative.electric-yellow-subtle · content.decorative.electric-yellow */
+  /* SIZE · SPACE · TYPE — §2.1 / §2.3 / §2.4 (md) */
+  --bdg-h: 20px;                 /* unit/20 — a 12 label + 4 + 4 (A.04 md) */
+  --bdg-px: 8px;                 /* spacing.inset.md */
+  --bdg-gap: 4px;                /* spacing.inline.sm — dot / icon ↔ label */
+  --bdg-fs: 12px;                /* Label / md */
+  --bdg-ic: 12px;                /* size.icon.xs */
+  --bdg-dot: 6px;                /* unit/6 */
+  --bdg-halo: 3px;               /* elevation.halo.* (proposed, A.04) — the dot's ring, 18 % of the badge colour */
+  --bdg-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;   /* typeface.family.brand */
+  --_bg: var(--bdg-neutral-bg); --_fg: var(--bdg-neutral-fg);
+
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--bdg-gap);
+  max-width: 100%; min-width: 0; height: var(--bdg-h); padding: 0 var(--bdg-px); border-radius: 1024px;   /* size.radius.full */
+  background: var(--_bg); color: var(--_fg);
+  font: 700 var(--bdg-fs)/var(--bdg-fs) var(--bdg-font); letter-spacing: 0;                              /* Label · bold */
+  white-space: nowrap; vertical-align: middle; cursor: default; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+}
+.badge *, .badge *::before, .badge *::after { box-sizing: border-box; }
+.badge > svg { display: block; flex: none; width: var(--bdg-ic); height: var(--bdg-ic); color: currentColor; }
+
+/* sizes — on the tags' 4-step: tags 40 · 36 · 32 · 28 → badges 24 · 20 · 16 */
+.badge--lg { --bdg-h: 24px; --bdg-px: 10px; --bdg-fs: 12px; --bdg-ic: 14px; --bdg-dot: 6px; }   /* unit/24 · unit/10 · Label / md · size.icon.sm */
+.badge--md { --bdg-h: 20px; --bdg-px: 8px;  --bdg-fs: 12px; --bdg-ic: 12px; --bdg-dot: 6px; }   /* unit/20 · spacing.inset.md · Label / md · size.icon.xs */
+.badge--sm { --bdg-h: 16px; --bdg-px: 6px;  --bdg-fs: 10px; --bdg-ic: 10px; --bdg-dot: 4px; --bdg-halo: 2px; }   /* unit/16 · spacing.inset.sm · Label / sm · unit/10 (no icon token this small) · unit/4 */
+
+/* intent */
+.badge--brand    { --_bg: var(--bdg-brand-bg);   --_fg: var(--bdg-brand-fg); }
+.badge--positive { --_bg: var(--bdg-pos-bg);     --_fg: var(--bdg-pos-fg); }
+.badge--negative { --_bg: var(--bdg-neg-bg);     --_fg: var(--bdg-neg-fg); }
+.badge--notice   { --_bg: var(--bdg-notice-bg);  --_fg: var(--bdg-notice-fg); }
+.badge--neutral  { --_bg: var(--bdg-neutral-bg); --_fg: var(--bdg-neutral-fg); }
+/* decorative — categories only */
+.badge--pink   { --_bg: var(--bdg-pink-bg);   --_fg: var(--bdg-pink-fg); }
+.badge--violet { --_bg: var(--bdg-violet-bg); --_fg: var(--bdg-violet-fg); }
+.badge--aqua   { --_bg: var(--bdg-aqua-bg);   --_fg: var(--bdg-aqua-fg); }
+.badge--cyan   { --_bg: var(--bdg-cyan-bg);   --_fg: var(--bdg-cyan-fg); }
+.badge--lime   { --_bg: var(--bdg-lime-bg);   --_fg: var(--bdg-lime-fg); }
+.badge--ey     { --_bg: var(--bdg-ey-bg);     --_fg: var(--bdg-ey-fg); }
+
+/* the dot — the badge's own colour; it pulses (live states only), --static keeps it still */
+.badge-dot {
+  flex: none; width: var(--bdg-dot); height: var(--bdg-dot); border-radius: 1024px; background: currentColor;
+  box-shadow: 0 0 0 var(--bdg-halo) color-mix(in srgb, currentColor 18%, transparent);              /* elevation.halo.* (proposed) */
+  animation: bdg-pulse 2s ease-in-out infinite;
+}
+.badge-dot--static { animation: none; box-shadow: none; }
+@keyframes bdg-pulse { 50% { box-shadow: 0 0 0 0 transparent; } }
+
+/* the same tokens, dark column of §2.2 */
+[data-theme="dark"] .badge {
+  --bdg-brand-bg: #06184F;       --bdg-brand-fg: #7EA3FF;         /* brand-900 · brand-300 */
+  --bdg-pos-bg: #011A10;         --bdg-pos-fg: #34D77F;           /* green-950 · green-400 */
+  --bdg-neg-bg: #1C0404;         --bdg-neg-fg: #FCA5A0;           /* red-950 · red-300 */
+  --bdg-notice-bg: #211100;      --bdg-notice-fg: #FAB663;        /* amber-950 · amber-400 */
+  --bdg-neutral-bg: #161B22;     --bdg-neutral-fg: #F7F9FB;       /* cool-900 · cool-50 */
+  --bdg-pink-bg: #200410;        --bdg-pink-fg: #F498CB;          /* pink-950 · pink-300 */
+  --bdg-violet-bg: #130624;      --bdg-violet-fg: #B59CFC;        /* violet-950 · violet-300 */
+  --bdg-aqua-bg: #042F2C;        --bdg-aqua-fg: #5EEAC8;          /* aqua-950 · aqua-300 */
+  --bdg-cyan-bg: #083344;        --bdg-cyan-fg: #67E8F9;          /* cyan-950 · cyan-300 */
+  --bdg-lime-bg: #111900;        --bdg-lime-fg: #C4FF38;          /* lime-950 · lime-300 */
+  --bdg-ey-bg: #1D1900;          --bdg-ey-fg: #FFE419;            /* electric-yellow-950 · -400 */
+}
+@media (prefers-reduced-motion: reduce) { .badge-dot { animation: none; } }
+</style>
+<!-- ▲ COMPONENT · badges -->
+<!-- ▼ COMPONENT · chips v1.1.0 · verbatim copy of App-components/atoms/chips/chips.css — do not edit here -->
+<style data-component="chips">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · CHIPS  (app component · App-components · atoms/)          v1.1.0
+   The label you TAP: pick one answer, switch filters on and off, run an action, open a list. Design-system A.06 Chip
+   (component-system.md), built from the chips already in App-login and App-logout (user, 2026-11-03: study where
+   chips are used, then build the component) and sized with the tags, badges and pills (one 4-step ladder):
+       chips 44 · 40 · 36 · 32   →   tags 40 · 36 · 32 · 28   →   badges 24 · 20 · 16   →   pills 24 · 20 · 16
+   A chip is a control, so it sits at the top of the ladder: every chip is a real <button>. Semantic tokens, light and dark.
+
+     ( Immediate Joiner )  ( ● Serving Notice Period )     choice — one of a set      [role=radio · aria-checked]
+     ( Full time ) ( Remote )                              filter — on / off           [aria-pressed]
+     ( Bengaluru 8,421 )  ( ███ 1 to 3 Years 12,480 )      filter · intense + count    [.chip--intense]
+     ( ◷ Use last: 4 Years )  ( in LinkedIn )              action — does something     [plain button]
+     ( 7 days ⌄ )                                          dropdown — opens a list     [aria-haspopup · aria-expanded]
+       lg 44 · md 40 (default) · sm 36 · xs 32 tall · fully round · Label / lg 14 semibold (xs: Label / md 12)
+
+   Classes
+     .chips                         a row of chips: wraps, 8 apart (.chips--scroll: one line that scrolls sideways)
+     .chip                          base — always a <button type="button"> (md by default)
+     .chip--lg | --md | --sm | --xs size
+     .chip--intense                 the selected look is solid (JSRP's sort & filter: scans across a dense panel)
+     .chip--icon                    (v1.1.0) an icon and no label — square, as tall as its size (a preview eye beside "Use last")
+     .chips--invalid / .chip--invalid   the group's answer is missing: unselected chips take the negative edge
+     svg (icons atom, or a brand logo)   a leading icon — sized per size
+     .chip-count                    a number after the label ("8,421") — Label / sm, faded
+     .chip-caret                    the dropdown's ic_caret-down-outline — turns up while [aria-expanded="true"]
+   Selected = [aria-checked="true"] (choice) · [aria-pressed="true"] (filter) · .chip--selected (static, guidelines)
+   States: hover (mouse only) · pressed · keyboard focus · selected · disabled (the disabled attribute) · invalid.
+   [data-state="hover|pressed|focus"] shows a state statically — guidelines and screenshots only.
+   Removable values (a skill with ×) are TAGS (atoms/tags), not chips — one component per use case.
+   Behaviour (one choice · on / off · keys · events): chips.js — ShineChips.
+
+   ▶ BEFORE CHANGING IT: read README.md here and component-system.md A.06. Semantic tokens only.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }                               /* spacing.inline.md */
+.chips--scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+                 margin: -4px 0; padding: 4px 0; }                                                 /* room for the focus ring */
+.chips--scroll::-webkit-scrollbar { display: none; }
+.chips--scroll > .chip { flex: none; }
+
+.chip {
+  /* COLOUR — DESIGN-SYSTEM.md §2.2 (light) */
+  --chip-bg: #FFFFFF;                       /* surface.neutral.raised */
+  --chip-edge: #E4E7EC;                     /* stroke.neutral.base */
+  --chip-fg: #344054;                       /* content.neutral.muted */
+  --chip-ink: #0D1117;                      /* content.neutral.base — hover edge and label */
+  --chip-press: #EEF1F5;                    /* surface.neutral.muted — pressed */
+  --chip-on-bg: #EBF0FF;                    /* surface.neutral-state.selected — selected */
+  --chip-on-fg: #0B3FCC;                    /* content.neutral.brand */
+  --chip-on-edge: #1A56FF;                  /* stroke.brand */
+  --chip-int-bg: #0D1117;                   /* surface.inverse.base — selected · intense */
+  --chip-int-fg: #FFFFFF;                   /* content.on-fill-dark.base */
+  --chip-focus: #1A56FF;                    /* stroke.neutral.focus */
+  --chip-ring: rgba(26, 86, 255, .10);      /* elevation.focus.default — 4 px brand 10 % */
+  --chip-dis-bg: #EEF1F5;                   /* surface.neutral.muted */
+  --chip-dis-edge: rgba(13, 17, 23, .08);   /* stroke.neutral.disabled (black-25) */
+  --chip-dis-fg: rgba(13, 17, 23, .36);     /* content.neutral.disabled (black-75) */
+  --chip-neg: #B42318;                      /* stroke.status.negative — a missing answer */
+  /* SIZE · SPACE · TYPE — §2.1 / §2.3 / §2.4 (md) */
+  --chip-h: 40px;                           /* size.control.sm */
+  --chip-px: 16px;                          /* spacing.inset.xl */
+  --chip-gap: 8px;                          /* spacing.inline.md — icon ↔ label ↔ count / caret */
+  --chip-fs: 14px;                          /* Label / lg */
+  --chip-ic: 16px;                          /* size.icon.md */
+  --chip-edge-w: 1px;                       /* size.stroke.thin */
+  --chip-on-w: 1.5px;                       /* size.stroke.default — the selected / focused edge */
+  --chip-ring-w: 4px;                       /* elevation.focus.* spread */
+  --chip-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;   /* typeface.family.brand */
+  --chip-dur: 150ms;                        /* motion — proposed */
+  --_bg: var(--chip-bg); --_edge: var(--chip-edge); --_ew: var(--chip-edge-w); --_fg: var(--chip-fg); --_ring: 0 0 0 0 transparent;
+
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--chip-gap);
+  max-width: 100%; min-width: 0; height: var(--chip-h); margin: 0; padding: 0 var(--chip-px);
+  border: 0; border-radius: 1024px;                                                                /* size.radius.full */
+  background: var(--_bg); color: var(--_fg); box-shadow: inset 0 0 0 var(--_ew) var(--_edge), var(--_ring);   /* the edge is an inset shadow: exact 1 / 1.5 px on Android */
+  font: 600 var(--chip-fs)/var(--chip-fs) var(--chip-font); letter-spacing: 0;                        /* Label · semibold */
+  white-space: nowrap; text-align: left; vertical-align: middle; cursor: pointer; user-select: none; -webkit-user-select: none;
+  -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-font-smoothing: antialiased;
+  transition: background-color var(--chip-dur), box-shadow var(--chip-dur), color var(--chip-dur), transform var(--chip-dur);
+}
+.chip *, .chip *::before, .chip *::after { box-sizing: border-box; }
+.chip > svg { display: block; flex: none; width: var(--chip-ic); height: var(--chip-ic); }
+.chip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: calc(var(--chip-fs) + 6px); }   /* one line, … when it doesn't fit */
+.chip-count { flex: none; font: 600 10px/10px var(--chip-font); opacity: .6; font-variant-numeric: tabular-nums; }   /* Label / sm · semibold */
+.chip-caret { transition: transform var(--chip-dur); }
+.chip[aria-expanded="true"] .chip-caret { transform: rotate(180deg); }
+
+/* sizes — one step above the tags (a chip is a control): 44 · 40 · 36 · 32 */
+.chip--lg { --chip-h: 44px; --chip-px: 20px; --chip-gap: 8px; --chip-fs: 14px; --chip-ic: 16px; }   /* size.control.md · inset.xl (desktop) · Label / lg · icon.md */
+.chip--md { --chip-h: 40px; --chip-px: 16px; --chip-gap: 8px; --chip-fs: 14px; --chip-ic: 16px; }   /* size.control.sm · inset.xl · Label / lg · icon.md */
+.chip--sm { --chip-h: 36px; --chip-px: 14px; --chip-gap: 6px; --chip-fs: 14px; --chip-ic: 16px; }   /* unit/36 · inset.lg (desktop) · inline.sm (desktop) · Label / lg · icon.md */
+.chip--xs { --chip-h: 32px; --chip-px: 12px; --chip-gap: 4px; --chip-fs: 12px; --chip-ic: 14px; }   /* unit/32 · inset.lg · inline.sm · Label / md · icon.sm */
+/* icon only (v1.1.0) — square: the size's height both ways, no side padding; give it an aria-label */
+.chip--icon { flex: none; width: var(--chip-h); padding: 0; }
+
+/* hover — mouse / trackpad only: the edge and label darken */
+@media (hover: hover) {
+  .chip:not(:disabled):not([aria-checked="true"]):not([aria-pressed="true"]):not(.chip--selected):hover { --_edge: var(--chip-ink); --_fg: var(--chip-ink); }
+}
+.chip[data-state="hover"] { --_edge: var(--chip-ink); --_fg: var(--chip-ink); }
+/* pressed — the finger is on it */
+.chip:not(:disabled):active, .chip[data-state="pressed"] { --_bg: var(--chip-press); transform: scale(.97); }
+/* selected — choice (aria-checked) · filter (aria-pressed): brand tint, brand label, 1.5 brand edge */
+.chip[aria-checked="true"], .chip[aria-pressed="true"], .chip.chip--selected { --_bg: var(--chip-on-bg); --_fg: var(--chip-on-fg); --_edge: var(--chip-on-edge); --_ew: var(--chip-on-w); }
+.chip[aria-checked="true"]:active, .chip[aria-pressed="true"]:active { --_bg: var(--chip-on-bg); }
+/* selected · intense — solid (dense filter panels) */
+.chip--intense[aria-checked="true"], .chip--intense[aria-pressed="true"], .chip--intense.chip--selected { --_bg: var(--chip-int-bg); --_fg: var(--chip-int-fg); --_edge: var(--chip-int-bg); --_ew: var(--chip-edge-w); }
+.chip[aria-checked="true"] .chip-count, .chip[aria-pressed="true"] .chip-count, .chip.chip--selected .chip-count { opacity: .75; }
+/* keyboard focus — 1.5 focus edge + the 4 px ring (on top of whatever state it is in) */
+.chip:focus { outline: none; }
+.chip:focus-visible, .chip[data-state="focus"] { --_edge: var(--chip-focus); --_ew: var(--chip-on-w); --_ring: 0 0 0 var(--chip-ring-w) var(--chip-ring); }
+/* a missing answer (the group is required) — the unselected chips take the negative edge */
+/* (v1.1.0) also when the chips sit in a field-base fieldset marked invalid (.field--invalid — the field's own message shows under them) */
+.chips--invalid .chip:not([aria-checked="true"]):not([aria-pressed="true"]):not(:focus-visible), .chip--invalid:not(:focus-visible),
+.field--invalid .chips .chip:not([aria-checked="true"]):not([aria-pressed="true"]):not(:focus-visible) { --_edge: var(--chip-neg); }
+/* disabled */
+.chip:disabled, .chip[aria-disabled="true"] { --_bg: var(--chip-dis-bg); --_edge: var(--chip-dis-edge); --_ew: var(--chip-edge-w); --_fg: var(--chip-dis-fg); --_ring: 0 0 0 0 transparent; cursor: default; transform: none; }
+
+/* the same tokens, dark column of §2.2 */
+[data-theme="dark"] .chip {
+  --chip-bg: #232A38;                       /* surface.neutral.raised · cool-800 */
+  --chip-edge: #4A5260;                     /* stroke.neutral.base · cool-600 */
+  --chip-fg: #C8CED7;                       /* content.neutral.muted · cool-300 */
+  --chip-ink: #F7F9FB;                      /* content.neutral.base · cool-50 */
+  --chip-press: #161B22;                    /* surface.neutral.muted · cool-900 */
+  --chip-on-bg: #082478;                    /* surface.neutral-state.selected · brand-800 */
+  --chip-on-fg: #7EA3FF;                    /* content.neutral.brand · brand-300 */
+  --chip-on-edge: #7EA3FF;                  /* stroke.brand · brand-300 */
+  --chip-int-bg: #F7F9FB;                   /* surface.inverse.base · cool-50 */
+  --chip-int-fg: #0D1117;                   /* content.inverse.base · black */
+  --chip-focus: #7EA3FF;                    /* stroke.neutral.focus · brand-300 */
+  --chip-ring: rgba(126, 163, 255, .24);    /* elevation.focus.default (dark α) */
+  --chip-dis-bg: #161B22;                   /* surface.neutral.muted · cool-900 */
+  --chip-dis-edge: rgba(255, 255, 255, .08);/* stroke.neutral.disabled · white-25 */
+  --chip-dis-fg: rgba(255, 255, 255, .36);  /* content.neutral.disabled · white-75 */
+  --chip-neg: #F87171;                      /* stroke.status.negative · red-400 */
+}
+@media (prefers-reduced-motion: reduce) { .chip, .chip-caret { transition: none; } .chip:active { transform: none; } }
+</style>
+<!-- ▲ COMPONENT · chips -->
+<!-- ▼ COMPONENT · field-base v3.4.0 · verbatim copy of App-components/atoms/input-fields/field-base/field-base.css — do not edit here -->
+<style data-component="field-base">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · INPUT FIELDS · FIELD BASE  (app component · App-login · atoms/input-fields/)      v3.4.0
+   The shared layer under the five input field components — not a field on its own. Load it FIRST, then the
+   component(s) the page uses:  normal-field · password-field · otp-field · combo-box · multi-input.
+   Built on design-system A.01 Input (component-system.md), semantic tokens only, light and dark.
+
+     [ label                                     ]   .field-label (or .field-label--hidden) · a <legend> on a group
+     [ 🔍 │ +91 │ text            unit   (👁 ✕ ⌄) ]   .field-control › .field-icon · .field-prefix · .field-input ·
+                                                     .field-suffix · .field-trailing
+     [ ! message  /  helper                      ]   .field-message · .field-helper
+     [                         aside link ▸      ]   .field-aside
+
+   Classes (on the wrapper .field unless noted)
+     .field[data-field="…"]         wrapper — which component it is: text · email · phone · password · otp · combo ·
+                                    date · experience (field-base.js wires it; the component script does the rest)
+     .field--sm 40 | --md 44 (default) | --lg 48 | --xl 56      size (A.01 · size.control.*) — Small's label is 12 (v3.2.0)
+     .field--invalid | --valid      state — set by ShineField.set(); also aria-invalid="true" on the input
+     .field--disabled               disabled look — also put disabled on the input
+     [data-state="hover|focus"]     shows a state statically — guidelines and screenshots only
+     .field-label                   label above the box             .field-label--hidden  label for screen readers only
+     .field-control                 the box (edge, fill, focus ring)
+     .field-input                   the <input>
+     .field-icon                    a leading icon (search) — size.icon.md, faded; base colour while focused
+     .field-prefix                  a fixed start — +91 (phone)
+     .field-suffix                  a fixed unit after the text — Years · Months (experience)
+     .field-trailing                an icon-only button at the end — eye (password) · clear / caret (combo box) · a multi
+                                    input's icon (.field-trailing--icon: a sign only, no button)
+     .field-helper · .field-message quiet helper · error / success (icon + text); one at a time
+     .field-helper--positive        a helper in the positive colour, no icon (v3.3.0 — the amount in words under a salary)
+     .field-aside                   a row under the field for one link (Forgot password?) — buttons atom Link
+
+   ▶ BEFORE CHANGING IT: read README.md here and component-system.md A.01. Semantic tokens only.
+   ▶ PAGES: field text is 14 px — every page with a field must carry the iOS no-zoom snippet (../README.md › Add it).
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.field {
+  /* COLOUR — DESIGN-SYSTEM.md §2.2 (light) */
+  --fld-bg: #FFFFFF;                        /* surface.neutral.raised — the box */
+  --fld-edge: #E4E7EC;                      /* stroke.neutral.base */
+  --fld-edge-hover: #344054;                /* content.neutral.muted — A.01 hover edge (mouse / trackpad only) */
+  --fld-focus: #1A56FF;                     /* stroke.neutral.focus */
+  --fld-caret: #1A56FF;                     /* stroke.neutral.focus — the caret (v3.1.0): a thin brand line at the end of the text, never the text's black */
+  --fld-ring: rgba(26, 86, 255, .10);       /* elevation.focus.default — 0 0 0 4px brand-500 10 % */
+  --fld-text: #0D1117;                      /* content.neutral.base — typed text */
+  --fld-label: #344054;                     /* content.neutral.muted — label, helper, prefix */
+  --fld-label-fs: 14px; --fld-label-lh: 20px;   /* typography.body.md — the label (Small: body.sm 12 / 18, v3.2.0) */
+  --fld-faded: #667085;                     /* content.neutral.faded — placeholder, eye, rules */
+  --fld-dis-bg: #EEF1F5;                    /* surface.neutral.muted */
+  --fld-dis-edge: rgba(13, 17, 23, .08);    /* stroke.neutral.disabled (black-25) */
+  --fld-dis-text: rgba(13, 17, 23, .36);    /* content.neutral.disabled (black-75) */
+  --fld-seg: #EEF1F5;                       /* surface.neutral.muted — the +91 segment */
+  --fld-press: #E4E7EC;                     /* surface.neutral-state.pressed — a trailing button while pressed */
+  --fld-neg: #B42318;                       /* stroke.status.negative */
+  --fld-neg-text: #B42318;                  /* content.status.negative */
+  --fld-neg-ring: rgba(180, 35, 24, .10);   /* elevation.focus.negative — PROPOSED (A.01.9): 4px red-600 10 % */
+  --fld-pos-text: #027A48;                  /* content.status.positive */
+  --fld-pos-mark: #0E9A5A;                  /* stroke.status.positive — the checklist's met icon */
+  --fld-strong: #C8CED7;                    /* stroke.neutral.strong — PROPOSED: cool-300, a typed OTP box / open rule ring */
+  /* SIZE · SPACE · TYPE — §2.1 / §2.3 / §2.4 (md) */
+  --fld-h: 44px;                            /* size.control.md */
+  --fld-px: 12px;                           /* spacing.inset.lg */
+  --fld-gap: 8px;                           /* spacing.inline.md — prefix · text · eye */
+  --fld-radius: 12px;                       /* size.radius.lg */
+  --fld-fs: 14px; --fld-lh: 20px;           /* Body / md (sm, md) — Body / lg 16 / 24 at lg, xl */
+  --fld-eye: 28px; --fld-eye-ic: 16px;      /* trailing button: a 28 disc, glyph size.icon.md — 32 / size.icon.lg at lg, xl */
+  --fld-ic: 16px;                           /* leading icon: size.icon.md (every size) */
+  --fld-stack: 8px;                         /* spacing.stack.xs — label ↔ box ↔ message */
+  --fld-msg-fs: 12px; --fld-msg-lh: 18px;   /* Body / sm */
+  --fld-msg-ic: 14px;                       /* size.icon.sm */
+  --fld-ring-w: 4px;                        /* elevation.focus.* spread */
+  --fld-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;   /* typeface.family.brand */
+  --fld-dur: 150ms;                         /* motion — proposed */
+  --_edge: var(--fld-edge); --_bg: var(--fld-bg); --_ring: none;
+
+  position: relative;                       /* holds the hidden label (it is absolutely placed) */
+  display: flex; flex-direction: column; min-width: 0;
+  font-family: var(--fld-font); -webkit-font-smoothing: antialiased;
+}
+.field *, .field *::before, .field *::after { box-sizing: border-box; }
+fieldset.field { margin: 0; padding: 0; border: 0; min-inline-size: 0; }                /* a group (multi-input) is a <fieldset> */
+legend.field-label { float: left; width: 100%; padding: 0; }                       /* float: the legend takes part in the layout like a label */
+legend.field-label + * { clear: both; }
+legend.field-label--hidden { float: none; width: 1px; }
+
+/* sizes — A.01.4 (one control scale with the buttons) */
+.field--sm { --fld-h: 40px; --fld-label-fs: 12px; --fld-label-lh: 18px; }        /* size.control.sm · label Body / sm (v3.2.0) */
+.field--md { --fld-h: 44px; }                                                     /* size.control.md */
+.field--lg { --fld-h: 48px; --fld-px: 16px; --fld-fs: 16px; --fld-lh: 24px; --fld-eye: 32px; --fld-eye-ic: 20px; }   /* size.control.lg · inset.xl · Body / lg */
+.field--xl { --fld-h: 56px; --fld-px: 16px; --fld-fs: 16px; --fld-lh: 24px; --fld-eye: 32px; --fld-eye-ic: 20px; }   /* size.control.xl */
+
+/* label — Body / md medium (Small: Body / sm), muted, 8 above the box */
+.field-label {
+  margin: 0 0 var(--fld-stack); color: var(--fld-label);
+  font: 500 var(--fld-label-fs, 14px)/var(--fld-label-lh, 20px) var(--fld-font);  /* Body / md medium · Small: Body / sm 12 / 18 (v3.2.0) */
+}
+.field-label--hidden, .field .sr-only {                                            /* still read out — never drop the label */
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* the box */
+.field-control {
+  position: relative; display: flex; align-items: center; gap: var(--fld-gap);
+  height: var(--fld-h); padding: 0 var(--fld-px); overflow: hidden;               /* overflow: the +91 segment follows the corners */
+  background: var(--_bg); border: 1px solid var(--_edge); border-radius: var(--fld-radius);   /* size.stroke.thin */
+  box-shadow: var(--_ring);
+  transition: border-color var(--fld-dur), box-shadow var(--fld-dur), background-color var(--fld-dur);
+  cursor: text;
+}
+.field-input {
+  flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; outline: 0; border-radius: 0;
+  background: transparent; color: var(--fld-text); caret-color: var(--fld-caret);   /* v3.1.0: subtle — the focus colour, not the text's */
+  font: 500 var(--fld-fs)/var(--fld-lh) var(--fld-font); letter-spacing: 0;      /* typography.body.* · medium */
+  -webkit-appearance: none; appearance: none;
+}
+.field-input::placeholder { color: var(--fld-faded); font-weight: 500; opacity: 1; }
+.field-input::-ms-reveal, .field-input::-ms-clear { display: none; }               /* Edge's own eye — we have one */
+/* browser autofill keeps the box's own fill and ink (Chrome paints its own blue / yellow) */
+.field-input:-webkit-autofill, .field-input:-webkit-autofill:hover, .field-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--fld-text); caret-color: var(--fld-caret);
+  -webkit-box-shadow: 0 0 0 1000px var(--_bg) inset; box-shadow: 0 0 0 1000px var(--_bg) inset;
+  transition: background-color 9999s 0s;
+}
+
+/* +91 — a fixed start, flush with the box's left edge, full height */
+.field-prefix {
+  flex: none; align-self: stretch; display: inline-flex; align-items: center;
+  margin: 0 2px 0 calc(-1 * var(--fld-px)); padding: 0 12px;                        /* text 2 + gap 8 = 10 after it (spacing.inline.xs) · inset.lg */
+  background: var(--fld-seg); border-right: 1px solid var(--_edge); color: var(--fld-label);
+  font: 600 var(--fld-fs)/var(--fld-lh) var(--fld-font); white-space: nowrap; cursor: default; user-select: none;
+}
+.field-prefix[hidden] { display: none; }
+
+/* a leading icon (search) — A.01 .field-icon: size.icon.md, content.neutral.faded; content.neutral.base while focused */
+.field-icon { flex: none; display: grid; place-items: center; color: var(--fld-faded); transition: color var(--fld-dur); }
+.field-icon svg { display: block; width: var(--fld-ic); height: var(--fld-ic); }
+.field-control:focus-within .field-icon { color: var(--fld-text); }
+/* a fixed unit after the text (Years, Months) — Body at the field's size, faded; never selectable */
+.field-suffix { flex: none; color: var(--fld-faded); font: 500 var(--fld-fs)/var(--fld-lh) var(--fld-font); white-space: nowrap; cursor: text; user-select: none; -webkit-user-select: none; }
+
+/* the trailing button (eye · clear · caret) — icon only, at the end; its touch area reaches 44 without changing the box */
+.field-trailing {
+  position: relative; flex: none; display: grid; place-items: center;
+  width: var(--fld-eye); height: var(--fld-eye); margin: 0 -4px 0 0; padding: 0;  /* sits 8 from the edge (spacing.inset.md) */
+  border: 0; border-radius: 1024px; background: transparent; color: var(--fld-faded);   /* size.radius.full */
+  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--fld-dur), color var(--fld-dur);
+}
+.field-trailing::after { content: ""; position: absolute; inset: calc((var(--fld-eye) - 44px) / 2); border-radius: inherit; }
+.field-trailing svg { display: block; width: var(--fld-eye-ic); height: var(--fld-eye-ic); }
+.field-trailing:active { background: var(--fld-press); color: var(--fld-text); }
+.field-trailing:focus { outline: none; }
+.field-trailing:focus-visible { outline: 2px solid var(--fld-focus); outline-offset: 0; color: var(--fld-text); }
+@media (hover: hover) { .field-trailing:hover { color: var(--fld-text); } }
+.field-trailing[hidden] { display: none; }
+.field-trailing--icon { cursor: text; pointer-events: none; }                     /* a sign only (no label): a tap goes to the box */
+.field-control:has(.field-input:disabled) .field-trailing { color: var(--fld-dis-text); pointer-events: none; }
+/* inside a bottom sheet the box draws the focus (edge + ring), not the input — the sheet's own focus rule
+   (.bs :focus-visible) would draw a second outline round the bare input */
+.bs .field .field-input:focus-visible, .bs .field .field-otp-input:focus-visible { outline: none; box-shadow: none; }
+.bs .field .field-trailing:focus-visible { outline-offset: 0; box-shadow: none; }
+
+/* helper · message — Body / sm, 8 under the box */
+.field-helper, .field-message {
+  display: flex; align-items: flex-start; gap: 4px; margin: var(--fld-stack) 0 0;   /* spacing.inline.sm */
+  font: 500 var(--fld-msg-fs)/var(--fld-msg-lh) var(--fld-font); color: var(--fld-label);
+}
+.field-helper[hidden], .field-message[hidden] { display: none; }
+.field-message svg, .field-helper svg { flex: none; width: var(--fld-msg-ic); height: var(--fld-msg-ic); margin-top: 2px; }
+.field-message a, .field-message button {                                          /* one action inside a message: "Register instead" */
+  margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.field--invalid .field-message { color: var(--fld-neg-text); font-weight: 600; }
+.field--valid .field-message { color: var(--fld-pos-text); font-weight: 600; }
+/* v3.3.0 · a positive helper — the helper's own type (Body / sm), in content.status.positive, no icon: it confirms what was
+   typed (the amount in words under a salary field, user 2026-11-05) without the weight of a success message */
+.field-helper.field-helper--positive { color: var(--fld-pos-text); }
+
+/* a row for one link under the field (Forgot password?) — the link itself is the buttons atom */
+.field-aside { display: flex; justify-content: flex-end; margin-top: var(--fld-stack); }
+
+/* ── states ─────────────────────────────────────────────────────────── */
+@media (hover: hover) {
+  .field:not(.field--invalid):not(.field--disabled) .field-control:not(:focus-within):not(:has(.field-input:disabled)):hover { --_edge: var(--fld-edge-hover); }
+}
+.field[data-state="hover"] .field-control { --_edge: var(--fld-edge-hover); }
+/* focused — stroke.neutral.focus edge + elevation.focus.default ring */
+.field-control:focus-within, .field[data-state="focus"] .field-control { --_edge: var(--fld-focus); --_ring: 0 0 0 var(--fld-ring-w) var(--fld-ring); }
+/* invalid — red edge + red ring at rest AND while typing (A.01: the error stays visible); the box stays white */
+.field--invalid .field-control, .field--invalid .field-control:focus-within { --_edge: var(--fld-neg); --_ring: 0 0 0 var(--fld-ring-w) var(--fld-neg-ring); }
+/* valid — only the message turns green (the box is unchanged, as in the login flow) */
+/* disabled */
+.field--disabled .field-control, .field-control:has(.field-input:disabled) {
+  --_bg: var(--fld-dis-bg); --_edge: var(--fld-dis-edge); --_ring: none; cursor: not-allowed;
+}
+.field--disabled .field-input, .field-input:disabled { color: var(--fld-dis-text); -webkit-text-fill-color: var(--fld-dis-text); cursor: not-allowed; }
+.field--disabled .field-input::placeholder, .field-input:disabled::placeholder { color: var(--fld-dis-text); }
+.field--disabled .field-label { color: var(--fld-dis-text); }
+.field--disabled .field-prefix, .field-control:has(.field-input:disabled) .field-prefix { color: var(--fld-dis-text); }
+.field--disabled .field-trailing, .field-trailing:disabled { color: var(--fld-dis-text); pointer-events: none; }
+.field--disabled .field-icon, .field--disabled .field-suffix, .field-control:has(.field-input:disabled) .field-icon, .field-control:has(.field-input:disabled) .field-suffix { color: var(--fld-dis-text); }
+
+
+/* the same tokens, dark column of §2.2 */
+[data-theme="dark"] .field {
+  --fld-bg: #232A38;                        /* surface.neutral.raised · cool-800 */
+  --fld-edge: #4A5260;                      /* stroke.neutral.base · cool-600 */
+  --fld-edge-hover: #C8CED7;                /* content.neutral.muted · cool-300 */
+  --fld-focus: #7EA3FF;                     /* stroke.neutral.focus · brand-300 */
+  --fld-caret: #7EA3FF;                     /* stroke.neutral.focus · brand-300 */
+  --fld-ring: rgba(26, 86, 255, .20);       /* elevation.focus.default (dark α) */
+  --fld-text: #F7F9FB;                      /* content.neutral.base · cool-50 */
+  --fld-label: #C8CED7;                     /* content.neutral.muted · cool-300 */
+  --fld-faded: #98A2B3;                     /* content.neutral.faded · cool-400 */
+  --fld-dis-bg: #161B22;                    /* surface.neutral.muted · cool-900 */
+  --fld-dis-edge: rgba(255, 255, 255, .08); /* stroke.neutral.disabled · white-25 */
+  --fld-dis-text: rgba(255, 255, 255, .36); /* content.neutral.disabled · white-75 */
+  --fld-seg: #161B22;                       /* surface.neutral.muted · cool-900 */
+  --fld-press: #4A5260;                     /* surface.neutral-state.pressed · cool-600 */
+  --fld-neg: #F87171;                       /* stroke.status.negative · red-400 */
+  --fld-neg-text: #FCA5A0;                  /* content.status.negative · red-300 */
+  --fld-neg-ring: rgba(180, 35, 24, .20);   /* elevation.focus.negative (dark α) — PROPOSED */
+  --fld-pos-text: #34D77F;                  /* content.status.positive · green-400 */
+  --fld-pos-mark: #34D77F;                  /* stroke.status.positive · green-400 */
+  --fld-strong: #667085;                    /* stroke.neutral.strong — PROPOSED · cool-500 */
+}
+@media (prefers-reduced-motion: reduce) { .field-control, .field-trailing, .field-icon { transition: none; } }
+/* ── v3.4.0 · two fields in one row (user 2026-11-15: a start and an end date side by side) ─────────────────────────────
+   <div class="field-row"> › two .field — side by side, equal widths, 12 apart (spacing.inline.lg); a [hidden] one gives its
+   room to the other (Date of joining goes full width while "Do you work here now?" is Yes). Each keeps its own label, box and
+   message. In a narrow row (under 284 — a card on a 360 phone) a long label may wrap: then both labels take two lines, the
+   text sitting on the lower one, so the two boxes stay level. */
+.field-row { display: flex; align-items: flex-start; gap: var(--fld-row-gap, 12px); min-width: 0; container-type: inline-size; }
+.field-row > .field { flex: 1 1 0; min-width: 0; }
+.field-row > .field[hidden] { display: none; }
+@container (max-width: 283.98px) {
+  .field-row > .field > .field-label { display: flex; flex-direction: column; justify-content: flex-end; min-height: calc(2 * var(--fld-label-lh, 20px)); }
+}
+</style>
+<!-- ▲ COMPONENT · field-base -->
+<!-- ▼ COMPONENT · textarea-field v1.0.0 · verbatim copy of App-components/atoms/input-fields/textarea-field/textarea-field.css — do not edit here -->
+<style data-component="textarea-field">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · INPUT FIELDS · TEXTAREA FIELD  (app component · App-login · atoms/input-fields/textarea-field/)   v1.0.0
+   The LARGE input — multi-line text: a description, a report, a long answer. Design-system A.01 Input · variant
+   **Textarea** (component-system.md: `.field--textarea`, auto height, min-height 2 × size.control.md = 88, 4 rows for
+   long text). Load AFTER field-base.css; pair with textarea-field.js. Semantic tokens only (field-base's --fld-*), light
+   and dark — it adds no colour of its own.
+
+     [ Description                               ]   .field-label                 (field-base)
+     ┌───────────────────────────────────────────┐
+     │ Tell us what happened                     │   textarea.field-input         rows 4 · grows with the text
+     │                                           │
+     │                                    0/240  │   .field-count  (script; only with maxlength) — INSIDE the box
+     └───────────────────────────────────────────┘
+     [ ! Describe the issue                      ]   .field-message / .field-helper (field-base)
+
+   Why the count sits inside the box (app choice, user 2026-12-09 — "the gap between the fields looks uneven"): every
+   field then ends at its box edge (or its message), so the gap to the next field is the form's own gap — a count
+   under the box made the space below this one field larger than below the others.
+
+   Classes   .field.field--textarea[data-field="textarea"] · sizes as every field (.field--sm in the app: label 12)
+             .field-count · .field-count.is-full (the limit reached — muted, semibold)
+   States    field-base's: hover · focus (edge + ring) · invalid (red edge + ring, message) · disabled
+   ▶ BEFORE CHANGING IT: read README.md here and ../README.md.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.field--textarea {
+  --fld-ta-rows: 4;                                                  /* A.01: long text — 4 rows min */
+  --fld-ta-pt: 12px;                                                 /* spacing.inset.lg — text 12 from the top, as from the sides */
+  --fld-ta-pb: 8px;                                                  /* spacing.inset.md — the count 8 from the bottom edge */
+}
+/* the box grows with the text — never a fixed height, never a resize grip (a phone can't drag one) */
+.field--textarea .field-control {
+  height: auto; min-height: 88px;                                    /* A.01.7 · Textarea min-height 2 × size.control.md */
+  flex-direction: column; align-items: stretch; gap: 4px;            /* spacing.inline.sm — text ↔ count */
+  padding: var(--fld-ta-pt) var(--fld-px) var(--fld-ta-pb);
+  overflow: visible;
+}
+.field--textarea:not(:has(.field-count)) .field-control { padding-bottom: var(--fld-ta-pt); }
+.field--textarea .field-input {
+  flex: none; display: block; width: 100%; height: auto; min-height: calc(var(--fld-lh) * var(--fld-ta-rows));
+  resize: none; overflow: hidden; overflow-wrap: anywhere; white-space: pre-wrap;
+  line-height: var(--fld-lh);
+}
+/* the count — Body / xs-ish 12 / 16 medium, faded, tabular; bottom-right inside the box */
+.field-count {
+  align-self: flex-end; margin: 0; pointer-events: none; user-select: none; -webkit-user-select: none;
+  font: 500 12px/16px var(--fld-font); color: var(--fld-faded); font-variant-numeric: tabular-nums;
+}
+.field-count.is-full { color: var(--fld-label); font-weight: 600; }  /* the limit — the box takes no more */
+.field--disabled .field-count, .field-control:has(.field-input:disabled) .field-count { color: var(--fld-dis-text); }
+.field--textarea .field-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+</style>
+<!-- ▲ COMPONENT · textarea-field -->
+<!-- ▼ COMPONENT · apply-flow v2.0.0 · verbatim copy of App-components/apply-flow/apply-flow.css — do not edit here -->
+<style data-component="apply-flow">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · APPLY FLOW  (app component · App-login)                 v2.0.0
+   The apply family's BASE — load it first, before pu-modal.css · apply-questions.css · apply-success.css.
+   v2.0.0 (user 2026-12-02: "keep the PU modal & success modal separate so they can be triggered from any page"):
+   the one apply component became four —
+     apply-flow/                 THE ROUTER (ShineApply) — which way an Apply goes, sending, the error screen   ← this file
+     Modals/pu-modal/            the PU (profile update) modal — "Make sure the recruiter gets your updated details"
+     Modals/apply-questions/     the recruiter's questions — full-screen "The recruiter needs a few answers."
+     Modals/apply-success/       the success sheet — "Application submitted!"
+   This file holds what they share: the .apf token layer (every apply sheet carries .apf), the file / job tile and the
+   result screen (the badge, its ripple, the title) the error sheet and the success sheet are drawn with, and the
+   error sheet itself:
+
+     ERROR SHEET  .bs.apf.apf-status-sheet#apfFail — strong scrim, inline bottom:
+       (✕) Application unsuccessful due to unknown error · Something went wrong on our end. Please try again. · [Apply again]
+
+   Built on, loaded before it: atoms/buttons · bottom-sheet. Icons: the icons atom only (injected by the scripts).
+   ▶ BEFORE CHANGING IT: read README.md here. Semantic tokens only — light and dark.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.apf {
+  /* COLOUR — DESIGN-SYSTEM.md §2.2 (light) */
+  --apf-ink: #0D1117;                        /* content.neutral.base */
+  --apf-muted: #344054;                      /* content.neutral.muted */
+  --apf-faded: #667085;                      /* content.neutral.faded */
+  --apf-brand: #0B3FCC;                      /* content.neutral.brand */
+  --apf-notice: #A35A04;                     /* content.status.notice — "90 days" */
+  --apf-pos: #027A48;                        /* content.status.positive */
+  --apf-on-dark: #FFFFFF;                    /* content.on-fill-dark.base */
+  --apf-raised: #FFFFFF;                     /* surface.neutral.raised */
+  --apf-base: #FAF9F6;                       /* surface.neutral.base — the form panel */
+  --apf-muted-bg: #EEF1F5;                   /* surface.neutral.muted — file tile, chip pressed */
+  --apf-selected: #EBF0FF;                   /* surface.neutral-state.selected — chosen chip */
+  --apf-brand-subtle: #EBF0FF;               /* surface.brand.brand-subtle — upload drop zone */
+  --apf-brand-intense: #1A56FF;              /* surface.brand.brand-intense — switch on */
+  --apf-pos-subtle: #EAFAF0;                 /* surface.status.positive-subtle — "Added" */
+  --apf-pos-intense: #027A48;                /* surface.status.positive-intense — success badge */
+  --apf-neg-intense: #B42318;                /* surface.status.negative-intense — error badge */
+  --apf-stroke: #E4E7EC;                     /* stroke.neutral.base */
+  --apf-stroke-muted: #EEF1F5;               /* stroke.neutral.muted */
+  --apf-stroke-brand: #1A56FF;               /* stroke.brand — chosen chip edge, drop zone dash */
+  --apf-focus: #1A56FF;                      /* stroke.neutral.focus */
+  --apf-ring: 0 0 0 4px rgba(26, 86, 255, .10);   /* elevation.focus.default */
+  --apf-pos-ring: rgba(2, 122, 72, .45);     /* stroke.status.positive @ 45 % — the success badge's ripple */
+  --apf-neg-ring: rgba(180, 35, 24, .45);    /* stroke.status.negative @ 45 % — the error badge's ripple */
+  --apf-knob-shadow: 0 1px 3px rgba(13, 17, 23, .28);   /* elevation.neutral.raised (tightened for a 16 knob) */
+  --apf-badge-shadow: 0 12px 24px -8px rgba(13, 17, 23, .28);   /* elevation.neutral.lifted */
+  /* confetti — surface.decorative.*-intense + brand + positive (decorative only) */
+  --apf-c1: #1A56FF; --apf-c2: #6F46E0; --apf-c3: #BE185D; --apf-c4: #0F766A; --apf-c5: #FFE419; --apf-c6: #12B76A;
+
+  /* SPACE · SIZE · TYPE — §2.1 / §2.3 / §2.4 */
+  --apf-gap: 20px;                           /* spacing.stack.xl — between the form's items */
+  --apf-stack-xs: 8px;                       /* spacing.stack.xs — field → its "Use last" */
+  --apf-stack-md: 12px;                      /* spacing.stack.md — eyebrow → panel */
+  --apf-inset: 16px;                         /* spacing.inset.xl — panel padding */
+  --apf-inset-lg: 12px;                      /* spacing.inset.lg */
+  --apf-inline-sm: 4px;                      /* spacing.inline.sm */
+  --apf-inline-md: 8px;                      /* spacing.inline.md */
+  --apf-inline-lg: 12px;                     /* spacing.inline.lg */
+  --apf-radius-md: 8px;                      /* size.radius.md */
+  --apf-radius-lg: 12px;                     /* size.radius.lg */
+  --apf-control-sm: 40px;                    /* size.control.sm */
+  --apf-icon-sm: 14px;                       /* size.icon.sm */
+  --apf-icon-md: 16px;                       /* size.icon.md */
+  --apf-icon-lg: 20px;                       /* size.icon.lg */
+  --apf-icon-3xl: 40px;                      /* size.icon.3xl */
+  --apf-badge: 72px;                         /* the result badge ⚠️ proposed size.status.badge (unit/72) */
+  --apf-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;   /* typeface.family.brand */
+  --apf-ease: cubic-bezier(.32, .72, 0, 1); /* the sheet's easing (bottom-sheet motion.sheet) */
+}
+[data-theme="dark"] .apf {
+  --apf-ink: #F7F9FB; --apf-muted: #C8CED7; --apf-faded: #98A2B3; --apf-brand: #7EA3FF; --apf-notice: #FDB022;
+  --apf-pos: #34D77F; --apf-raised: #0D1117; --apf-base: #161B22; --apf-muted-bg: #232A38; --apf-selected: #082478;
+  --apf-brand-subtle: #06184F; --apf-pos-subtle: #011A10; --apf-stroke: #344054; --apf-stroke-muted: #232A38;
+  --apf-stroke-brand: #7EA3FF; --apf-focus: #7EA3FF; --apf-ring: 0 0 0 4px rgba(126, 163, 255, .24);
+}
+.apf *, .apf *::before, .apf *::after { box-sizing: border-box; }
+.apf [hidden] { display: none !important; }
+.apf svg { display: block; flex: none; }
+
+/* the tile — a 40 square: the file type (PU modal), the upload arrow, the job (success sheet) */
+.apf-tile {
+  flex: none; display: grid; place-items: center; width: var(--apf-control-sm); height: var(--apf-control-sm);
+  border-radius: var(--apf-radius-md); background: var(--apf-raised); box-shadow: inset 0 0 0 1px var(--apf-stroke);
+  color: var(--apf-brand);
+}
+.apf-tile svg { width: var(--apf-icon-lg); height: var(--apf-icon-lg); }
+
+/* ── RESULT SCREEN · the error sheet (here) and the success sheet (Modals/apply-success) ── */
+.apf-status { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: var(--apf-gap); text-align: center; font-family: var(--apf-font); }   /* 20: room for the badge's ripple inside the scrolling body */
+.apf-badge {
+  position: relative; display: grid; place-items: center; width: var(--apf-badge); height: var(--apf-badge);
+  border-radius: 1024px; background: var(--apf-pos-intense); color: var(--apf-on-dark); box-shadow: var(--apf-badge-shadow);
+}
+.apf-status--fail .apf-badge { background: var(--apf-neg-intense); }
+.apf-badge svg { position: relative; z-index: 1; width: var(--apf-icon-3xl); height: var(--apf-icon-3xl); }
+.apf-ring { position: absolute; inset: 0; border-radius: 1024px; border: 2px solid var(--apf-pos-ring); opacity: 0; }
+.apf-status--fail .apf-ring { border-color: var(--apf-neg-ring); }
+.apf-status-title {
+  margin: 20px 0 0; color: var(--apf-ink);                                                                      /* spacing.stack.xl */
+  font: 700 24px/28px var(--apf-font); letter-spacing: -.3px; text-wrap: balance;                              /* = the sheet's Large title (Display / sm) */
+}
+.apf-status-sub { margin: var(--apf-stack-xs) 0 0; font: 500 14px/20px var(--apf-font); color: var(--apf-muted); text-wrap: pretty; }   /* Body / md */
+
+.apf-status-sheet.is-open .apf-badge { animation: apf-pop 500ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.apf-status-sheet.is-open .apf-badge svg { animation: apf-mark 360ms 220ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.apf-status-sheet.is-open .apf-ring { animation: apf-ring 1s 180ms ease-out forwards; }
+.apf-status-sheet.is-open .apf-ring + .apf-ring { animation-delay: 340ms; }
+@keyframes apf-pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes apf-mark { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes apf-ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }   /* 1.5 × 72 = 18 round it — inside the 20 above */
+@media (prefers-reduced-motion: reduce) {
+  .apf-status-sheet.is-open .apf-badge, .apf-status-sheet.is-open .apf-badge svg { animation: none; }
+  .apf-ring { display: none; }
+}
+</style>
+<!-- ▲ COMPONENT · apply-flow -->
+<!-- ▼ COMPONENT · apply-success v1.0.0 · verbatim copy of App-components/Modals/apply-success/apply-success.css — do not edit here -->
+<style data-component="apply-success">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · APPLY SUCCESS  (app component · Modals · App-login)     v1.0.0
+   "Application submitted!" — the sheet every way of applying ends on (after the PU modal, after the recruiter's
+   questions, or straight from Apply). Lifted out of apply-flow v1.2.5 (user 2026-12-02: keep it separate so any page
+   can open it); same look and copy. Load AFTER apply-flow.css (the .apf tokens and the result screen) and: buttons ·
+   bottom-sheet.
+
+     ┌─ .bs.apf.apf-status-sheet#apfDone (no heading · strong scrim · inline bottom) ─┐
+     │                 (✓)  badge 72 · ripple · confetti                        │
+     │            Application submitted!                                        │
+     │   The recruiter now has your updated details. You’ll get an email …      │   ← the message (says what went)
+     │   [▣ Technical Product Manager / Postman]          .apf-job              │
+     │   [ View similar jobs → ]  [ Done ]                                      │
+     └────────────────────────────────────────────────────────────────────┘
+   ▶ BEFORE CHANGING IT: read README.md here. Semantic tokens only — light and dark.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.apf-job {
+  display: flex; align-items: center; gap: var(--apf-inline-lg); width: 100%; margin-top: var(--apf-gap);
+  padding: var(--apf-inset-lg) var(--apf-inset); border-radius: var(--apf-radius-lg);
+  background: var(--apf-base); box-shadow: inset 0 0 0 1px var(--apf-stroke-muted); text-align: left;
+}
+.apf-job .apf-tile { background: var(--apf-brand-subtle); box-shadow: none; }
+.apf-job-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.apf-job-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px/20px var(--apf-font); color: var(--apf-ink); }
+.apf-job-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 12px/18px var(--apf-font); color: var(--apf-faded); }
+.apf-confetti { position: absolute; left: 50%; top: calc(var(--apf-gap) + var(--apf-badge) / 2); width: 0; height: 0; pointer-events: none; }
+.apf-confetti i { position: absolute; left: 0; top: 0; width: 8px; height: 11px; border-radius: 2px; opacity: 0; animation: apf-confetti 1.2s cubic-bezier(.2, .7, .3, 1) forwards; }
+
+.apf [data-apf="similar"] svg { width: var(--apf-icon-md); height: var(--apf-icon-md); }   /* the button's arrow */
+
+@keyframes apf-confetti {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(0) scale(.6); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) rotate(var(--rot)) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .apf-confetti { display: none; } }
+</style>
+<!-- ▲ COMPONENT · apply-success -->
+<!-- ▼ COMPONENT · report-issue v1.0.0 · verbatim copy of App-components/Modals/report-issue/report-issue.css — do not edit here -->
+<style data-component="report-issue">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · REPORT AN ISSUE  (app component · Modals · App-login)                    v1.0.0
+   The hamburger menu's "Report an Issue" page (user 2026-12-09). Pair with report-issue.js (ShineReportIssue) — it builds
+   the markup into <body>; nothing to paste. Read README.md before changing it.
+
+     ┌ title bar (top-app-bar · title · back) ──────────────────────────┐
+     │ (←)  Report an issue.                                             │
+     ├───────────────────────────────────────────────────────────────────┤
+     │ Issue type      ( General issue ) ( Report a job )               │  chips atom · choice · Medium
+     │                                             32                    │
+     │ Description     [ Tell us what happened              0/240 ]     │  textarea field · Small · 240
+     │                                             32                    │
+     │ Screenshots [Optional]                                            │  badges atom · Small · neutral
+     │   [▣ │ shot.png · 1.2 MB                              (⋮) ]       │  .ri-row — 72 · 16 inset · 40 lead · 12 gaps
+     │   [＋│ Add another screenshot (2 more)                    ]       │  .ri-row.ri-add — the same row, dashed brand
+     │       JPG or PNG · up to 5 MB each                                │
+     ├───────────────────────────────────────────────────────────────────┤
+     │ [            Submit report            ]                           │  buttons atom · Primary · lg · block
+     └───────────────────────────────────────────────────────────────────┘
+   Load AFTER: buttons · badges · chips · field-base · textarea-field · top-app-bar · bottom-sheet · web-view
+   (the options rows) · apply-flow (the .apf tokens + the result screen) · apply-success (the result row).
+   Tokens: the apply family's --apf-* (semantic, light + dark) — this file adds only layout.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── the page — an app screen over the tab, from the right (= the in-app web view: 300 in · 260 out · drawer edge) ── */
+html.ri-lock, html.ri-lock body { overflow: hidden !important; }
+.ri-page {
+  position: fixed; inset: 0; z-index: 110; display: flex; flex-direction: column;         /* above the menu (102), as the web view */
+  background: var(--apf-base); color: var(--apf-ink); font-family: var(--apf-font);           /* surface.neutral.base — the page */
+  -webkit-font-smoothing: antialiased; text-align: left; outline: none;
+  transform: translate3d(100%, 0, 0); transition: transform 260ms cubic-bezier(.32, .72, 0, 1), box-shadow 260ms ease;
+}
+.ri-page[hidden] { display: none !important; }
+.ri-page.is-open {
+  transform: none; transition-duration: 300ms;
+  box-shadow: -16px 0 40px -8px rgba(13, 17, 23, .18), -4px 0 12px -2px rgba(13, 17, 23, .08);   /* elevation.neutral.drawer */
+}
+.ri-page > .stp { flex: none; }
+/* the content scrolls only when it doesn't fit (three screenshots + errors on a small phone) */
+.ri-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 8px 24px 24px; }   /* the 24 gutter */
+.ri .ri-form { display: flex; flex-direction: column; gap: 32px; }                          /* spacing.section.lg — the same between all three */
+/* the button bar — the sheets' sticky bottom: 16 above · 24 + the home indicator below · hairline only with content under it */
+.ri-foot { flex: none; position: relative; padding: 16px 24px calc(24px + env(safe-area-inset-bottom, 0px)); background: var(--apf-base); }
+.ri-foot::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--apf-stroke-muted); opacity: 0; transition: opacity 200ms ease; }
+.ri-foot.is-over::before { opacity: 1; }
+
+/* "Screenshots  [Optional]" — a label with a badge on its line */
+.ri .ri-label { display: flex; align-items: center; gap: var(--apf-inline-md); }
+.ri .ri-label .badge { flex: none; }
+
+/* ── the screenshots — ONE row look for a file and for "Add": 72 tall · 16 inset · 40 lead · 12 gaps · 8 apart ── */
+.ri .ri-list { display: flex; flex-direction: column; gap: var(--apf-inline-md); }
+.ri .ri-list:empty { display: none; }
+.ri .ri-row {
+  display: flex; align-items: center; gap: var(--apf-inline-lg); width: 100%; min-height: 72px; margin: 0; padding: var(--apf-inset);
+  border: 0; border-radius: var(--apf-radius-lg); background: var(--apf-raised); box-shadow: inset 0 0 0 1px var(--apf-stroke);
+  color: var(--apf-ink); text-align: left; font-family: var(--apf-font);
+}
+.ri .ri-row .btn { flex: none; }
+.ri .ri-thumb { display: block; flex: none; width: 40px; height: 40px; border-radius: var(--apf-radius-md); object-fit: cover; object-position: top; box-shadow: 0 0 0 1px var(--apf-stroke-muted); }
+.ri .ri-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ri .ri-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--apf-font); }       /* Label / lg semibold */
+.ri .ri-meta { font: 500 12px/18px var(--apf-font); color: var(--apf-faded); font-variant-numeric: tabular-nums; }           /* Body / sm */
+/* the upload — a 4 track under the name (the questions' meter: surface.neutral.muted → surface.status.positive-intense) */
+.ri .ri-track { display: block; height: 4px; margin-top: 4px; border-radius: 1024px; background: var(--apf-muted-bg); overflow: hidden; }
+.ri .ri-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--apf-pos-intense); transition: width 120ms linear; }
+/* "Add" — the same row: the upload drop zone's tint and dashed brand edge */
+.ri .ri-add { box-shadow: none; outline: 1.5px dashed var(--apf-stroke-brand); outline-offset: -1.5px; background: var(--apf-brand-subtle); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ri .ri-add:active { background: var(--apf-selected); }
+.ri .ri-add:focus-visible { outline-style: solid; outline-width: 2px; outline-color: var(--apf-focus); box-shadow: var(--apf-ring); }
+.ri .ri-add .ri-name { color: var(--apf-brand); white-space: normal; }                    /* may take a 2nd line on a narrow phone, never cut */
+.ri .ri-qty { font-weight: 500; white-space: nowrap; }                                      /* "(Up to 3)" · "(2 more)" — same colour, medium */
+.ri .ri-plus { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--apf-radius-md); background: var(--apf-raised); color: var(--apf-brand); box-shadow: inset 0 0 0 1px var(--apf-stroke); }
+.ri .ri-plus svg { display: block; width: 20px; height: 20px; }
+
+/* ── the sheets over the page (110): 120, as the web view's ⋮ sheet ── */
+.bs.ri-opts, .bs-scrim:has(+ .ri-opts), .bs.ri-view, .bs-scrim:has(+ .ri-view), .bs.ri-done, .bs-scrim:has(+ .ri-done) { --bs-z: 120; }
+.ri-act-neg, .ri-act-neg svg { color: #B42318 !important; }                                 /* content.status.negative — Remove */
+.ri-view .ri-view-img {
+  display: block; width: 100%; height: auto; max-height: 56vh; object-fit: contain;
+  border-radius: var(--apf-radius-lg); background: var(--apf-muted-bg); box-shadow: inset 0 0 0 1px var(--apf-stroke-muted);
+}
+@media (prefers-reduced-motion: reduce) { .ri-page, .ri .ri-fill, .ri-foot::before { transition: none; } }
+</style>
+<!-- ▲ COMPONENT · report-issue -->
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shine Login"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-startup-image" href="icons/launch-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js")})</script>
 </head>
 <body>
@@ -6816,19 +7636,22 @@ html.wv-lock, html.wv-lock body { overflow: hidden !important; }
 })(window);
 </script>
 <!-- ▲ COMPONENT · bottom-sheet -->
-<!-- ▼ COMPONENT · web-view v1.0.0 · verbatim copy of App-components/Modals/web-view/web-view.js — do not edit here -->
+<!-- ▼ COMPONENT · web-view v1.2.0 · verbatim copy of App-components/Modals/web-view/web-view.js — do not edit here -->
 <script data-component="web-view">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · IN-APP WEB VIEW  (app component · App-login · Modals)      v1.0.0
-   Pair with web-view.css. Needs the bottom-sheet component (bottom-sheet.css + bottom-sheet.js — ShineSheet) for the
-   ⋮ actions sheet. No other dependencies; ShineNotify (notify component) is used for "Link copied" when present.
+   SHINE · IN-APP WEB VIEW  (app component · App-login · Modals)      v1.2.0
+   v1.2.0 (user 2026-12-09) · the ⋮ sheet is an options list again (v1.1.0's share sheet undone — "earlier one was better"),
+          now in the app's list-sheet look (the Sort sheet / combo-box list rows) and with two options only: Copy link ·
+          Open in browser (Share removed)
+   Pair with web-view.css. Needs the bottom-sheet component (bottom-sheet.css + bottom-sheet.js — ShineSheet), loaded
+   first, for the ⋮ options sheet. No other dependencies.
 
    ▶ BEFORE USING: read README.md in this folder.
 
    No markup to paste — the script builds the screen and its actions sheet into <body> the first time it opens:
 
      ┌ .wv-bar ───────────────────────────────────────────┐
-     │ (←)  Jobseeker Services                       (⋮)  │  ← closes · ⋮ → bottom sheet: Copy link · Share · Open in browser
+     │ (←)  Jobseeker Services                       (⋮)  │  ← closes · ⋮ → options sheet: Copy link · Open in browser
      │      ⊕ learning.shine.com                          │
      ├━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┤  the loading line (2 px) while the page loads
      │ .wv-page — the site (an iframe in the prototype;   │
@@ -6851,7 +7674,7 @@ html.wv-lock, html.wv-lock body { overflow: hidden !important; }
   'use strict';
   if (global.ShineWebView) return;
   var doc = global.document;
-  var VERSION = '1.0.0';
+  var VERSION = '1.2.0';
 
   /* icons — verbatim from the icons atom (App-components/atoms/icons/icons.json). No lock / reload icon in the atom yet. */
   var IC = {
@@ -6860,7 +7683,7 @@ html.wv-lock, html.wv-lock body { overflow: hidden !important; }
     'ic_globe-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_globe-outline" viewBox="0 0 20 20" fill="none"><path d="M10 2C8.41775 2 6.87103 2.46919 5.55544 3.34824C4.23985 4.22729 3.21447 5.47672 2.60897 6.93853C2.00347 8.40034 1.84504 10.0089 2.15372 11.5607C2.4624 13.1126 3.22433 14.538 4.34315 15.6569C5.46197 16.7757 6.88743 17.5376 8.43928 17.8463C9.99113 18.155 11.5997 17.9965 13.0615 17.391C14.5233 16.7855 15.7727 15.7602 16.6518 14.4446C17.5308 13.129 18 11.5822 18 10C17.9976 7.87902 17.1539 5.8456 15.6542 4.34584C14.1544 2.84608 12.121 2.00244 10 2ZM16.74 9.38461H13.6762C13.5385 6.57615 12.4569 4.59 11.57 3.41538C12.9471 3.74609 14.1862 4.49951 15.1135 5.57001C16.0408 6.64051 16.6091 7.97439 16.74 9.38461ZM7.55616 10.6154H12.4438C12.2662 13.8162 10.7338 15.7777 10 16.5385C9.26539 15.7769 7.73385 13.8154 7.55616 10.6154ZM7.55616 9.38461C7.73385 6.18385 9.26616 4.22231 10 3.46154C10.7346 4.22538 12.2662 6.18692 12.4438 9.38461H7.55616ZM8.43 3.41538C7.54308 4.59 6.46154 6.57615 6.32385 9.38461H3.25923C3.39015 7.97439 3.95916 6.64051 4.88647 5.57001C5.81377 4.49951 7.05287 3.74609 8.43 3.41538ZM3.25923 10.6154H6.32385C6.46385 13.4238 7.54308 15.41 8.43 16.5846C7.05287 16.2539 5.81377 15.5005 4.88647 14.43C3.95916 13.3595 3.39015 12.0256 3.25923 10.6154ZM11.5669 16.5846C12.4538 15.41 13.5331 13.4238 13.6731 10.6154H16.7377C16.607 12.0252 16.0384 13.3588 15.1117 14.4292C14.185 15.4997 12.9466 16.2534 11.57 16.5846H11.5669Z" fill="currentColor"/></svg>',
     'ic_close-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_close-outline" viewBox="0 0 20 20" fill="none"><path d="M16.2528 3.00257L16.3599 3.01371L16.3814 3.01543L16.4028 3.02228L16.5056 3.05313L16.5253 3.05999L16.5433 3.06942L16.6582 3.12941L16.6753 3.14398L16.7584 3.21254L16.7747 3.22625L16.7884 3.24253L16.857 3.32566L16.8716 3.3428L16.9316 3.45764L16.941 3.47564L16.947 3.49535L16.9787 3.59819L16.9855 3.61876L16.9873 3.64104L16.9984 3.74816L17.0001 3.76959L16.9984 3.79101L16.9873 3.89814L16.9855 3.92042L16.9787 3.94099L16.947 4.04383L16.941 4.06354L16.9316 4.08154L16.8716 4.19638L16.857 4.21352L16.7884 4.29665L16.7816 4.30522L11.0859 10L16.7816 15.6956L16.7884 15.7042L16.857 15.7873L16.8716 15.8045L16.9316 15.9193L16.941 15.9373L16.947 15.957L16.9787 16.0599L16.9855 16.0804L16.9873 16.1027L16.9984 16.2098L17.0001 16.2313L16.9984 16.2527L16.9873 16.3598L16.9855 16.3812L16.9787 16.4027L16.947 16.5055L16.941 16.5252L16.9316 16.5432L16.8716 16.6581L16.857 16.6752L16.7884 16.7583L16.7747 16.7746L16.7584 16.7883L16.6753 16.8569L16.6582 16.8714L16.5433 16.9314L16.5253 16.9409L16.5056 16.9469L16.4028 16.9786L16.3814 16.9854L16.3599 16.9871L16.2528 16.9983L16.2314 17L16.21 16.9983L16.1028 16.9871L16.0806 16.9854L16.06 16.9786L15.9571 16.9469L15.9374 16.9409L15.9194 16.9314L15.8046 16.8714L15.7875 16.8569L15.7043 16.7883L15.6958 16.7815L10.0001 11.0858L4.30534 16.7815L4.29676 16.7883L4.21364 16.8569L4.1965 16.8714L4.08166 16.9314L4.06366 16.9409L4.04395 16.9469L3.94111 16.9786L3.92054 16.9854L3.89826 16.9871L3.79113 16.9983L3.76971 17L3.74828 16.9983L3.64116 16.9871L3.61888 16.9854L3.59831 16.9786L3.49547 16.9469L3.47576 16.9409L3.45776 16.9314L3.34292 16.8714L3.32578 16.8569L3.24265 16.7883L3.22637 16.7746L3.21266 16.7583L3.1441 16.6752L3.12953 16.6581L3.06954 16.5432L3.06011 16.5252L3.05325 16.5055L3.0224 16.4027L3.01555 16.3812L3.01383 16.3598L3.00269 16.2527L3.00098 16.2313L3.00269 16.2098L3.01383 16.1027L3.01555 16.0804L3.0224 16.0599L3.05325 15.957L3.06011 15.9373L3.06954 15.9193L3.12953 15.8045L3.1441 15.7873L3.21266 15.7042L3.21951 15.6956L3.22637 15.6879L8.91344 10L3.21866 4.30522L3.21266 4.29665L3.1441 4.21352L3.12953 4.19638L3.06954 4.08154L3.06011 4.06354L3.05325 4.04383L3.0224 3.94099L3.01555 3.92042L3.01383 3.89814L3.00269 3.79101L3.00098 3.76959L3.00269 3.74816L3.01383 3.64104L3.01555 3.61876L3.0224 3.59819L3.05325 3.49535L3.06011 3.47564L3.06954 3.45764L3.12953 3.3428L3.1441 3.32566L3.21266 3.24253L3.22637 3.22625L3.24265 3.21254L3.32578 3.14398L3.34292 3.12941L3.45776 3.06942L3.47576 3.05999L3.49547 3.05313L3.59831 3.02228L3.61888 3.01543L3.64116 3.01371L3.74828 3.00257L3.76971 3L3.79113 3.00257L3.89826 3.01371L3.92054 3.01543L3.94111 3.02228L4.04395 3.05313L4.06366 3.05999L4.08166 3.06942L4.1965 3.12941L4.21364 3.14398L4.29676 3.21254L4.30534 3.21854L10.0001 8.91332L15.688 3.22625L15.6958 3.21939L15.7043 3.21254L15.7875 3.14398L15.8046 3.12941L15.9194 3.06942L15.9374 3.05999L15.9571 3.05313L16.06 3.02228L16.0806 3.01543L16.1028 3.01371L16.21 3.00257L16.2314 3L16.2528 3.00257Z" fill="currentColor"/></svg>',
     'ic_copy-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_copy-outline" viewBox="0 0 20 20" fill="none"><path d="M15.8484 3C16.0277 3 16.1999 3.07106 16.3267 3.19787C16.4535 3.32469 16.5246 3.49688 16.5246 3.67623V14.0041C16.5246 14.1834 16.4535 14.3556 16.3267 14.4825C16.1999 14.6093 16.0277 14.6803 15.8484 14.6803H13.2049V17.3238C13.2049 17.5031 13.1339 17.6753 13.007 17.8021C12.8802 17.9289 12.708 18 12.5287 18H3.67623C3.49688 18 3.32469 17.9289 3.19787 17.8021C3.07106 17.6753 3 17.5031 3 17.3238V6.9959C3 6.81655 3.07106 6.64436 3.19787 6.51755C3.32469 6.39073 3.49688 6.31967 3.67623 6.31967H6.31967V3.67623C6.31967 3.49688 6.39073 3.32469 6.51755 3.19787C6.64436 3.07106 6.81655 3 6.9959 3H15.8484ZM4.35246 16.6475H11.8525V7.67213H4.35246V16.6475ZM7.67213 6.31967H12.5287C12.708 6.31967 12.8802 6.39073 13.007 6.51755C13.1339 6.64436 13.2049 6.81655 13.2049 6.9959V13.3279H15.1721V4.35246H7.67213V6.31967Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>',
-    'ic_share-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_share-outline" viewBox="0 0 20 20" fill="none"><path d="M11.9747 3.25511C12.5783 2.97559 13.2625 2.92397 13.9014 3.10913C14.5404 3.29443 15.0911 3.70483 15.4516 4.26411C15.8119 4.82329 15.9579 5.49365 15.8628 6.15201C15.7675 6.81046 15.4382 7.41298 14.9342 7.84725C14.4301 8.28153 13.7851 8.51889 13.1198 8.51561C12.4546 8.51225 11.813 8.26843 11.3133 7.82938L11.2408 7.76582L8.39358 9.59413L8.42138 9.68649C8.58068 10.2116 8.58077 10.7722 8.42138 11.2973L8.39358 11.3897L11.1604 13.1654L11.2418 13.218L11.3133 13.1534C11.8181 12.7066 12.4695 12.4612 13.1436 12.4622C13.7261 12.4623 14.2943 12.6453 14.7664 12.9866C15.2384 13.3279 15.5908 13.8099 15.7734 14.363C15.9559 14.9161 15.9593 15.5131 15.7833 16.0682C15.6072 16.6233 15.26 17.1089 14.7922 17.4556C14.3243 17.8023 13.7587 17.9929 13.1764 17.9998C12.5942 18.0067 12.0246 17.8297 11.5487 17.4943C11.0726 17.1587 10.714 16.6807 10.5248 16.1298C10.3358 15.579 10.3257 14.9827 10.495 14.4256L10.5228 14.3332L10.4414 14.2816L7.756 12.5526L7.67457 12.501L7.60306 12.5645C7.20359 12.9175 6.71002 13.1482 6.18292 13.2279C5.65589 13.3076 5.11662 13.2334 4.63069 13.0144C4.14476 12.7953 3.73222 12.4402 3.44293 11.9925C3.1537 11.5448 3.00006 11.0229 3 10.4899C3 9.95697 3.15379 9.43503 3.44293 8.98734C3.73218 8.53966 4.14481 8.18454 4.63069 7.96543C5.11665 7.74636 5.65585 7.67223 6.18292 7.75191C6.71004 7.83165 7.20358 8.06227 7.60306 8.41531L7.67457 8.47887L7.75501 8.42623L10.5228 6.65254L10.495 6.56018C10.3014 5.92362 10.3444 5.23787 10.6162 4.63057C10.888 4.02336 11.3711 3.5348 11.9747 3.25511ZM13.6968 13.8973C13.4331 13.788 13.1425 13.7592 12.8626 13.8148C12.5826 13.8705 12.3255 14.0083 12.1237 14.2101C11.9219 14.4119 11.7842 14.6691 11.7284 14.949C11.6728 15.229 11.7016 15.5195 11.8109 15.7832C11.9201 16.0468 12.1049 16.2721 12.3422 16.4307C12.5794 16.5892 12.8583 16.6739 13.1436 16.674C13.5263 16.674 13.8939 16.5224 14.1645 16.2519C14.4352 15.9813 14.5875 15.6137 14.5876 15.231C14.5876 14.9455 14.5029 14.666 14.3443 14.4286C14.1857 14.1914 13.9603 14.0065 13.6968 13.8973ZM6.32493 9.15816C6.06124 9.04893 5.77066 9.0201 5.49072 9.07573C5.21082 9.13141 4.95369 9.26924 4.75184 9.47099C4.55006 9.67279 4.41232 9.92998 4.35659 10.2099C4.30093 10.4898 4.32885 10.7804 4.43802 11.0441C4.54728 11.3078 4.73299 11.533 4.97033 11.6916C5.20761 11.8501 5.48641 11.9348 5.77177 11.9349C6.15446 11.9349 6.522 11.7833 6.79268 11.5128C7.06333 11.2422 7.21567 10.8746 7.21575 10.4919C7.21575 10.2064 7.13102 9.92684 6.97244 9.68947C6.81391 9.45228 6.58847 9.26741 6.32493 9.15816ZM13.1436 4.3088C12.761 4.30891 12.3943 4.46138 12.1237 4.73187C11.853 5.00258 11.7006 5.36996 11.7006 5.75278C11.7007 6.03811 11.7855 6.31696 11.9439 6.55422C12.1025 6.79155 12.3277 6.97728 12.5914 7.08653C12.8552 7.19577 13.1457 7.22365 13.4257 7.16796C13.7055 7.11229 13.9627 6.97537 14.1645 6.7737C14.3664 6.57185 14.5041 6.31381 14.5598 6.03383C14.6154 5.75406 14.5865 5.46418 14.4774 5.20062C14.3681 4.93687 14.1834 4.71073 13.9461 4.55212C13.7087 4.39354 13.4291 4.3088 13.1436 4.3088Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>',
+    'ic_check-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_check-outline" viewBox="0 0 20 20" fill="none"><path d="M7.071 15.244L7.364 15.435L7.708 15.5L8.05 15.429L8.34 15.233L17.24 6.23295L17.433 5.93995L17.5 5.59495L17.43 5.25095L17.233 4.95995L16.94 4.76695L16.595 4.69995L16.251 4.76995L15.96 4.96695L7.689 13.331L3.891 9.64595L3.565 9.51495L3.214 9.51895L2.891 9.65795L2.756 9.77095L2.565 10.065L2.5 10.411L2.573 10.754L2.658 10.909L7.071 15.244Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>',
     'ic_arrow-up-right-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_arrow-up-right-outline" viewBox="0 0 20 20" fill="none"><path d="M17 3.77775V13.8886C17 14.0948 16.9181 14.2927 16.7722 14.4385C16.6264 14.5844 16.4285 14.6663 16.2222 14.6663C16.016 14.6663 15.8181 14.5844 15.6723 14.4385C15.5264 14.2927 15.4445 14.0948 15.4445 13.8886V5.65506L4.32845 16.7721C4.18251 16.918 3.98458 17 3.77819 17C3.57179 17 3.37386 16.918 3.22793 16.7721C3.08199 16.6261 3 16.4282 3 16.2218C3 16.0154 3.08199 15.8175 3.22793 15.6716L14.3449 4.55551H6.11145C5.90518 4.55551 5.70735 4.47356 5.56149 4.32771C5.41564 4.18185 5.33369 3.98403 5.33369 3.77775C5.33369 3.57148 5.41564 3.37366 5.56149 3.2278C5.70735 3.08194 5.90518 3 6.11145 3H16.2222C16.4285 3 16.6264 3.08194 16.7722 3.2278C16.9181 3.37366 17 3.57148 17 3.77775Z" fill="currentColor"/></svg>'
   };
 
@@ -6901,21 +7724,23 @@ html.wv-lock, html.wv-lock body { overflow: hidden !important; }
       '</div>';
     frame = el.querySelector('.wv-frame');
     doc.body.appendChild(el);
-    // the ⋮ sheet — the bottom-sheet component: title bar · Medium · close · no bottom section
+    // the ⋮ sheet — the bottom-sheet component as the app's list sheets build it (the Sort sheet): handle · title bar ·
+    // Medium · floating close · no bottom section · rows like the combo-box list rows (68, 24 above / below, Body / md
+    // medium, a 20 leading glyph 12 from the text, the soft separator between rows)
     sheet = doc.createElement('div');
     sheet.className = 'bs wv-sheet bs--pad-bottom'; sheet.id = 'shineWebViewSheet'; sheet.hidden = true;
     sheet.innerHTML =
-      '<div class="bs-top"><div class="bs-handle"></div><div class="bs-head bs-head--md"><div class="bs-heading"><h2 class="bs-title"></h2></div>' +
+      '<div class="bs-top"><div class="bs-handle" aria-hidden="true"></div><div class="bs-head bs-head--md"><div class="bs-heading"><h2 class="bs-title"></h2></div>' +
         '<button class="bs-close" type="button" data-bs-close aria-label="Close">' + IC['ic_close-outline'] + '</button></div></div>' +
-      '<div class="bs-body bs-body--gutter"><ul class="wv-acts">' +
-        '<li><button class="wv-act" type="button" data-wv-act="copy">' + IC['ic_copy-outline'] + '<span>Copy link</span></button></li>' +
-        '<li><button class="wv-act" type="button" data-wv-act="share">' + IC['ic_share-outline'] + '<span>Share</span></button></li>' +
+      '<div class="bs-body bs-body--gutter"><ul class="wv-acts" role="list">' +
+        '<li><button class="wv-act" type="button" data-wv-act="copy">' + IC['ic_copy-outline'] + IC['ic_check-outline'] + '<span>Copy link</span></button></li>' +
         '<li><a class="wv-act" target="_blank" rel="noopener" data-wv-act="ext">' + IC['ic_arrow-up-right-outline'] + '<span>Open in browser</span></a></li>' +
-      '</ul></div>';
+      '</ul><p class="wv-status" role="status" aria-live="polite"></p></div>';
     doc.body.appendChild(sheet);
     if (global.ShineSheet && ShineSheet.init) ShineSheet.init(doc.body);
     el.addEventListener('click', onClick);
     sheet.addEventListener('click', onAct);
+    sheet.addEventListener('shine:sheet-closed', resetCopy);
   }
 
   /* ── loading ────────────────────────────────────────────────────── */
@@ -6984,22 +7809,38 @@ html.wv-lock, html.wv-lock body { overflow: hidden !important; }
     return close('back');
   }
 
-  /* ── actions ────────────────────────────────────────────────────── */
-  function copy(msg) {
-    var say = function () { if (global.ShineNotify) ShineNotify.toast(msg || 'Link copied', { tone: 'success' }); };
-    try { navigator.clipboard.writeText(st.url).then(say, say); } catch (e) { say(); }
+  /* ── actions ──────────────────────────────────────────────────── */
+  var copyT = 0;
+  function resetCopy() {
+    clearTimeout(copyT); if (!sheet) return;
+    var b = sheet.querySelector('[data-wv-act="copy"]'); b.classList.remove('is-copied');
+    b.querySelector('span').textContent = 'Copy link'; sheet.querySelector('.wv-status').textContent = '';
+  }
+  function copied() {                                    // the row says so (✓ Link copied), then the sheet closes
+    var b = sheet.querySelector('[data-wv-act="copy"]'); b.classList.add('is-copied'); b.querySelector('span').textContent = 'Link copied';
+    sheet.querySelector('.wv-status').textContent = 'Link copied';
+    clearTimeout(copyT); copyT = setTimeout(function () { if (global.ShineSheet) ShineSheet.close(sheet, 'api'); }, 900);
+  }
+  function copy() {
+    var fallback = function () {
+      try { var t = doc.createElement('textarea'); t.value = st.url; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+            doc.body.appendChild(t); t.select(); var ok = doc.execCommand('copy'); doc.body.removeChild(t); if (ok) return copied(); } catch (x) {}
+      sheet.querySelector('.wv-status').textContent = 'Couldn’t copy the link';
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { var p = navigator.clipboard.writeText(st.url); if (p && p.then) p.then(copied, fallback); else copied(); }
+      else fallback();
+    } catch (x) { fallback(); }
   }
   function onClick(e) {
     if (e.target.closest('[data-wv-back]')) { close('back'); return; }
-    if (e.target.closest('[data-wv-more]') && global.ShineSheet) ShineSheet.open(sheet, { trigger: e.target.closest('[data-wv-more]') });
+    if (e.target.closest('[data-wv-more]') && global.ShineSheet) { resetCopy(); ShineSheet.open(sheet, { trigger: e.target.closest('[data-wv-more]') }); }
   }
   function onAct(e) {
     var a = e.target.closest('[data-wv-act]'); if (!a) return;
     var k = a.getAttribute('data-wv-act');
-    if (global.ShineSheet) ShineSheet.close(sheet, 'api');
-    if (k === 'copy') copy();
-    else if (k === 'share') { if (navigator.share) navigator.share({ title: st.title, url: st.url }).catch(function () {}); else copy('Link copied — share it anywhere'); }
-    // ext: the link itself opens the system browser
+    if (k === 'copy') { copy(); return; }
+    if (k === 'ext') setTimeout(function () { if (global.ShineSheet) ShineSheet.close(sheet, 'api'); }, 150);   // the link itself opens the system browser
   }
 
   /* keyboard — Escape closes (an open actions sheet closes first, by the sheet's own Escape); Tab stays inside */
@@ -7022,6 +7863,676 @@ html.wv-lock, html.wv-lock body { overflow: hidden !important; }
 })(window);
 </script>
 <!-- ▲ COMPONENT · web-view -->
+<!-- ▼ COMPONENT · chips v1.1.0 · verbatim copy of App-components/atoms/chips/chips.js — do not edit here -->
+<script data-component="chips">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · CHIPS  (app component · App-components · atoms/)          v1.1.0 — ShineChips
+   Pair with chips.css. The behaviour of a chip group, so pages stop writing their own (Profile's .pf-chip, the apply
+   flow's .apf-chip, the sign-up's .pf-chip and JSRP's .sf-pill each had one):
+
+     <div class="chips" data-chips="single" aria-label="Notice period">     one answer — a radio group
+       <button class="chip" type="button" data-value="immediate">Immediate Joiner</button> …
+     </div>
+     <div class="chips" data-chips="multi" aria-label="Work mode">          on / off — any number (data-max="3" caps it)
+       <button class="chip" type="button" data-value="remote">Remote</button> …
+     </div>
+   Action and dropdown chips are plain buttons — no group, no script (a dropdown sets aria-expanded itself).
+
+   single  role="radiogroup" · each chip role="radio" + aria-checked · one tab stop (the picked chip, else the first) ·
+           arrow keys move AND pick (as a radio group) · Home / End · Space / Enter pick · a tap picks; a picked chip
+           stays picked (data-chips-clear lets a second tap clear it)
+   multi   role="group" · each chip aria-pressed · every chip a tab stop · a tap / Space / Enter toggles ·
+           data-max: past it, the tap is refused and 'shine:chips-max' fires (the page says why)
+   Either: picking clears .chips--invalid; disabled chips are skipped.
+
+   API   ShineChips.init(root?)                 wires every [data-chips] group (runs by itself on load)
+         ShineChips.get(group) → { value(), values(), set(v | [v…]), clear(), invalid(on), render(list, opts) }
+               render([[value, label, count?], …] | [{ value, label, count?, icon?, disabled? }], { size, intense })
+               opts: { size: 'lg'|'md'|'sm'|'xs', intense, cls }  — cls (v1.1.0): extra class names on every chip (a script hook)
+         ShineChips.html(list, opts)            the chips' markup, for pages that build their own
+   Event 'shine:chips' on the group — detail { value, values, chip, type: 'single' | 'multi' }
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+  if (global.ShineChips) return;
+  var doc = global.document;
+  function $$(s, r) { return [].slice.call((r || doc).querySelectorAll(s)); }
+  function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function emit(el, name, d) { try { el.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: d })); } catch (e) {} }
+  function chips(g) { return $$('.chip', g).filter(function (c) { return c.closest('[data-chips]') === g; }); }
+  function usable(c) { return !c.disabled && c.getAttribute('aria-disabled') !== 'true'; }
+
+  function html(list, o) {
+    o = o || {};
+    var cls = 'chip' + (o.size ? ' chip--' + o.size : '') + (o.intense ? ' chip--intense' : '') + (o.cls ? ' ' + o.cls : '');
+    return (list || []).map(function (it) {
+      if (Array.isArray(it)) it = { value: it[0], label: it[1], count: it[2] };
+      else if (typeof it !== 'object') it = { value: it, label: it };
+      return '<button class="' + cls + '" type="button" data-value="' + esc(it.value) + '"' + (it.disabled ? ' disabled' : '') + '>' + (it.icon || '') +
+        '<span class="chip-label">' + esc(it.label) + '</span>' + (it.count != null && it.count !== '' ? '<span class="chip-count">' + esc(it.count) + '</span>' : '') + '</button>';
+    }).join('');
+  }
+
+  function wire(g) {
+    if (g.__chips) return g.__chips;
+    var type = g.getAttribute('data-chips') === 'multi' ? 'multi' : 'single';
+    function prep() {
+      g.setAttribute('role', type === 'single' ? 'radiogroup' : 'group');
+      var cs = chips(g), any = false;
+      cs.forEach(function (c) {
+        if (type === 'single') {
+          c.setAttribute('role', 'radio'); c.removeAttribute('aria-pressed');
+          var on = c.getAttribute('aria-checked') === 'true'; any = any || on;
+          c.setAttribute('aria-checked', on ? 'true' : 'false'); c.tabIndex = on ? 0 : -1;
+        } else {
+          c.removeAttribute('role'); c.removeAttribute('aria-checked');
+          if (c.getAttribute('aria-pressed') !== 'true') c.setAttribute('aria-pressed', 'false');
+          c.tabIndex = 0;
+        }
+      });
+      if (type === 'single' && !any) { var f = cs.filter(usable)[0]; if (f) f.tabIndex = 0; }
+    }
+    function values() {
+      var at = type === 'single' ? 'aria-checked' : 'aria-pressed';
+      return chips(g).filter(function (c) { return c.getAttribute(at) === 'true'; }).map(function (c) { return c.getAttribute('data-value'); });
+    }
+    function value() { var v = values(); return type === 'single' ? (v[0] || '') : v; }
+    function changed(c) { g.classList.remove('chips--invalid'); emit(g, 'shine:chips', { value: value(), values: values(), chip: c || null, type: type }); }
+    function pick(c, user) {
+      if (!c || !usable(c)) return;
+      if (type === 'single') {
+        var was = c.getAttribute('aria-checked') === 'true';
+        if (was && !(user && g.hasAttribute('data-chips-clear'))) return;
+        chips(g).forEach(function (x) { var on = x === c && !was; x.setAttribute('aria-checked', on ? 'true' : 'false'); x.tabIndex = on ? 0 : -1; });
+        if (was) { var f = chips(g).filter(usable)[0]; if (f) f.tabIndex = 0; }
+        else c.tabIndex = 0;
+      } else {
+        var on2 = c.getAttribute('aria-pressed') !== 'true', max = +g.getAttribute('data-max') || 0;
+        if (on2 && max && values().length >= max) { emit(g, 'shine:chips-max', { max: max, chip: c }); return; }
+        c.setAttribute('aria-pressed', on2 ? 'true' : 'false');
+      }
+      changed(c);
+    }
+    g.addEventListener('click', function (e) {
+      var c = e.target.closest && e.target.closest('.chip');
+      if (!c || c.closest('[data-chips]') !== g) return;
+      pick(c, true);
+    });
+    g.addEventListener('keydown', function (e) {
+      if (type !== 'single') return;
+      var cs = chips(g).filter(usable), i = cs.indexOf(doc.activeElement); if (i < 0) return;
+      var k = e.key, n = null;
+      if (k === 'ArrowRight' || k === 'ArrowDown') n = i + 1;
+      else if (k === 'ArrowLeft' || k === 'ArrowUp') n = i - 1;
+      else if (k === 'Home') n = 0;
+      else if (k === 'End') n = cs.length - 1;
+      if (n === null) return;
+      e.preventDefault(); n = (n + cs.length) % cs.length; pick(cs[n], false); cs[n].focus();
+    });
+    prep();
+    var api = {
+      el: g, type: type, value: value, values: values,
+      set: function (v) {
+        var want = Array.isArray(v) ? v.map(String) : (v == null || v === '') ? [] : [String(v)];
+        if (type === 'single') want = want.slice(0, 1);
+        var at = type === 'single' ? 'aria-checked' : 'aria-pressed';
+        chips(g).forEach(function (c) { c.setAttribute(at, want.indexOf(c.getAttribute('data-value')) > -1 ? 'true' : 'false'); });
+        prep(); changed(null);
+      },
+      clear: function () { api.set([]); },
+      invalid: function (on) { g.classList.toggle('chips--invalid', !!on); },
+      render: function (list, o) { var keep = values(); g.innerHTML = html(list, o); prep(); if (keep.length) api.set(keep); }
+    };
+    g.__chips = api; return api;
+  }
+  function init(root) {
+    root = root || doc;
+    if (root.matches && root.matches('[data-chips]')) wire(root);
+    $$('[data-chips]', root).forEach(wire);
+  }
+  function get(g) { if (typeof g === 'string') g = doc.querySelector(g); if (!g) return null; return wire(g.closest('[data-chips]') || g); }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { init(); }); else init();
+  global.ShineChips = { version: '1.1.0', init: init, get: get, html: html };
+})(window);
+</script>
+<!-- ▲ COMPONENT · chips -->
+<!-- ▼ COMPONENT · field-base v3.3.0 · verbatim copy of App-components/atoms/input-fields/field-base/field-base.js — do not edit here -->
+<script data-component="field-base">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · INPUT FIELDS · FIELD BASE  (app component · App-login · atoms/input-fields/)      v3.3.0
+   Pair with field-base.css. The shared engine under the five components — load it FIRST, then the script of each
+   component the page uses: normal-field.js · password-field.js · otp-field.js · combo-box.js · multi-input.js.
+   No dependencies (combo-box.js also uses the bottom sheet for its sheet mode).
+
+   One way to write any field:  <div class="field field--md" data-field="email"> … </div>
+     data-field   text · email · phone · email phone (either) · amount (v3.3.0)   → normal-field.js
+                  password (data-password="current | new | confirm")  → password-field.js
+                  otp      (maxlength 6 | 4 on the input)        → otp-field.js
+                  combo    (data-combo="inline | sheet | auto")   → combo-box.js
+                  date · experience  (a <fieldset>)              → multi-input.js
+
+   What every field shares:
+     Messages     ShineField.set(input | field, 'invalid' | 'valid' | 'helper' | 'positive' | null, text) — the one slot under the
+                  field: icon + text, aria-invalid, aria-describedby; text may hold one link ("Register instead")
+     The API      ShineField.get(field | input) → the component's api: { el, input, type, value(), set(v), clear(),
+                  check(submit) → '' or the error text }
+     Submit       ShineField.validate(form | any element) → true / false: checks every field inside, shows each
+                  error, puts the caret in the first one. Empty fields are an error only when the input is
+                  `required` ("Enter your <label>", or data-error-empty).
+     Tap focus    a tap anywhere on a box (padding, +91, a unit) puts the caret in its field
+     Caret        (v3.1.0) focusing a field never selects its text: the caret goes after the last character, thin and
+                  in the focus colour (--fld-caret). A tap in a field that already has the caret moves it as usual.
+     Wiring       fields are wired on load; ShineField.init(root) wires fields a page adds later
+   Events (bubble from the field): `shine:field` { type, value, valid } — every component sends it when its value
+   changes; some send their own as well (shine:otp-complete, shine:combo).
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+  if (global.ShineField) return;
+  var doc = global.document, IC = {"ic_alert-solid": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_alert-solid\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M17.9912 9.47563L17.8548 8.43679L17.7358 7.92607L17.5839 7.42449L17.183 6.45704L16.9359 5.99483L16.3538 5.12348L16.0215 4.71893L15.2802 3.97755L14.8756 3.6453L14.0043 3.06319L13.542 2.81606L12.5746 2.41517L12.073 2.26323L11.0452 2.05912L9.99991 1.99048L9.47637 2.00787L8.43752 2.14425L7.9268 2.26323L7.42522 2.41517L6.45777 2.81606L5.55073 3.34052L5.12421 3.6453L4.71966 3.97755L3.97828 4.71893L3.64604 5.12348L3.06392 5.99483L2.81679 6.45704L2.4159 7.42449L2.26396 7.92607L2.05986 8.95392L1.99121 9.99917L2.0086 10.5227L2.14498 11.5616L2.26396 12.0723L2.4159 12.5739L2.81679 13.5413L3.34125 14.4483L3.64604 14.8749L3.97828 15.2794L4.71966 16.0208L5.55073 16.6578L5.99556 16.9352L6.45777 17.1823L7.42522 17.5832L8.43752 17.8541L8.95466 17.9392L9.47637 17.9905H10.5234L11.5623 17.8541L12.073 17.7351L13.0643 17.3983L13.542 17.1823L14.0043 16.9352L14.8756 16.353L15.2802 16.0208L16.0215 15.2794L16.6586 14.4483L16.9359 14.0035L17.183 13.5413L17.5839 12.5739L17.8548 11.5616L17.94 11.0444L18.0086 9.99917L17.9912 9.47563ZM9.17615 10.8229L9.19171 5.81085L9.31528 5.5143L9.54227 5.28732L9.83882 5.16375H10.161L10.4575 5.28732L10.582 5.38983L10.6845 5.5143L10.8081 5.81085V10.984L10.7605 11.1378L10.582 11.405L10.3148 11.5835L9.99991 11.6467L9.68505 11.5835L9.41779 11.405L9.23931 11.1378L9.17615 10.8229ZM10.9609 13.7518L10.8877 14.1198L10.679 14.431L10.3678 14.6396L9.99991 14.7129L9.63196 14.6396L9.32077 14.431L9.11208 14.1198L9.03886 13.7518L9.11208 13.3839L9.32077 13.0727L9.63196 12.864L9.99991 12.7908L10.3678 12.864L10.679 13.0727L10.8877 13.3839L10.9609 13.7518Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"currentColor\"/></svg>", "ic_check-circle-solid": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_check-circle-solid\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M18 9.48516L17.8636 8.44631L17.7446 7.93559L17.5927 7.43401L17.1918 6.46656L16.9447 6.00435L16.3626 5.133L16.0303 4.72845L15.2889 3.98707L14.8844 3.65483L14.013 3.07271L13.5508 2.82558L12.5834 2.42469L12.0818 2.27275L11.0539 2.06865L10.0087 2L9.48516 2.01739L8.44631 2.15377L7.93559 2.27275L7.43401 2.42469L6.46656 2.82558L5.55952 3.35004L5.133 3.65483L4.72845 3.98707L3.98707 4.72845L3.65483 5.133L3.07271 6.00435L2.82558 6.46656L2.42469 7.43401L2.27275 7.93559L2.06865 8.96345L2 10.0087L2.01739 10.5322L2.15377 11.5711L2.27275 12.0818L2.42469 12.5834L2.82558 13.5508L3.35004 14.4579L3.65483 14.8844L3.98707 15.2889L4.72845 16.0303L5.55952 16.6674L6.00435 16.9447L6.46656 17.1918L7.43401 17.5927L8.44631 17.8636L8.96345 17.9487L9.48516 18H10.5322L11.5711 17.8636L12.0818 17.7446L13.073 17.4078L13.5508 17.1918L14.013 16.9447L14.8844 16.3626L15.2889 16.0303L16.0303 15.2889L16.6674 14.4579L16.9447 14.013L17.1918 13.5508L17.5927 12.5834L17.8636 11.5711L17.9487 11.0539L18.0174 10.0087L18 9.48516ZM8.41336 13.2149L5.85058 10.7016L5.72427 10.4059L5.70688 10.2458L5.76637 9.92998L5.84143 9.78628L6.06659 9.55746L6.36222 9.43115L6.68348 9.42841L6.98187 9.54831L7.10726 9.64899L8.85636 11.3633L13.0712 7.12923L13.3678 7.00475L13.689 7.00292L13.9865 7.12465L14.1119 7.22716L14.2922 7.49351L14.3398 7.64727L14.3416 7.96854L14.2949 8.12322L14.1174 8.3914L9.44946 13.1051L9.18494 13.2845L9.03118 13.3321L8.71083 13.3348L8.41336 13.2149Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"currentColor\"/></svg>"}, uid = 0, types = {};
+
+  function fieldOf(el) { return el && el.closest ? el.closest('.field[data-field], .field') : null; }
+  function idOf(el, pre) { if (!el.id) el.id = (pre || 'fld') + '-' + (++uid); return el.id; }
+  function describe(input, id, on) {
+    var ids = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean), i = ids.indexOf(id);
+    if (on && i < 0) ids.unshift(id); if (!on && i >= 0) ids.splice(i, 1);
+    if (ids.length) input.setAttribute('aria-describedby', ids.join(' ')); else input.removeAttribute('aria-describedby');
+  }
+  function inputsOf(f) { return [].slice.call(f.querySelectorAll('.field-input, .field-otp-input')).filter(function (i) { return fieldOf(i) === f; }); }
+  function slot(f) {                                       // the one message slot under the box (helper or message)
+    var m = f.querySelector(':scope > .field-message, :scope > .field-helper');
+    if (!m) {
+      m = doc.createElement('p'); m.className = 'field-message'; m.hidden = true;
+      var after = f.querySelector(':scope > .field-control, :scope > .field-otp-wrap, :scope > .field-multi-boxes');
+      if (after && after.nextSibling) f.insertBefore(m, after.nextSibling); else f.appendChild(m);
+    }
+    idOf(m, 'fld-msg'); return m;
+  }
+
+  /* ── messages ─────────────────────────────────────────────────────── */
+  function set(target, state, html) {
+    var f = target.classList && target.classList.contains('field') ? target : fieldOf(target); if (!f) return;
+    var ins = target === f ? inputsOf(f) : [target], m = slot(f);
+    f.classList.toggle('field--invalid', state === 'invalid');
+    f.classList.toggle('field--valid', state === 'valid');
+    ins.forEach(function (i) { if (state === 'invalid') i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid'); });
+    if ((state === 'invalid' || state === 'valid') && html) {
+      m.className = 'field-message'; m.innerHTML = (state === 'valid' ? IC['ic_check-circle-solid'] : IC['ic_alert-solid']) + '<span>' + html + '</span>';
+      m.hidden = false; m.setAttribute('role', state === 'invalid' ? 'alert' : 'status');
+    } else if ((state === 'helper' || state === 'positive') && html) {      // v3.3.0 · 'positive' = the helper in the positive colour
+      m.className = state === 'positive' ? 'field-helper field-helper--positive' : 'field-helper'; m.innerHTML = html; m.hidden = false; m.removeAttribute('role');
+    } else { m.hidden = true; m.innerHTML = ''; m.removeAttribute('role'); }
+    ins.forEach(function (i) { describe(i, m.id, !m.hidden); });
+  }
+  function isInvalid(el) { var f = fieldOf(el); return !!f && f.classList.contains('field--invalid'); }
+
+  /* the field's name, for "Enter your …" — the label (or legend) without its * / (optional) */
+  function nameOf(f) {
+    var l = f.querySelector(':scope > .field-label'); if (!l) return 'this';
+    var c = l.cloneNode(true); [].forEach.call(c.querySelectorAll('.required, .optional'), function (x) { x.remove(); });
+    var t = c.textContent.replace(/\s+/g, ' ').trim(); return t ? t.charAt(0).toLowerCase() + t.slice(1) : 'this';
+  }
+  function emptyText(f) { return f.getAttribute('data-error-empty') || 'Enter your ' + nameOf(f); }
+  function required(f) { return inputsOf(f).some(function (i) { return i.required || i.getAttribute('aria-required') === 'true'; }) || f.hasAttribute('data-required'); }
+  function emit(f, name, detail) { try { f.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: detail })); } catch (e) {} }
+
+  // a tap anywhere on a box (padding, +91, a unit) puts the caret in its field
+  doc.addEventListener('click', function (e) {
+    var c = e.target.closest && e.target.closest('.field-control'); if (!c || e.target.closest('button, a, input')) return;
+    var i = c.querySelector('.field-input'); if (i && !i.disabled) i.focus();
+  });
+
+  /* v3.1.0 · caret at the end (user: "the whole value got selected … too bold on the user's face"). Focusing a field — a
+     tap, Tab, a script — never selects its text: the caret lands after the last character. Whoever selected it on focus
+     (a browser, a component, iOS placing the caret at the tap) is overruled once, right after the focus settles; a tap
+     inside a field that ALREADY has the caret is left alone, so people can still place it mid-word to fix a letter. */
+  function caretEnd(i) {
+    if (doc.activeElement !== i || i.readOnly) return;
+    var n = i.value.length; if (!n) return;
+    try { if (i.selectionStart !== n || i.selectionEnd !== n) i.setSelectionRange(n, n); } catch (e) { return; }   // email / number inputs have no selection API
+    i.scrollLeft = i.scrollWidth;                          // a long value shows its end
+  }
+  function isFieldInput(t) { return t && t.classList && t.classList.contains('field-input') && t.tagName !== 'SELECT'; }
+  var justFocused = null;
+  doc.addEventListener('focusin', function (e) {
+    var i = e.target; if (!isFieldInput(i)) return;
+    justFocused = i; setTimeout(function () { caretEnd(i); }, 0);
+    setTimeout(function () { if (justFocused === i) justFocused = null; }, 700);
+  });
+  // iOS / Android place the caret at the finger AFTER focus (on touchend / mouseup) — put it back at the end, once
+  ['mouseup', 'touchend'].forEach(function (n) {
+    doc.addEventListener(n, function (e) {
+      var i = e.target && e.target.closest && e.target.closest('.field-input');
+      if (i && i === justFocused) setTimeout(function () { caretEnd(i); justFocused = null; }, 0);
+    }, true);
+  });
+
+  /* ── components register here; every .field[data-field] is wired once ── */
+  function tokenOf(f) { return (f.getAttribute('data-field') || '').trim().split(/\s+/)[0]; }
+  function wire(f) {
+    if (f.__fld) return f.__fld;
+    var t = types[tokenOf(f)]; if (!t) return null;
+    var api = t(f) || {}; api.el = f; api.type = api.type || tokenOf(f);
+    if (!api.input) api.input = inputsOf(f)[0] || null;
+    f.__fld = api; return api;
+  }
+  function init(root) {
+    root = root || doc;
+    if (root.matches && root.matches('.field[data-field]')) wire(root);
+    [].forEach.call(root.querySelectorAll('.field[data-field]'), wire);
+  }
+  var ready = doc.readyState !== 'loading';
+  function add(names, setup) {
+    (Array.isArray(names) ? names : [names]).forEach(function (n) { types[n] = setup; });
+    if (ready) init();
+  }
+  if (!ready) doc.addEventListener('DOMContentLoaded', function () { ready = true; init(); });
+  function get(el) { var f = el && (el.__fld ? el : fieldOf(el)); return f ? (f.__fld || wire(f)) : null; }
+
+  /* ── submit: check every field inside root ──────────────────────────── */
+  function validate(root) {
+    root = root || doc; var ok = true, first = null, list = [];
+    if (root.matches && root.matches('.field[data-field]')) list.push(root);
+    [].push.apply(list, root.querySelectorAll('.field[data-field]'));
+    list.forEach(function (f) {
+      var api = get(f); if (!api || !api.check) return;
+      var ins = inputsOf(f); if (ins.length && ins.every(function (i) { return i.disabled; })) return;
+      var msg = api.check(true);
+      if (msg) { ok = false; if (api.showError) api.showError(msg); else set(f, 'invalid', msg); if (!first) first = api; }
+    });
+    if (first) { var t = first.focusTarget ? first.focusTarget() : first.input; if (t) try { t.focus(); } catch (e) {} }
+    return ok;
+  }
+
+  global.ShineField = { version: '3.3.0', set: set, isInvalid: isInvalid, get: get, validate: validate, add: add, init: init,
+    types: function () { return Object.keys(types); }, icons: IC,
+    _: { fieldOf: fieldOf, idOf: idOf, describe: describe, inputsOf: inputsOf, emptyText: emptyText, nameOf: nameOf, required: required, emit: emit } };
+})(window);
+</script>
+<!-- ▲ COMPONENT · field-base -->
+<!-- ▼ COMPONENT · textarea-field v1.0.0 · verbatim copy of App-components/atoms/input-fields/textarea-field/textarea-field.js — do not edit here -->
+<script data-component="textarea-field">
+/* SHINE · INPUT FIELDS · TEXTAREA FIELD  (atoms/input-fields/textarea-field/)      v1.0.0
+   Needs field-base.css + field-base.js (load them first) and textarea-field.css.
+   The large input — multi-line text (A.01 Textarea):
+
+     <div class="field field--sm field--textarea" data-field="textarea">
+       <label class="field-label" for="x">Description</label>
+       <div class="field-control"><textarea class="field-input" id="x" rows="4" maxlength="240" placeholder="…" required></textarea></div>
+     </div>
+
+   The script
+     · grows the box with the text (from 4 rows; never a fixed height or a grip)
+     · with maxlength: the count "0/240" inside the box, bottom-right (.field-count), and "Up to 240 characters" for
+       screen readers on the textarea (aria-describedby); at the limit the count turns muted + semibold
+     · required + empty on submit → "Enter your <label>" (or data-error-empty); the error clears as soon as there is text
+   → ShineField.get(el) → { value() (trimmed), set(v), clear(), valid(), check(submit), count() }
+   Event: shine:field { type: 'textarea', value, valid } on every change. */
+(function (F) {
+  'use strict';
+  if (!F) { console.warn('textarea-field.js: load field-base.js first'); return; }
+  var doc = document, _ = F._;
+
+  function setup(el) {
+    var input = el.querySelector('textarea.field-input'); if (!input) return null;
+    var ctl = el.querySelector('.field-control'), max = +input.getAttribute('maxlength') || 0, count = null, api = { type: 'textarea', input: input };
+    el.classList.add('field--textarea');
+    if (!input.getAttribute('rows')) input.setAttribute('rows', '4');
+    if (max) {
+      count = el.querySelector('.field-count');
+      if (!count) { count = doc.createElement('span'); count.className = 'field-count'; count.setAttribute('aria-hidden', 'true'); ctl.appendChild(count); }
+      var sr = doc.createElement('span'); sr.className = 'field-sr'; sr.textContent = 'Up to ' + max + ' characters';
+      _.idOf(sr, 'fld-max'); el.appendChild(sr); _.describe(input, sr.id, true);
+    }
+    function grow() {                                       // auto height: from the rows' min-height up to the text
+      input.style.height = 'auto'; input.style.height = input.scrollHeight + 'px';
+    }
+    function paint() {
+      var n = input.value.length;
+      if (count) { count.textContent = n + '/' + max; count.classList.toggle('is-full', n >= max); }
+      grow();
+    }
+    function empty() { return !input.value.trim(); }
+    function check(submit) { return empty() && submit && _.required(el) ? _.emptyText(el) : ''; }
+    function changed() { _.emit(el, 'shine:field', { type: 'textarea', value: api.value(), valid: !empty() }); }
+    input.addEventListener('input', function () {
+      paint();
+      if (F.isInvalid(input) && !empty()) F.set(input, null);
+      changed();
+    });
+    if (typeof window.ResizeObserver === 'function') {      // a narrower / wider box wraps the text differently — width changes only
+      var w = 0; new ResizeObserver(function (en) { var nw = Math.round(en[0].contentRect.width); if (nw !== w) { w = nw; grow(); } }).observe(ctl);
+    }
+    api.value = function () { return input.value.trim(); };
+    api.valid = function () { return !empty(); };
+    api.check = check;
+    api.count = function () { return input.value.length; };
+    api.set = function (v) { input.value = v == null ? '' : String(v).slice(0, max || undefined); paint(); F.set(input, null); changed(); };
+    api.clear = function () { api.set(''); };
+    api.paint = paint;
+    paint();
+    return api;
+  }
+  F.add('textarea', setup);
+})(window.ShineField);
+</script>
+<!-- ▲ COMPONENT · textarea-field -->
+<!-- ▼ COMPONENT · report-issue v1.0.0 · verbatim copy of App-components/Modals/report-issue/report-issue.js — do not edit here -->
+<script data-component="report-issue">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · REPORT AN ISSUE  (app component · Modals · App-login)                    v1.0.0
+   The hamburger menu's "Report an Issue" — a PAGE that slides in over the tab (user 2026-12-09: sample 2 + screenshots
+   look 2 "Rows", refined). Pair with report-issue.css. Read README.md before changing it.
+
+     ShineReportIssue.open({ trigger, type })   type: 'general' | 'job' — preselects the issue type (optional)
+     ShineReportIssue.close() · .isOpen() · .back()   back(): Android Back — a sheet over the page first, then the page → true
+     ShineReportIssue.setup({ submit })          submit(data) → Promise — the app sends the report (default: a short wait)
+     event shine:report-issue on document · detail { stage: 'open' | 'invalid' | 'submit' | 'sent' | 'cancel', data }
+       data = { type: 'general' | 'job', description, screenshots: [{ name, size, file }] }
+
+   Builds into <body> the first time it opens — nothing to paste:
+     PAGE  #riPage  title bar ← "Report an issue." · Issue type (chips · choice · Medium) · Description (textarea field ·
+                    Small · 240) · Screenshots · Optional (up to 3, JPG / PNG ≤ 5 MB each — one row look for files and
+                    "Add": thumbnail · name · size · ⋮) · [ Submit report ] always on; anything missing says so under its field
+     OPTS  #riOpts  ⋮ → View screenshot · Replace · Remove (the app's options list sheet)
+     VIEW  #riView  the screenshot (eyebrow "Screenshot 1 of 2" · the name)
+     DONE  #riDone  ✓ Report sent! · the type + a reference number · [Done] → back to the screen it came from
+   Needs (load first): buttons · badges · chips (css + js) · field-base (css + js) · textarea-field (css + js) ·
+   top-app-bar (css + js) · bottom-sheet (css + js) · web-view.css (the options rows) · apply-flow.css (tokens + result
+   screen) · apply-success.css (the result row). Pages with fields carry the iOS no-zoom snippet.
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+  var doc = global.document, VERSION = '1.0.0';
+  var AT = {
+    "ic_arrow-left-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_arrow-left-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M8.28818 4C8.06711 4 7.85504 4.08781 7.69869 4.24414L2.24414 9.69869C2.16676 9.77603 2.1058 9.86783 2.06392 9.96857C2.02209 10.0696 2 10.1786 2 10.2882C2.00002 10.3976 2.0213 10.506 2.06303 10.6069C2.1049 10.7077 2.16655 10.8002 2.24414 10.8777L7.69869 16.3322C7.85507 16.4885 8.06724 16.5763 8.28818 16.5763C8.50916 16.5763 8.7213 16.4885 8.87766 16.3322C9.03392 16.176 9.12171 15.9637 9.1218 15.7427C9.1218 15.5217 9.03387 15.3095 8.87766 15.1532L4.84624 11.1218H16.1664C16.3873 11.1218 16.5997 11.0337 16.7559 10.8777C16.9121 10.7214 17 10.5091 17 10.2882C17 10.0672 16.9121 9.85496 16.7559 9.69869C16.5996 9.54246 16.3873 9.45455 16.1664 9.45455H4.84535L8.87766 5.42312C9.03398 5.26679 9.1218 5.05473 9.1218 4.83363C9.1218 4.61252 9.03399 4.40046 8.87766 4.24414C8.72133 4.08782 8.50929 4 8.28818 4Z\" fill=\"currentColor\"/></svg>",
+    "ic_close-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_close-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M16.2528 3.00257L16.3599 3.01371L16.3814 3.01543L16.4028 3.02228L16.5056 3.05313L16.5253 3.05999L16.5433 3.06942L16.6582 3.12941L16.6753 3.14398L16.7584 3.21254L16.7747 3.22625L16.7884 3.24253L16.857 3.32566L16.8716 3.3428L16.9316 3.45764L16.941 3.47564L16.947 3.49535L16.9787 3.59819L16.9855 3.61876L16.9873 3.64104L16.9984 3.74816L17.0001 3.76959L16.9984 3.79101L16.9873 3.89814L16.9855 3.92042L16.9787 3.94099L16.947 4.04383L16.941 4.06354L16.9316 4.08154L16.8716 4.19638L16.857 4.21352L16.7884 4.29665L16.7816 4.30522L11.0859 10L16.7816 15.6956L16.7884 15.7042L16.857 15.7873L16.8716 15.8045L16.9316 15.9193L16.941 15.9373L16.947 15.957L16.9787 16.0599L16.9855 16.0804L16.9873 16.1027L16.9984 16.2098L17.0001 16.2313L16.9984 16.2527L16.9873 16.3598L16.9855 16.3812L16.9787 16.4027L16.947 16.5055L16.941 16.5252L16.9316 16.5432L16.8716 16.6581L16.857 16.6752L16.7884 16.7583L16.7747 16.7746L16.7584 16.7883L16.6753 16.8569L16.6582 16.8714L16.5433 16.9314L16.5253 16.9409L16.5056 16.9469L16.4028 16.9786L16.3814 16.9854L16.3599 16.9871L16.2528 16.9983L16.2314 17L16.21 16.9983L16.1028 16.9871L16.0806 16.9854L16.06 16.9786L15.9571 16.9469L15.9374 16.9409L15.9194 16.9314L15.8046 16.8714L15.7875 16.8569L15.7043 16.7883L15.6958 16.7815L10.0001 11.0858L4.30534 16.7815L4.29676 16.7883L4.21364 16.8569L4.1965 16.8714L4.08166 16.9314L4.06366 16.9409L4.04395 16.9469L3.94111 16.9786L3.92054 16.9854L3.89826 16.9871L3.79113 16.9983L3.76971 17L3.74828 16.9983L3.64116 16.9871L3.61888 16.9854L3.59831 16.9786L3.49547 16.9469L3.47576 16.9409L3.45776 16.9314L3.34292 16.8714L3.32578 16.8569L3.24265 16.7883L3.22637 16.7746L3.21266 16.7583L3.1441 16.6752L3.12953 16.6581L3.06954 16.5432L3.06011 16.5252L3.05325 16.5055L3.0224 16.4027L3.01555 16.3812L3.01383 16.3598L3.00269 16.2527L3.00098 16.2313L3.00269 16.2098L3.01383 16.1027L3.01555 16.0804L3.0224 16.0599L3.05325 15.957L3.06011 15.9373L3.06954 15.9193L3.12953 15.8045L3.1441 15.7873L3.21266 15.7042L3.21951 15.6956L3.22637 15.6879L8.91344 10L3.21866 4.30522L3.21266 4.29665L3.1441 4.21352L3.12953 4.19638L3.06954 4.08154L3.06011 4.06354L3.05325 4.04383L3.0224 3.94099L3.01555 3.92042L3.01383 3.89814L3.00269 3.79101L3.00098 3.76959L3.00269 3.74816L3.01383 3.64104L3.01555 3.61876L3.0224 3.59819L3.05325 3.49535L3.06011 3.47564L3.06954 3.45764L3.12953 3.3428L3.1441 3.32566L3.21266 3.24253L3.22637 3.22625L3.24265 3.21254L3.32578 3.14398L3.34292 3.12941L3.45776 3.06942L3.47576 3.05999L3.49547 3.05313L3.59831 3.02228L3.61888 3.01543L3.64116 3.01371L3.74828 3.00257L3.76971 3L3.79113 3.00257L3.89826 3.01371L3.92054 3.01543L3.94111 3.02228L4.04395 3.05313L4.06366 3.05999L4.08166 3.06942L4.1965 3.12941L4.21364 3.14398L4.29676 3.21254L4.30534 3.21854L10.0001 8.91332L15.688 3.22625L15.6958 3.21939L15.7043 3.21254L15.7875 3.14398L15.8046 3.12941L15.9194 3.06942L15.9374 3.05999L15.9571 3.05313L16.06 3.02228L16.0806 3.01543L16.1028 3.01371L16.21 3.00257L16.2314 3L16.2528 3.00257Z\" fill=\"currentColor\"/></svg>",
+    "ic_check-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_check-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M7.071 15.244L7.364 15.435L7.708 15.5L8.05 15.429L8.34 15.233L17.24 6.23295L17.433 5.93995L17.5 5.59495L17.43 5.25095L17.233 4.95995L16.94 4.76695L16.595 4.69995L16.251 4.76995L15.96 4.96695L7.689 13.331L3.891 9.64595L3.565 9.51495L3.214 9.51895L2.891 9.65795L2.756 9.77095L2.565 10.065L2.5 10.411L2.573 10.754L2.658 10.909L7.071 15.244Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"currentColor\"/></svg>",
+    "ic_alert-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_alert-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M10.0001 12.3029C10.2733 12.3029 10.5351 12.4119 10.7283 12.605C10.9215 12.7982 11.0304 13.06 11.0304 13.3332C11.0304 13.5368 10.9701 13.7358 10.8571 13.9052C10.7439 14.0745 10.5822 14.2069 10.394 14.2849C10.206 14.3626 9.99893 14.3833 9.79935 14.3436C9.59965 14.3038 9.41588 14.2054 9.27189 14.0614C9.12792 13.9174 9.02943 13.7337 8.9897 13.534C8.95005 13.3343 8.9706 13.1273 9.04841 12.9393C9.12634 12.7511 9.25885 12.5894 9.42814 12.4762C9.59735 12.3633 9.79666 12.303 10.0001 12.3029Z\" fill=\"currentColor\"/>\n<path d=\"M10.0001 5.63632C10.1929 5.63632 10.3779 5.71313 10.5143 5.84939C10.6507 5.98578 10.7274 6.1707 10.7274 6.36359V10.606C10.7274 10.7988 10.6507 10.9838 10.5143 11.1202C10.3779 11.2564 10.1929 11.3332 10.0001 11.3332C9.80738 11.3331 9.62219 11.2564 9.4859 11.1202C9.34965 10.9838 9.27284 10.7987 9.27284 10.606V6.36359C9.27284 6.17081 9.34965 5.98575 9.4859 5.84939C9.62219 5.7131 9.80738 5.63644 10.0001 5.63632Z\" fill=\"currentColor\"/>\n<path d=\"M10.3969 2.01042C12.3733 2.11045 14.2484 2.93974 15.6544 4.34562C17.1542 5.84538 17.9978 7.87892 18 9.99991L17.9943 10.2963C17.9395 11.7746 17.4755 13.2107 16.6515 14.444C15.7725 15.7595 14.5233 16.7855 13.0616 17.3909C11.6 17.9963 9.99116 18.155 8.43951 17.8464C6.88785 17.5377 5.46168 16.7757 4.34297 15.657C3.22428 14.5383 2.46226 13.1122 2.1536 11.5605C1.845 10.0088 2.00368 8.40006 2.60909 6.93839C3.21454 5.47673 4.2406 4.22749 5.55602 3.34847C6.87144 2.46959 8.4181 2.00009 10.0001 2L10.3969 2.01042ZM12.5048 3.95263C11.3091 3.45745 9.99298 3.32806 8.7236 3.58047C7.45408 3.83308 6.28666 4.45589 5.37137 5.37117C4.4561 6.28653 3.8332 7.45383 3.58067 8.72341C3.32826 9.99284 3.45758 11.3088 3.95282 12.5046C4.44818 13.7005 5.28754 14.7229 6.36378 15.4421C7.44004 16.1612 8.70571 16.5452 10.0001 16.5453L10.324 16.5368C11.9412 16.4549 13.4755 15.7762 14.626 14.6258C15.8531 13.3987 16.5435 11.7352 16.5455 9.99991L16.5407 9.75749C16.4959 8.54787 16.1165 7.37266 15.4423 6.36359C14.7231 5.2873 13.7007 4.448 12.5048 3.95263Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"currentColor\"/></svg>",
+    "ic_eye-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_eye-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M1.74139 10.9309L2.09539 11.3929L2.78339 12.1909L3.83039 13.2499L4.89639 14.1689L5.96339 14.9279L7.04739 15.5269L7.75039 15.8189L8.15039 15.9499L8.85939 16.1199L9.26939 16.1819L9.98139 16.2249L10.3564 16.2149L10.7684 16.1769L11.4794 16.0489L11.8824 15.9399L12.5884 15.6879L13.6784 15.1459L14.7674 14.4269L15.4574 13.8829L16.1584 13.2609L17.2174 12.1909L17.9054 11.3929L18.2594 10.9309L18.6334 10.3259L18.7154 10.1139L18.7254 9.99991L18.6844 9.77591L18.6334 9.67391L18.2594 9.06891L17.9054 8.60691L17.2054 7.79691L16.5194 7.08491L15.8084 6.41991L15.1044 5.83091L14.3954 5.30791L13.6784 4.85391L12.9794 4.48491L12.5884 4.31191L11.8824 4.05991L11.4794 3.95091L10.7684 3.82291L10.3564 3.78491H9.64439L9.23239 3.82291L8.48739 3.95891L7.75039 4.18091L7.02139 4.48491L6.32239 4.85391L5.60539 5.30791L4.89639 5.83091L4.17939 6.43091L3.14339 7.42591L2.44639 8.18791L1.74139 9.06891L1.36739 9.67391L1.31639 9.77591L1.27539 9.99991L1.31639 10.2239L1.74139 10.9309ZM3.06339 9.39891L4.03739 8.29991L5.01539 7.36091L5.98439 6.57291L6.93939 5.94091L7.87739 5.47191L8.79639 5.17091L9.40039 5.06191L10.3004 5.03391L11.2044 5.17091L11.8154 5.35291L12.7464 5.76591L13.6964 6.34391L14.6614 7.08091L15.6364 7.96991L16.6144 9.01191L17.2464 9.80291L17.3674 9.99991L17.2464 10.1969L16.6144 10.9879L15.6364 12.0299L14.9854 12.6389L14.3384 13.1819L13.3784 13.8669L12.4344 14.3899L11.5094 14.7469L10.6004 14.9379L9.70039 14.9659L9.09839 14.8929L8.49139 14.7469L7.56639 14.3899L6.62239 13.8669L5.98439 13.4269L5.33939 12.9189L4.69039 12.3429L4.03739 11.6999L3.38639 10.9879L2.75439 10.1969L2.63339 9.99991L3.06339 9.39891ZM13.3614 9.69991L13.2384 9.04991L12.9904 8.43591L12.6284 7.88291L12.1644 7.41091L11.6184 7.03891L11.0094 6.77991L10.3614 6.64491L9.70039 6.63891L9.05039 6.76191L8.43639 7.00991L7.88339 7.37191L7.41139 7.83591L7.03939 8.38191L6.78039 8.99091L6.64539 9.63891L6.63939 10.2999L6.76239 10.9499L7.01039 11.5639L7.37239 12.1169L7.83639 12.5889L8.38239 12.9609L8.99139 13.2199L9.63939 13.3549L10.3004 13.3609L10.9504 13.2379L11.5644 12.9899L12.1174 12.6279L12.5894 12.1639L12.9614 11.6179L13.2204 11.0089L13.3554 10.3609L13.3614 9.69991ZM12.0834 10.4139L11.9634 10.8129L11.7664 11.1799L11.5024 11.5019L11.1804 11.7659L10.8134 11.9629L10.4144 12.0829L10.0004 12.1239L9.58639 12.0829L9.18739 11.9629L8.82039 11.7659L8.49839 11.5019L8.23439 11.1799L8.03739 10.8129L7.91739 10.4139L7.87639 9.99991L7.91739 9.58591L8.03739 9.18691L8.23439 8.81991L8.49839 8.49791L8.82039 8.23391L9.18739 8.03691L9.58639 7.91691L10.0004 7.87591L10.4144 7.91691L10.8134 8.03691L11.1804 8.23391L11.5024 8.49791L11.7664 8.81991L11.9634 9.18691L12.0834 9.58591L12.1244 9.99991L12.0834 10.4139Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"currentColor\"/></svg>",
+    "ic_upload-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_upload-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M17 11.438V16.438C17 16.6038 16.9342 16.7627 16.8169 16.8799C16.6997 16.9971 16.5408 17.063 16.375 17.063H2.625C2.45924 17.063 2.30027 16.9971 2.18306 16.8799C2.06585 16.7627 2 16.6038 2 16.438V11.438C2 11.2722 2.06585 11.1133 2.18306 10.996C2.30027 10.8788 2.45924 10.813 2.625 10.813C2.79076 10.813 2.94973 10.8788 3.06694 10.996C3.18415 11.1133 3.25 11.2722 3.25 11.438V15.813H15.75V11.438C15.75 11.2722 15.8158 11.1133 15.9331 10.996C16.0503 10.8788 16.2092 10.813 16.375 10.813C16.5408 10.813 16.6997 10.8788 16.8169 10.996C16.9342 11.1133 17 11.2722 17 11.438ZM6.375 7.37549H8.875V12.3755C8.875 12.5413 8.94085 12.7002 9.05806 12.8174C9.17527 12.9346 9.33424 13.0005 9.5 13.0005C9.66576 13.0005 9.82473 12.9346 9.94194 12.8174C10.0592 12.7002 10.125 12.5413 10.125 12.3755V7.37549H12.625C12.7487 7.37559 12.8696 7.33899 12.9725 7.27032C13.0754 7.20165 13.1555 7.104 13.2029 6.98974C13.2502 6.87547 13.2626 6.74973 13.2385 6.62842C13.2143 6.50712 13.1547 6.39571 13.0672 6.3083L9.94219 3.1833C9.88414 3.12519 9.81521 3.07909 9.73934 3.04764C9.66346 3.01619 9.58213 3 9.5 3C9.41787 3 9.33654 3.01619 9.26066 3.04764C9.18479 3.07909 9.11586 3.12519 9.05781 3.1833L5.93281 6.3083C5.84531 6.39571 5.7857 6.50712 5.76154 6.62842C5.73739 6.74973 5.74977 6.87547 5.79711 6.98974C5.84446 7.104 5.92464 7.20165 6.02751 7.27032C6.13038 7.33899 6.25132 7.37559 6.375 7.37549Z\" fill=\"currentColor\"/></svg>",
+    "ic_plus-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_plus-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M17 10C17 10.2228 16.9115 10.4364 16.754 10.594C16.5964 10.7515 16.3828 10.84 16.16 10.84H10.84V16.16C10.84 16.3828 10.7515 16.5964 10.594 16.754C10.4364 16.9115 10.2228 17 10 17C9.77722 17 9.56356 16.9115 9.40603 16.754C9.2485 16.5964 9.16 16.3828 9.16 16.16V10.84H3.84C3.61722 10.84 3.40356 10.7515 3.24603 10.594C3.0885 10.4364 3 10.2228 3 10C3 9.77722 3.0885 9.56356 3.24603 9.40603C3.40356 9.2485 3.61722 9.16 3.84 9.16H9.16V3.84C9.16 3.61722 9.2485 3.40356 9.40603 3.24603C9.56356 3.0885 9.77722 3 10 3C10.2228 3 10.4364 3.0885 10.594 3.24603C10.7515 3.40356 10.84 3.61722 10.84 3.84V9.16H16.16C16.3828 9.16 16.5964 9.2485 16.754 9.40603C16.9115 9.56356 17 9.77722 17 10Z\" fill=\"currentColor\"/></svg>",
+    "ic_option-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_option-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M11.8889 10.5C11.8889 10.8846 11.7748 11.2605 11.5612 11.5803C11.3475 11.9 11.0439 12.1493 10.6886 12.2964C10.3333 12.4436 9.94229 12.4821 9.5651 12.4071C9.18792 12.3321 8.84145 12.1469 8.56952 11.8749C8.29758 11.603 8.11239 11.2565 8.03736 10.8793C7.96234 10.5022 8.00084 10.1112 8.14801 9.75589C8.29518 9.40059 8.54441 9.09691 8.86417 8.88325C9.18393 8.6696 9.55987 8.55556 9.94445 8.55556C10.4601 8.55556 10.9547 8.76042 11.3194 9.12507C11.684 9.48972 11.8889 9.9843 11.8889 10.5ZM9.94445 6.88889C10.329 6.88889 10.705 6.77485 11.0247 6.56119C11.3445 6.34753 11.5937 6.04385 11.7409 5.68855C11.888 5.33325 11.9266 4.94229 11.8515 4.5651C11.7765 4.18792 11.5913 3.84145 11.3194 3.56952C11.0474 3.29758 10.701 3.11239 10.3238 3.03736C9.9466 2.96234 9.55564 3.00084 9.20034 3.14801C8.84504 3.29518 8.54136 3.54441 8.3277 3.86417C8.11404 4.18393 8 4.55987 8 4.94445C8 5.46014 8.20486 5.95472 8.56952 6.31937C8.93417 6.68403 9.42875 6.88889 9.94445 6.88889ZM9.94445 14.1111C9.55987 14.1111 9.18393 14.2252 8.86417 14.4388C8.54441 14.6525 8.29518 14.9561 8.14801 15.3114C8.00084 15.6667 7.96234 16.0577 8.03736 16.4349C8.11239 16.8121 8.29758 17.1585 8.56952 17.4305C8.84145 17.7024 9.18792 17.8876 9.5651 17.9626C9.94229 18.0377 10.3333 17.9992 10.6886 17.852C11.0439 17.7048 11.3475 17.4556 11.5612 17.1358C11.7748 16.8161 11.8889 16.4401 11.8889 16.0556C11.8889 15.5399 11.684 15.0453 11.3194 14.6806C10.9547 14.316 10.4601 14.1111 9.94445 14.1111Z\" fill=\"currentColor\"/></svg>"
+  };   // from atoms/icons (icons.json, verbatim)
+  var MAX = 240, MB5 = 5 * 1024 * 1024, SHOTS = 3;
+  var TYPES = { general: 'General issue', job: 'Report a job' };
+  var HINT = { general: 'Tell us what happened', job: 'Which job, and what’s wrong with it?' };
+  var RULES = 'JPG or PNG · up to 5 MB each';
+  var ERR = { type: 'Choose an issue type', desc: 'Describe the issue', busy: 'Wait for the screenshots to finish uploading',
+              kind: 'Choose a JPG or PNG file', size: 'Choose a file up to 5 MB', many: 'You can add up to 3 screenshots' };
+  var cfg = { submit: null };
+  var P = null, V = null, O = null, D = null, S = {}, files = [], seq = 0, cur = null, act = null;
+
+  function $(s, r) { return (r || doc).querySelector(s); }
+  function $$(s, r) { return [].slice.call((r || doc).querySelectorAll(s)); }
+  function kb(n) { return n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
+  function emit(stage, data) { try { doc.dispatchEvent(new CustomEvent('shine:report-issue', { detail: { stage: stage, data: data || null } })); } catch (e) {} }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function nth(it) { return files.indexOf(it) + 1; }
+  var CLOSE = '<button class="bs-close" type="button" data-bs-close aria-label="Close">' + AT['ic_close-outline'] + '</button>';
+  var MORE = 'btn btn--muted btn--sm btn--icon btn--pill';
+
+  /* ── markup ─────────────────────────────────────────────────────── */
+  function build() {
+    if (P) return;
+    var host = doc.createElement('div'); host.setAttribute('data-ri-host', 'report-issue');
+    host.innerHTML =
+      '<div class="ri-page ri apf" id="riPage" role="dialog" aria-modal="true" aria-labelledby="riTitle" tabindex="-1" hidden>' +
+        '<header class="stp stp--title" data-shine-topbar data-stp-scroll="#riScroll"><div class="stp-row">' +
+          '<button class="btn btn--muted btn--sm btn--icon btn--icon-lg btn--pill stp-back" type="button" aria-label="Back" data-ri="back">' + AT['ic_arrow-left-outline'] + '</button>' +
+          '<div class="stp-anchor"><h1 class="stp-title" id="riTitle">Report an issue.</h1></div>' +
+        '</div></header>' +
+        '<div class="ri-scroll" id="riScroll"><div class="ri-form">' +
+          /* 1 · issue type */
+          '<div class="field field--sm" role="group" aria-labelledby="riTypeL" data-ri-item="type">' +
+            '<span class="field-label" id="riTypeL">Issue type</span>' +
+            '<div class="chips" data-chips="single" aria-labelledby="riTypeL" data-ri="type">' +
+              '<button class="chip" type="button" data-value="general">General issue</button>' +
+              '<button class="chip" type="button" data-value="job">Report a job</button>' +
+            '</div><p class="field-message" hidden></p></div>' +
+          /* 2 · description — the textarea field (input fields #6) */
+          '<div class="field field--sm field--textarea" data-field="textarea" data-ri-item="desc">' +
+            '<label class="field-label" for="riDesc">Description</label>' +
+            '<div class="field-control"><textarea class="field-input" id="riDesc" rows="4" maxlength="' + MAX + '" placeholder="' + HINT.general + '"></textarea></div>' +
+            '<p class="field-message" hidden></p></div>' +
+          /* 3 · screenshots — optional, up to 3 */
+          '<div class="field field--sm" role="group" aria-labelledby="riShotL" data-ri-item="shot">' +
+            '<span class="field-label ri-label" id="riShotL">Screenshots<span class="badge badge--neutral badge--sm">Optional</span></span>' +
+            '<div class="ri-list" data-ri-list></div><p class="field-message" hidden></p>' +
+            '<input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple hidden data-ri-input></div>' +
+        '</div></div>' +
+        '<div class="ri-foot"><button class="btn btn--primary btn--lg btn--block" type="button" data-ri="submit">Submit report</button></div>' +
+      '</div>' +
+      /* ⋮ — the app's options list sheet (the in-app web view's ⋮ rows) */
+      '<div class="bs wv-sheet apf ri-opts bs--pad-bottom" id="riOpts" aria-labelledby="riOptsH" hidden>' +
+        '<div class="bs-top"><div class="bs-handle" aria-hidden="true"></div><div class="bs-head bs-head--md"><div class="bs-heading"><h2 class="bs-title" id="riOptsH" data-ri-o-t></h2></div>' + CLOSE + '</div></div>' +
+        '<div class="bs-body bs-body--gutter"><ul class="wv-acts" role="list">' +
+          '<li><button class="wv-act" type="button" data-ri-o="view">' + AT['ic_eye-outline'] + '<span>View screenshot</span></button></li>' +
+          '<li><button class="wv-act" type="button" data-ri-o="replace">' + AT['ic_upload-outline'] + '<span>Replace</span></button></li>' +
+          '<li><button class="wv-act ri-act-neg" type="button" data-ri-o="remove">' + AT['ic_close-outline'] + '<span>Remove</span></button></li>' +
+        '</ul></div></div>' +
+      /* the screenshot — the PU modal's preview sheet */
+      '<div class="bs apf ri-view bs--pad-bottom" id="riView" aria-labelledby="riViewH" hidden>' +
+        '<div class="bs-top"><div class="bs-handle" aria-hidden="true"></div>' +
+          '<div class="bs-head bs-head--display bs-head--md"><div class="bs-heading"><p class="bs-eyebrow" data-ri-view-n></p><h2 class="bs-title" id="riViewH" data-ri-view-t></h2></div>' + CLOSE + '</div>' +
+        '</div><div class="bs-body bs-body--gutter"><img class="ri-view-img" alt="" data-ri-view-img></div></div>' +
+      /* the result — apply-flow's result screen */
+      '<div class="bs apf apf-status-sheet ri-done" id="riDone" data-bs-cta="inline" data-bs-scrim="strong" role="dialog" aria-labelledby="riDoneH" hidden>' +
+        '<div class="bs-top"><div class="bs-handle" aria-hidden="true"></div>' + CLOSE + '</div>' +
+        '<div class="bs-body bs-body--gutter"><div class="apf-status apf-status--done">' +
+          '<span class="apf-badge" aria-hidden="true"><span class="apf-ring"></span><span class="apf-ring"></span>' + AT['ic_check-outline'] + '</span>' +
+          '<h2 class="apf-status-title" id="riDoneH">Report sent!</h2>' +
+          '<p class="apf-status-sub">Thanks for telling us. We’ll look into it and email you an update.</p>' +
+          '<div class="apf-job"><span class="apf-tile" aria-hidden="true">' + AT['ic_alert-outline'] + '</span><span class="apf-job-text"><b data-ri-done-type></b><span data-ri-done-ref></span></span></div>' +
+        '</div></div>' +
+        '<div class="bs-bottom"><div class="bs-actions"><button class="btn btn--primary btn--lg btn--block" type="button" data-bs-close>Done</button></div></div>' +
+      '</div>';
+    doc.body.appendChild(host);
+    P = $('#riPage'); V = $('#riView'); O = $('#riOpts'); D = $('#riDone');
+    S.scroll = $('#riScroll', P); S.foot = $('.ri-foot', P);
+    S.typeF = $('[data-ri-item="type"]', P); S.type = $('[data-ri="type"]', P);
+    S.descF = $('[data-ri-item="desc"]', P); S.desc = $('#riDesc', P);
+    S.shotF = $('[data-ri-item="shot"]', P); S.list = $('[data-ri-list]', P);
+    S.input = $('[data-ri-input]', P); S.submit = $('[data-ri="submit"]', P);
+    if (global.ShineChips) ShineChips.init(P); else console.error('report-issue.js: load chips.js first');
+    if (global.ShineField) ShineField.init(P); else console.error('report-issue.js: load field-base.js + textarea-field.js first');
+    if (global.ShineTopBar) ShineTopBar.mount($('.stp', P));
+
+    S.type.addEventListener('shine:chips', function (e) {
+      var v = e.detail && e.detail.value; S.desc.placeholder = HINT[v] || HINT.general; if (v) err(S.typeF, null);
+    });
+    S.desc.addEventListener('input', function () { if (S.desc.value.trim() && S.descF.__err) err(S.descF, null); });
+    P.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ri]'); if (!b) return;
+      var k = b.getAttribute('data-ri'), row = b.closest('[data-ri-id]'), id = row && +row.getAttribute('data-ri-id');
+      if (k === 'back') close('back');
+      else if (k === 'add') pick(null);
+      else if (k === 'remove') remove(id);
+      else if (k === 'opts') opts(id, b);
+      else if (k === 'submit') send();
+    });
+    O.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ri-o]'); if (!b || act == null) return;
+      var k = b.getAttribute('data-ri-o'), id = act; ShineSheet.close(O, 'api');
+      setTimeout(function () { if (k === 'view') view(id); else if (k === 'replace') pick(id); else remove(id); }, 220);
+    });
+    S.input.addEventListener('change', function () { var l = [].slice.call(S.input.files || []); if (l.length) take(l); });
+    S.scroll.addEventListener('scroll', edge, { passive: true });
+    global.addEventListener('resize', edge);
+    D.addEventListener('shine:sheet-closed', function () { if (cur && cur.sent) close('sent'); });
+  }
+
+  /* ── the screenshots list — one row look for a file and for "Add" ── */
+  function render() {
+    var left = SHOTS - files.length, h = '';
+    files.forEach(function (it) {
+      h += '<div class="ri-row' + (it.done ? '' : ' is-up') + '" data-ri-id="' + it.id + '"><img class="ri-thumb" src="' + it.url + '" alt="">' +
+        '<span class="ri-text"><span class="ri-name">' + esc(it.file.name) + '</span>' +
+          '<span class="ri-meta">' + (it.done ? kb(it.file.size) : 'Uploading · <span data-ri-pct>' + (it.p || 0) + '</span>%') + '</span>' +
+          (it.done ? '' : '<span class="ri-track" aria-hidden="true"><span class="ri-fill" data-ri-fill style="width:' + (it.p || 0) + '%"></span></span>') + '</span>' +
+        (it.done ? '<button class="' + MORE + '" type="button" data-ri="opts" aria-label="Options for screenshot ' + nth(it) + '" aria-haspopup="dialog">' + AT['ic_option-outline'] + '</button>'
+                 : '<button class="' + MORE + '" type="button" data-ri="remove" aria-label="Cancel upload">' + AT['ic_close-outline'] + '</button>') + '</div>';
+    });
+    if (left > 0) h += '<button class="ri-row ri-add" type="button" data-ri="add"><span class="ri-plus" aria-hidden="true">' + AT['ic_plus-outline'] + '</span>' +
+      '<span class="ri-text"><span class="ri-name">' + (files.length ? 'Add another screenshot' : 'Add screenshots') +
+        ' <span class="ri-qty">(' + (files.length ? left + ' more' : 'Up to 3') + ')</span></span>' +
+      '<span class="ri-meta">' + RULES + '</span></span></button>';
+    S.list.innerHTML = h; edge();
+  }
+  function tick(it) {
+    var r = $('[data-ri-id="' + it.id + '"]', S.list); if (!r) return;
+    var a = $('[data-ri-pct]', r), f = $('[data-ri-fill]', r); if (a) a.textContent = it.p; if (f) f.style.width = it.p + '%';
+  }
+  function pick(replaceId) { S.replace = replaceId; S.input.multiple = replaceId == null; try { S.input.value = ''; } catch (x) {} S.input.click(); }
+  function bad(f) {
+    var ext = (f.name.split('.').pop() || '').toLowerCase();
+    if (!/^(jpe?g|png)$/.test(ext) && !/^image\/(jpeg|png)$/.test(f.type)) return ERR.kind;
+    return f.size > MB5 ? ERR.size : '';
+  }
+  function take(list) {
+    var problem = '';
+    if (S.replace != null) {                                         // replace one — same place in the list
+      var f = list[0], e = bad(f), it = byId(S.replace);
+      if (e) { err(S.shotF, e); return; }
+      if (it) { stop(it); it.file = f; it.url = URL.createObjectURL(f); start(it); }
+      err(S.shotF, null); render(); return;
+    }
+    list.forEach(function (f) {
+      var e = bad(f); if (e) { problem = problem || e; return; }
+      if (files.length >= SHOTS) { problem = problem || ERR.many; return; }
+      var it = { id: ++seq, file: f, url: URL.createObjectURL(f) }; files.push(it); start(it);
+    });
+    err(S.shotF, problem || null); render();
+  }
+  function byId(id) { for (var i = 0; i < files.length; i++) if (files[i].id === id) return files[i]; return null; }
+  function start(it) {                                               // the upload progress (the app uploads; here it is shown)
+    it.done = false; it.p = 0;
+    (function step() {
+      it.p = Math.min(100, it.p + 6 + Math.round(Math.random() * 8)); tick(it);
+      if (it.p < 100) { it.timer = setTimeout(step, 120); return; }
+      it.timer = setTimeout(function () {
+        it.done = true; render();
+        if (S.shotF.__err === ERR.busy && files.every(function (x) { return x.done; })) err(S.shotF, null);
+      }, 200);
+    })();
+  }
+  function stop(it) { clearTimeout(it.timer); if (it.url) { URL.revokeObjectURL(it.url); it.url = null; } }
+  function remove(id) {
+    var it = byId(id); if (!it) return;
+    var i = files.indexOf(it); stop(it); files.splice(i, 1);
+    if (S.shotF.__err) err(S.shotF, null);
+    render();
+    var rows = $$('[data-ri-id]', S.list), t = rows[Math.min(i, rows.length - 1)];
+    t = t ? $('[data-ri="opts"],[data-ri="remove"]', t) : $('[data-ri="add"]', P);
+    if (t) try { t.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function opts(id, trigger) {
+    var it = byId(id); if (!it) return; act = id;
+    $('[data-ri-o-t]', O).textContent = it.file.name; ShineSheet.open(O, { trigger: trigger });
+  }
+  function view(id) {
+    var it = byId(id); if (!it || !it.done) return;
+    $('[data-ri-view-n]', V).textContent = 'Screenshot ' + nth(it) + ' of ' + files.length;
+    $('[data-ri-view-t]', V).textContent = it.file.name;
+    var img = $('[data-ri-view-img]', V); img.src = it.url; img.alt = 'Screenshot ' + nth(it) + ': ' + it.file.name;
+    ShineSheet.open(V, { trigger: $('[data-ri-id="' + id + '"] [data-ri="opts"]', S.list) });
+  }
+
+  /* ── errors — field-base's message under the field; the chips and the box take the red edge ── */
+  function err(f, text) {
+    f.__err = text || null;
+    if (global.ShineField) ShineField.set(f, text ? 'invalid' : null, text || '');
+    if (f === S.typeF) ShineChips.get(S.type).invalid(!!text);
+    edge();
+  }
+
+  /* ── submit — always on; anything missing says so under its field, and the first one comes into view ── */
+  function send() {
+    if (S.submit.getAttribute('aria-busy') === 'true') return;
+    var type = ShineChips.get(S.type).value(), text = S.desc.value.trim(), busy = files.some(function (x) { return !x.done; });
+    err(S.typeF, type ? null : ERR.type); err(S.descF, text ? null : ERR.desc);
+    if (busy) err(S.shotF, ERR.busy);
+    var first = !type ? S.typeF : !text ? S.descF : busy ? S.shotF : null;
+    if (first) {
+      var r = first.getBoundingClientRect(), s = S.scroll.getBoundingClientRect();
+      if (r.top < s.top || r.bottom > s.bottom) S.scroll.scrollBy({ top: r.top - s.top - 16, behavior: 'smooth' });
+      var t = first === S.typeF ? $('.chip', S.type) : first === S.descF ? S.desc : null;
+      if (t) try { t.focus({ preventScroll: true }); } catch (e) {}
+      emit('invalid'); return;
+    }
+    var data = { type: type, description: text, screenshots: files.map(function (x) { return { name: x.file.name, size: x.file.size, file: x.file }; }) };
+    emit('submit', data); busyBtn(true);
+    var go = cfg.submit ? cfg.submit(data) : new Promise(function (ok) { setTimeout(ok, 1100); });   // demo: a short wait
+    Promise.resolve(go).then(function (res) {
+      busyBtn(false); if (!cur || !cur.open) return; cur.sent = true;
+      var n = files.length, ref = (res && res.ref) || 'SH-' + (480000 + Math.floor(Math.random() * 9999));
+      $('[data-ri-done-type]', D).textContent = TYPES[type];
+      $('[data-ri-done-ref]', D).textContent = 'Ref. no. ' + ref + (n ? ' · ' + n + (n === 1 ? ' screenshot' : ' screenshots') : '');
+      ShineSheet.open(D, { trigger: S.submit }); emit('sent', data);
+    }, function () {
+      busyBtn(false);
+      if (global.ShineNotify && ShineNotify.toast) ShineNotify.toast('Couldn’t send your report. Try again.');
+    });
+  }
+  function busyBtn(on) {
+    var b = S.submit;
+    if (on) { b.setAttribute('aria-busy', 'true'); b.disabled = true; if (!$('.btn-spinner', b)) b.insertAdjacentHTML('afterbegin', '<span class="btn-spinner" aria-hidden="true"></span>'); }
+    else { b.removeAttribute('aria-busy'); var sp = $('.btn-spinner', b); if (sp) sp.remove(); b.disabled = false; }
+  }
+  /* the button bar's hairline — only while content runs under it */
+  function edge() { if (S.scroll) S.foot.classList.toggle('is-over', S.scroll.scrollHeight - S.scroll.scrollTop - S.scroll.clientHeight > 1); }
+
+  function reset() {
+    files.forEach(stop); files = []; render();
+    ShineChips.get(S.type).clear(); S.desc.value = ''; S.desc.placeholder = HINT.general;
+    var ta = global.ShineField && ShineField.get(S.descF); if (ta && ta.paint) ta.paint();
+    [S.typeF, S.descF, S.shotF].forEach(function (f) { err(f, null); });
+    S.scroll.scrollTop = 0; busyBtn(false);
+  }
+
+  /* ── the page: open / close (the in-app web view's motion: from the right, focus to ←, back to the opener) ── */
+  function open(o) {
+    o = o || {}; build(); if (cur && cur.open) return;
+    cur = { open: true, trigger: o.trigger || (doc.activeElement !== doc.body ? doc.activeElement : null), sent: false };
+    reset(); if (o.type && TYPES[o.type]) { ShineChips.get(S.type).set(o.type); S.desc.placeholder = HINT[o.type]; }
+    P.hidden = false; void P.offsetHeight; P.classList.add('is-open');
+    doc.documentElement.classList.add('ri-lock'); edge();
+    setTimeout(function () { var b = $('[data-ri="back"]', P); try { b.focus({ preventScroll: true }); } catch (e) {} }, 60);
+    emit('open');
+  }
+  function close(reason) {
+    if (!cur || !cur.open) return false;
+    if (global.ShineSheet) [O, V, D].forEach(function (s) { if (ShineSheet.isOpen(s)) ShineSheet.close(s, 'api'); });
+    var c = cur; c.open = false; P.classList.remove('is-open');
+    setTimeout(function () {
+      if (cur && cur.open) return; P.hidden = true; doc.documentElement.classList.remove('ri-lock'); reset();
+      var t = c.trigger; if (t && doc.contains(t) && t.offsetParent) try { t.focus({ preventScroll: true }); } catch (e) {}
+    }, 270);
+    if (reason !== 'sent') emit('cancel');
+    return true;
+  }
+  function back() {
+    if (!cur || !cur.open) return false;
+    if (global.ShineSheet && ShineSheet.top && ShineSheet.top()) { ShineSheet.close(ShineSheet.top(), 'back'); return true; }
+    return close('back');
+  }
+  doc.addEventListener('keydown', function (e) {
+    if (!cur || !cur.open || (global.ShineSheet && ShineSheet.top && ShineSheet.top())) return;
+    if (e.key === 'Escape') { e.preventDefault(); close('escape'); return; }
+    if (e.key !== 'Tab') return;                                     // Tab stays on the page
+    var f = [].filter.call(P.querySelectorAll('button:not([disabled]),textarea'), function (n) { return n.offsetParent !== null; });
+    if (!f.length) return; var a = doc.activeElement;
+    if (e.shiftKey && (a === f[0] || a === P)) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
+
+  global.ShineReportIssue = { version: VERSION, open: open, close: close, back: back,
+    isOpen: function () { return !!(cur && cur.open); }, setup: function (o) { if (o && 'submit' in o) cfg.submit = o.submit; },
+    add: function (list) { build(); take([].slice.call(list || [])); },   // files from elsewhere (review pages, a share target)
+    page: function () { build(); return P; } };
+})(window);
+</script>
+<!-- ▲ COMPONENT · report-issue -->
 <!-- ▼ COMPONENT · hamburger-menu v1.5.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.js — do not edit here -->
 <script data-component="hamburger-menu">
 /* ═══════════════════════════════════════════════════════════════════════
@@ -8116,6 +9627,9 @@ html.wv-lock, html.wv-lock body { overflow: hidden !important; }
       onSelect: function (key, item) {
         if (key === 'services' || key === 'courses') {                       // the in-app web view (web-view component, 2026-12-09)
           setTimeout(function () { ShineWebView.open({ title: item.label, url: 'https://learning.shine.com/' }); }, 180); return;
+        }
+        if (key === 'report') {                                             // Report an Issue (report-issue component, 2026-12-09)
+          setTimeout(function () { ShineReportIssue.open({ trigger: document.querySelector('.stp-menu') }); }, 180); return;
         }
         if (key === 'profile') { var me = document.querySelector('.stb-tab[data-tab="me"]'); if (me) { me.click(); return; } }
         if (typeof showToast === 'function') showToast('Opens ' + item.label);
