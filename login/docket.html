@@ -3356,6 +3356,249 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 @media (prefers-reduced-motion: reduce) { .dkc, .dkc * { animation: none !important; transition: none !important; } }
 </style>
 <!-- ▲ PAGE · day-chip -->
+<!-- ▼ COMPONENT · hamburger-menu v1.0.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.css — do not edit here -->
+<style data-component="hamburger-menu">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.0.0
+   The logged-in app's menu, opened by the top app bar's ☰ (its `shine:menu` event).
+   Built from the user's pick (2026-12-09): sample 8 "Frosted glass", refined — a frosted panel floating
+   8 below the status bar · × at 12/12 · the profile centred (photo, name, role, "View profile →") ·
+   two white cards (Jobseeker Services · Courses · Job Alerts · Report an Issue │ Company · Settings) ·
+   the app version under them.
+
+   ▶ The scrim is NOT drawn here. The menu uses the bottom-sheet component's own scrim (`.bs-scrim`, 72 % +
+     3 px blur, 240 ms fade — App-components/Modals/bottom-sheet) and its status-bar strip (`.bs-statusbar`),
+     so the menu and every sheet dim the page the same way. LOAD bottom-sheet.css BEFORE this file.
+
+   • Pair with hamburger-menu.js (ShineHamburgerMenu) — it builds the markup; nothing to paste.
+   • Token layer `--hm-*` mirrors design-system/DESIGN-SYSTEM.md (semantic tokens only in rules).
+     PROPOSED tokens are marked — see README › Tokens.
+   • Closed = [hidden] → display:none (nothing parked off-screen).
+   • Inside the Android app (html.in-app) the top safe area is ignored, as in the bottom sheet.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Token layer ───────────────────────────────────────────────────── */
+.hm {
+  /* PRIMITIVES — DESIGN-SYSTEM.md §1 (backing values only; never used in rules) */
+  --hm-p-white: #FFFFFF;
+  --hm-p-cn-100: #EEF1F5; --hm-p-cn-200: #E4E7EC; --hm-p-cn-300: #C8CED7; --hm-p-cn-400: #98A2B3;
+  --hm-p-cn-500: #667085; --hm-p-cn-600: #4A5260; --hm-p-cn-700: #344054; --hm-p-cn-800: #232A38;
+  --hm-p-cn-900: #161B22; --hm-p-cn-black: #0D1117; --hm-p-cn-50: #F7F9FB;
+  --hm-p-wn-100: #FAF9F6;
+  --hm-p-brand-300: #7EA3FF; --hm-p-brand-500: #1A56FF; --hm-p-brand-600: #0B3FCC; --hm-p-brand-700: #0A33A6;
+  --hm-p-shadow: 13,17,23;      /* cool-neutral/black — elevation colour source */
+  --hm-p-brand-rgb: 26,86,255;  /* brand/primary/500 — focus shadow             */
+  --hm-p-white-glass: rgba(255,255,255,.88);        /* PROPOSED primitive — the frosted panel (light): over the 72 % scrim it reads as the approved sample */
+  --hm-p-white-glass-edge: rgba(255,255,255,.80);   /* PROPOSED primitive — the panel's light edge    */
+  --hm-p-cn-900-glass: rgba(22,27,34,.86);          /* PROPOSED primitive — the frosted panel (dark)  */
+
+  /* COLOUR — §2.2 (light) */
+  --hm-content-neutral-base: var(--hm-p-cn-black);
+  --hm-content-neutral-muted: var(--hm-p-cn-700);
+  --hm-content-neutral-faded: var(--hm-p-cn-500);
+  --hm-content-neutral-brand: var(--hm-p-brand-600);
+  --hm-content-on-fill-dark-base: var(--hm-p-white);
+  --hm-surface-neutral-base: var(--hm-p-wn-100);
+  --hm-surface-neutral-raised: var(--hm-p-white);
+  --hm-surface-neutral-state-hover: var(--hm-p-cn-100);
+  --hm-surface-neutral-state-pressed: var(--hm-p-cn-200);
+  --hm-surface-brand-intense: var(--hm-p-brand-500);
+  --hm-surface-brand-intense-hover: var(--hm-p-brand-600);
+  --hm-surface-brand-intense-pressed: var(--hm-p-brand-700);
+  --hm-surface-neutral-glass: var(--hm-p-white-glass);          /* PROPOSED surface.neutral.glass */
+  --hm-stroke-neutral-glass: var(--hm-p-white-glass-edge);      /* PROPOSED stroke.neutral.glass  */
+  --hm-stroke-neutral-focus: var(--hm-p-brand-500);
+
+  /* ELEVATION — §2.5 (light α) */
+  --hm-elevation-neutral-raised: 0 1px 3px rgba(var(--hm-p-shadow),.08), 0 1px 2px rgba(var(--hm-p-shadow),.04);
+  --hm-elevation-neutral-modal: 0 24px 60px -12px rgba(var(--hm-p-shadow),.20), 0 6px 16px -6px rgba(var(--hm-p-shadow),.10);
+  --hm-elevation-focus-default: 0 0 0 4px rgba(var(--hm-p-brand-rgb),.10);
+
+  /* TYPOGRAPHY — §1.3 + §2.1 (mobile) */
+  --hm-typeface-brand: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --hm-weight-medium: 500; --hm-weight-semibold: 600; --hm-weight-bold: 700;
+  --hm-heading-md-size: 18px; --hm-heading-md-lh: 22px; --hm-heading-md-ls: -0.2px;   /* Heading / md — the name      */
+  --hm-heading-sm-size: 16px; --hm-heading-sm-lh: 20px;                                /* Heading / sm — 2xl initials  */
+  --hm-label-lg-size: 14px;   --hm-label-lg-lh: 14px;                                  /* Label / lg — xl initials, "View profile" */
+  --hm-body-lg-size: 16px;    --hm-body-lg-lh: 24px;                                   /* Body / lg — the options      */
+  --hm-body-md-size: 14px;    --hm-body-md-lh: 20px;                                   /* Body / md — the role         */
+  --hm-body-sm-size: 12px;    --hm-body-sm-lh: 18px;                                   /* Body / sm — the version      */
+
+  /* SPACING — §2.3 (mobile) */
+  --hm-spacing-inset-xs: 4px; --hm-spacing-inset-sm: 6px; --hm-spacing-inset-md: 8px; --hm-spacing-inset-lg: 12px; --hm-spacing-inset-xl: 16px;
+  --hm-spacing-inline-sm: 4px; --hm-spacing-inline-lg: 12px;
+  --hm-spacing-stack-xxs: 4px; --hm-spacing-stack-xs: 8px; --hm-spacing-stack-md: 12px; --hm-spacing-stack-xl: 20px;
+
+  /* SIZE — §2.4 */
+  --hm-radius-2xl: 24px;       /* size.radius.2xl — the white cards ("floating elements") */
+  --hm-radius-3xl: 32px;       /* size.radius.3xl — the panel ("large overlays"; the bottom sheet's corners too) */
+  --hm-radius-full: 1024px;
+  --hm-stroke-thin: 1px; --hm-stroke-thick: 2px;
+  --hm-icon-sm: 14px; --hm-icon-md: 16px; --hm-icon-lg: 20px;
+  --hm-control-sm: 40px;       /* size.control.sm (proposed in A.02) — the close disc / minimum hit area */
+  --hm-avatar-2xl: 72px; --hm-avatar-xl: 56px;   /* A.08 Avatar 2xl ("profile dashboard header") · xl on short screens */
+  --hm-blur-glass: 28px;       /* PROPOSED effect.blur.glass — the frosted panel */
+  --hm-saturate-glass: 1.6;    /* PROPOSED effect.saturate.glass                 */
+
+  /* motion — the bottom sheet's (PROPOSED motion.sheet-*) */
+  --hm-ease: cubic-bezier(.32,.72,0,1);
+  --hm-dur-in: 320ms; --hm-dur-out: 260ms; --hm-dur-fade: 200ms;
+  --hm-enter-y: -16px; --hm-enter-scale: .97;   /* the panel drops in from just above its place */
+
+  /* COMPONENT ALIASES — the menu's rhythm, each pointing at one semantic token */
+  --hm-edge: var(--hm-spacing-inset-md);           /* screen (under the status bar) → panel: 8          */
+  --hm-pad-top: var(--hm-spacing-inset-md);        /* panel → profile: 8                                 */
+  --hm-pad-x: var(--hm-spacing-inset-xl);          /* panel sides → cards: 16 (user: "increase the inset") */
+  --hm-pad-bottom: var(--hm-spacing-inset-xl);     /* version → panel bottom: 16                          */
+  --hm-close-offset: var(--hm-spacing-inset-lg);   /* × from the panel's top-left: 12/12 (unchanged — user) */
+  --hm-card-gap: var(--hm-spacing-stack-md);       /* between the two cards: 12                           */
+  --hm-card-pad: var(--hm-spacing-inset-xs);       /* card → rows: 4                                      */
+  --hm-row-radius: calc(var(--hm-radius-2xl) - var(--hm-card-pad));   /* 20 — concentric with the card      */
+  --hm-avatar: var(--hm-avatar-2xl);
+  --hm-max-w: 414px;                               /* the panel never grows past a large phone (430 − 2·8)  */
+  --hm-z: 100;                                     /* the bottom sheet's base layer (--bs-z): scrim · strip · panel */
+  --hm-safe-top: env(safe-area-inset-top, 0px);
+  --hm-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+html.in-app .hm { --hm-safe-top: 0px; --hm-safe-bottom: 0px; }
+
+/* desktop breakpoint (≥768px) — responsive tokens per §2.1 / §2.3 */
+@media (min-width: 768px) {
+  .hm {
+    --hm-heading-md-size: 20px; --hm-heading-md-lh: 24px;
+    --hm-spacing-inset-xs: 6px; --hm-spacing-inset-sm: 8px; --hm-spacing-inset-md: 10px; --hm-spacing-inset-lg: 14px; --hm-spacing-inset-xl: 20px;
+    --hm-spacing-inline-sm: 6px; --hm-spacing-inline-lg: 16px;
+    --hm-spacing-stack-xxs: 6px; --hm-spacing-stack-xs: 10px; --hm-spacing-stack-md: 16px; --hm-spacing-stack-xl: 32px;
+  }
+}
+
+/* dark mode — DS dark mappings; only when an ancestor sets data-theme="dark" */
+[data-theme="dark"] .hm {
+  --hm-content-neutral-base: var(--hm-p-cn-50);
+  --hm-content-neutral-muted: var(--hm-p-cn-300);
+  --hm-content-neutral-faded: var(--hm-p-cn-400);
+  --hm-content-neutral-brand: var(--hm-p-brand-300);
+  --hm-surface-neutral-base: var(--hm-p-cn-black);
+  --hm-surface-neutral-raised: var(--hm-p-cn-800);
+  --hm-surface-neutral-state-hover: var(--hm-p-cn-700);
+  --hm-surface-neutral-state-pressed: var(--hm-p-cn-600);
+  --hm-surface-neutral-glass: var(--hm-p-cn-900-glass);
+  --hm-stroke-neutral-glass: rgba(255,255,255,.08);
+  --hm-stroke-neutral-focus: var(--hm-p-brand-300);
+  --hm-elevation-neutral-raised: 0 1px 3px rgba(var(--hm-p-shadow),.40), 0 1px 2px rgba(var(--hm-p-shadow),.25);
+  --hm-elevation-neutral-modal: 0 24px 60px -12px rgba(var(--hm-p-shadow),.65), 0 6px 16px -6px rgba(var(--hm-p-shadow),.40);
+  --hm-elevation-focus-default: 0 0 0 4px rgba(var(--hm-p-brand-rgb),.20);
+}
+
+/* page scroll is locked while the menu is open (the bottom sheet's .bs-lock, kept separate so neither unlocks the other) */
+html.hm-lock, html.hm-lock body { overflow: hidden !important; }
+
+/* ── The panel ─────────────────────────────────────────────────────── */
+.hm {
+  position: fixed; z-index: calc(var(--hm-z) + 2);
+  top: calc(var(--hm-safe-top) + var(--hm-edge)); left: var(--hm-edge); right: var(--hm-edge);
+  max-width: var(--hm-max-w); margin: 0 auto;
+  max-height: calc(100vh - var(--hm-safe-top) - var(--hm-safe-bottom) - 2 * var(--hm-edge));
+  max-height: calc(100dvh - var(--hm-safe-top) - var(--hm-safe-bottom) - 2 * var(--hm-edge));
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  padding: var(--hm-pad-top) var(--hm-pad-x) var(--hm-pad-bottom);
+  border-radius: var(--hm-radius-3xl);
+  background: var(--hm-surface-neutral-glass);
+  -webkit-backdrop-filter: blur(var(--hm-blur-glass)) saturate(var(--hm-saturate-glass)); backdrop-filter: blur(var(--hm-blur-glass)) saturate(var(--hm-saturate-glass));
+  box-shadow: inset 0 0 0 var(--hm-stroke-thin) var(--hm-stroke-neutral-glass), var(--hm-elevation-neutral-modal);
+  color: var(--hm-content-neutral-base); font-family: var(--hm-typeface-brand); -webkit-font-smoothing: antialiased; text-align: left;
+  outline: none;
+  transform: translate3d(0, var(--hm-enter-y), 0) scale(var(--hm-enter-scale)); transform-origin: 50% 0; opacity: 0;
+  transition: transform var(--hm-dur-out) var(--hm-ease), opacity var(--hm-dur-fade) ease;
+}
+.hm::-webkit-scrollbar { display: none; }
+.hm *, .hm *::before, .hm *::after { box-sizing: border-box; }
+.hm[hidden] { display: none !important; }
+.hm.is-open { transform: none; opacity: 1; transition-duration: var(--hm-dur-in), var(--hm-dur-fade); }
+:where(.hm) button { font: inherit; color: inherit; background: none; border: 0; margin: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; text-align: inherit; }
+:where(.hm) svg { display: block; flex: none; }
+:where(.hm) ul { list-style: none; margin: 0; padding: 0; }   /* resets at zero specificity — the parts below always win */
+.hm :focus-visible { outline: var(--hm-stroke-thick) solid var(--hm-stroke-neutral-focus); outline-offset: 2px; box-shadow: var(--hm-elevation-focus-default); }
+.hm:focus-visible { outline: none; box-shadow: inset 0 0 0 var(--hm-stroke-thin) var(--hm-stroke-neutral-glass), var(--hm-elevation-neutral-modal); }   /* the panel takes focus on open: no ring */
+
+/* ── 1 · Close — 40 white disc, 12 from the panel's top-left ───────── */
+.hm-close {
+  position: absolute; z-index: 1; top: var(--hm-close-offset); left: var(--hm-close-offset);
+  display: grid; place-items: center; width: var(--hm-control-sm); height: var(--hm-control-sm); border-radius: var(--hm-radius-full);
+  background: var(--hm-surface-neutral-raised); color: var(--hm-content-neutral-base); box-shadow: var(--hm-elevation-neutral-raised);
+}
+.hm-close svg { width: var(--hm-icon-md); height: var(--hm-icon-md); }
+.hm-close:active { background: var(--hm-surface-neutral-state-pressed); }
+@media (hover: hover) { .hm-close:hover { background: var(--hm-surface-neutral-state-hover); } }
+
+/* ── 2 · Profile — photo · name · role · "View profile →" (one button → the Me tab) ── */
+.hm-me {
+  display: flex; flex-direction: column; align-items: center; width: 100%;
+  padding: var(--hm-spacing-stack-xl) var(--hm-spacing-inset-xl) var(--hm-spacing-inset-xl);
+  border-radius: var(--hm-radius-2xl); text-align: center;
+}
+.hm-av {
+  display: grid; place-items: center; width: var(--hm-avatar); height: var(--hm-avatar); margin-bottom: var(--hm-spacing-stack-xs);
+  border-radius: var(--hm-radius-full); overflow: hidden;
+  background: var(--hm-surface-brand-intense); color: var(--hm-content-on-fill-dark-base);   /* brand fill — the app's profile-photo exception (top app bar v2.2.0) */
+  font: var(--hm-weight-bold) var(--hm-heading-sm-size)/var(--hm-heading-sm-lh) var(--hm-typeface-brand); text-transform: uppercase;
+  box-shadow: 0 0 0 var(--hm-stroke-thick) var(--hm-surface-neutral-raised), var(--hm-elevation-neutral-raised);   /* A.08 ring: stroke.thick */
+}
+.hm-av img { width: 100%; height: 100%; object-fit: cover; }
+.hm-name { max-width: 100%; font: var(--hm-weight-bold) var(--hm-heading-md-size)/var(--hm-heading-md-lh) var(--hm-typeface-brand); letter-spacing: var(--hm-heading-md-ls); overflow-wrap: anywhere; }
+.hm-role { max-width: 100%; margin-top: var(--hm-spacing-stack-xxs); font: var(--hm-weight-medium) var(--hm-body-md-size)/var(--hm-body-md-lh) var(--hm-typeface-brand); color: var(--hm-content-neutral-muted); }
+.hm-role:empty { display: none; }
+.hm-view {
+  display: inline-flex; align-items: center; gap: var(--hm-spacing-inline-sm); margin-top: var(--hm-spacing-stack-md);
+  padding: var(--hm-spacing-inset-md) var(--hm-spacing-inset-lg); border-radius: var(--hm-radius-full);
+  background: var(--hm-surface-brand-intense); color: var(--hm-content-on-fill-dark-base);
+  font: var(--hm-weight-semibold) var(--hm-label-lg-size)/var(--hm-label-lg-lh) var(--hm-typeface-brand);
+  transition: background-color 120ms ease;
+}
+.hm-view svg { width: var(--hm-icon-sm); height: var(--hm-icon-sm); }
+.hm-me:active .hm-view { background: var(--hm-surface-brand-intense-pressed); }
+@media (hover: hover) { .hm-me:hover .hm-view { background: var(--hm-surface-brand-intense-hover); } }
+
+/* ── 3 · Options — two white cards ─────────────────────────────────── */
+.hm-card {
+  display: flex; flex-direction: column; padding: var(--hm-card-pad);
+  border-radius: var(--hm-radius-2xl); background: var(--hm-surface-neutral-raised); box-shadow: var(--hm-elevation-neutral-raised);
+}
+.hm-card + .hm-card { margin-top: var(--hm-card-gap); }
+.hm-row {
+  display: flex; align-items: center; gap: var(--hm-spacing-inline-lg); width: 100%;
+  padding: var(--hm-spacing-inset-md) var(--hm-spacing-inset-lg); border-radius: var(--hm-row-radius);
+  font: var(--hm-weight-semibold) var(--hm-body-lg-size)/var(--hm-body-lg-lh) var(--hm-typeface-brand);
+  transition: background-color 120ms ease;
+}
+.hm-row:active { background: var(--hm-surface-neutral-state-pressed); }
+@media (hover: hover) { .hm-row:hover { background: var(--hm-surface-neutral-state-hover); } }
+.hm-ico {
+  display: grid; place-items: center; flex: none; border-radius: var(--hm-radius-full);
+  width: calc(var(--hm-icon-lg) + 2 * var(--hm-spacing-inset-md)); height: calc(var(--hm-icon-lg) + 2 * var(--hm-spacing-inset-md));   /* 36 = icon 20 + 8 · 2 */
+  background: var(--hm-surface-neutral-base); color: var(--hm-content-neutral-brand);
+}
+.hm-ico svg { width: var(--hm-icon-lg); height: var(--hm-icon-lg); }
+.hm-label { flex: 1; min-width: 0; }
+.hm-row > svg { width: var(--hm-icon-md); height: var(--hm-icon-md); color: var(--hm-content-neutral-faded); }
+
+/* ── 4 · App version ───────────────────────────────────────────────── */
+.hm-ver { margin: var(--hm-spacing-stack-md) 0 0; text-align: center; font: var(--hm-weight-medium) var(--hm-body-sm-size)/var(--hm-body-sm-lh) var(--hm-typeface-brand); color: var(--hm-content-neutral-muted); }
+
+/* short phones (≤ 640 tall): A.08 xl photo, tighter rows — everything still fits without scrolling */
+@media (max-height: 640px) {
+  .hm { --hm-avatar: var(--hm-avatar-xl); }
+  .hm-av { font-size: var(--hm-label-lg-size); line-height: var(--hm-label-lg-lh); }
+  .hm-me { padding-top: var(--hm-spacing-inset-lg); padding-bottom: var(--hm-spacing-inset-lg); }
+  .hm-view { margin-top: var(--hm-spacing-stack-xs); }
+  .hm-row { padding-top: var(--hm-spacing-inset-sm); padding-bottom: var(--hm-spacing-inset-sm); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm { transform: none; transition-duration: 1ms !important; }
+}
+</style>
+<!-- ▲ COMPONENT · hamburger-menu -->
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shine Login"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-startup-image" href="icons/launch-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js")})</script>
 </head>
 <body>
@@ -5294,6 +5537,265 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 })(window);
 </script>
 <!-- ▲ COMPONENT · nav-card -->
+<!-- ▼ COMPONENT · hamburger-menu v1.0.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.js — do not edit here -->
+<script data-component="hamburger-menu">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.0.0
+   Pair with hamburger-menu.css — and load the bottom-sheet component's CSS first: the menu uses ITS scrim
+   (`.bs-scrim`) and status-bar strip (`.bs-statusbar`), so the page dims exactly as under a bottom sheet.
+   Zero dependencies (ShineSheet / ShineTopBar are not needed, only bottom-sheet.css). No build step.
+
+   ▶ BEFORE USING: read README.md in this folder.
+
+   No markup to paste — the script builds the menu into <body> the first time it opens:
+
+     ┌─ .hm (frosted panel, role=dialog) ───────────────┐
+     │ (×)                                              │   .hm-close      — closes
+     │                 ( RM )                           │   .hm-me         — one button: photo · name · role ·
+     │             Rakesh Mallick                       │                    "View profile →"  → key "profile"
+     │            Product Designer                      │
+     │            [ View profile → ]                    │
+     │ ┌ .hm-card ──────────────────────────────────┐   │   .hm-row        — key "services" · "courses" ·
+     │ │ (☆) Jobseeker Services                  >  │   │                    "alerts" · "report"
+     │ │ (🏆) Courses · (✉) Job Alerts · (!) Report…│   │
+     │ └────────────────────────────────────────────┘   │
+     │ ┌ .hm-card ──────────────────────────────────┐   │   key "company" · "settings"
+     │ │ Company · Settings                         │   │
+     │ └────────────────────────────────────────────┘   │
+     │            Shine · Version 2.28                  │   .hm-ver
+     └──────────────────────────────────────────────────┘
+
+   Set it up once per page (any time — before or after the menu is built):
+     ShineHamburgerMenu.setup({
+       user: { name: 'Rakesh Mallick', role: 'Product Designer', photo: 'url' },   // initials come from the name
+       version: '2.28',                                                             // → "Shine · Version 2.28"
+       onSelect: function (key, item) { … }                                          // optional — see events
+     });
+
+   Opens by itself on the top app bar's ☰: the top bar fires `shine:menu` (detail { button, page }) and the menu
+   opens with that button as its trigger (aria-expanded / aria-controls set on it, focus returns to it).
+     ShineHamburgerMenu.open({ trigger })   ·   .close()   ·   .toggle()   ·   .isOpen()
+     ShineHamburgerMenu.back()              — Android Back: closes the menu if it is open → true (handled)
+
+   Events (on document):
+     shine:menu-open     cancelable   detail { trigger, page }
+     shine:menu-opened
+     shine:menu-close    cancelable   detail { reason }   reason: close-button | backdrop | escape | select | back | api
+     shine:menu-closed                detail { reason }
+     shine:menu-select   cancelable   detail { key, label }   — fired after the menu starts closing; the page routes
+                                      (key: profile · services · courses · alerts · report · company · settings)
+
+   Behaviour (WAI-ARIA dialog pattern, as in the bottom sheet): role="dialog" + aria-modal · focus moves into the panel,
+   Tab is trapped, focus returns to the ☰ · Escape / scrim tap / × close · page scroll locked · the status bar dims with
+   the page on iPhone (the bottom sheet's strip + html/body tint) · reduced motion respected · closed = [hidden].
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+  if (global.ShineHamburgerMenu) return;
+  var doc = global.document;
+  var VERSION = '1.0.0';
+
+  /* icons — verbatim from the icons atom (App-components/atoms/icons/icons.json).
+     Alerts · Company · Settings use stand-ins until a bell, a building and a gear are added to the atom. */
+  var IC = {
+    'ic_close-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_close-outline" viewBox="0 0 20 20" fill="none"><path d="M16.2528 3.00257L16.3599 3.01371L16.3814 3.01543L16.4028 3.02228L16.5056 3.05313L16.5253 3.05999L16.5433 3.06942L16.6582 3.12941L16.6753 3.14398L16.7584 3.21254L16.7747 3.22625L16.7884 3.24253L16.857 3.32566L16.8716 3.3428L16.9316 3.45764L16.941 3.47564L16.947 3.49535L16.9787 3.59819L16.9855 3.61876L16.9873 3.64104L16.9984 3.74816L17.0001 3.76959L16.9984 3.79101L16.9873 3.89814L16.9855 3.92042L16.9787 3.94099L16.947 4.04383L16.941 4.06354L16.9316 4.08154L16.8716 4.19638L16.857 4.21352L16.7884 4.29665L16.7816 4.30522L11.0859 10L16.7816 15.6956L16.7884 15.7042L16.857 15.7873L16.8716 15.8045L16.9316 15.9193L16.941 15.9373L16.947 15.957L16.9787 16.0599L16.9855 16.0804L16.9873 16.1027L16.9984 16.2098L17.0001 16.2313L16.9984 16.2527L16.9873 16.3598L16.9855 16.3812L16.9787 16.4027L16.947 16.5055L16.941 16.5252L16.9316 16.5432L16.8716 16.6581L16.857 16.6752L16.7884 16.7583L16.7747 16.7746L16.7584 16.7883L16.6753 16.8569L16.6582 16.8714L16.5433 16.9314L16.5253 16.9409L16.5056 16.9469L16.4028 16.9786L16.3814 16.9854L16.3599 16.9871L16.2528 16.9983L16.2314 17L16.21 16.9983L16.1028 16.9871L16.0806 16.9854L16.06 16.9786L15.9571 16.9469L15.9374 16.9409L15.9194 16.9314L15.8046 16.8714L15.7875 16.8569L15.7043 16.7883L15.6958 16.7815L10.0001 11.0858L4.30534 16.7815L4.29676 16.7883L4.21364 16.8569L4.1965 16.8714L4.08166 16.9314L4.06366 16.9409L4.04395 16.9469L3.94111 16.9786L3.92054 16.9854L3.89826 16.9871L3.79113 16.9983L3.76971 17L3.74828 16.9983L3.64116 16.9871L3.61888 16.9854L3.59831 16.9786L3.49547 16.9469L3.47576 16.9409L3.45776 16.9314L3.34292 16.8714L3.32578 16.8569L3.24265 16.7883L3.22637 16.7746L3.21266 16.7583L3.1441 16.6752L3.12953 16.6581L3.06954 16.5432L3.06011 16.5252L3.05325 16.5055L3.0224 16.4027L3.01555 16.3812L3.01383 16.3598L3.00269 16.2527L3.00098 16.2313L3.00269 16.2098L3.01383 16.1027L3.01555 16.0804L3.0224 16.0599L3.05325 15.957L3.06011 15.9373L3.06954 15.9193L3.12953 15.8045L3.1441 15.7873L3.21266 15.7042L3.21951 15.6956L3.22637 15.6879L8.91344 10L3.21866 4.30522L3.21266 4.29665L3.1441 4.21352L3.12953 4.19638L3.06954 4.08154L3.06011 4.06354L3.05325 4.04383L3.0224 3.94099L3.01555 3.92042L3.01383 3.89814L3.00269 3.79101L3.00098 3.76959L3.00269 3.74816L3.01383 3.64104L3.01555 3.61876L3.0224 3.59819L3.05325 3.49535L3.06011 3.47564L3.06954 3.45764L3.12953 3.3428L3.1441 3.32566L3.21266 3.24253L3.22637 3.22625L3.24265 3.21254L3.32578 3.14398L3.34292 3.12941L3.45776 3.06942L3.47576 3.05999L3.49547 3.05313L3.59831 3.02228L3.61888 3.01543L3.64116 3.01371L3.74828 3.00257L3.76971 3L3.79113 3.00257L3.89826 3.01371L3.92054 3.01543L3.94111 3.02228L4.04395 3.05313L4.06366 3.05999L4.08166 3.06942L4.1965 3.12941L4.21364 3.14398L4.29676 3.21254L4.30534 3.21854L10.0001 8.91332L15.688 3.22625L15.6958 3.21939L15.7043 3.21254L15.7875 3.14398L15.8046 3.12941L15.9194 3.06942L15.9374 3.05999L15.9571 3.05313L16.06 3.02228L16.0806 3.01543L16.1028 3.01371L16.21 3.00257L16.2314 3L16.2528 3.00257Z" fill="currentColor"/></svg>',
+    'ic_arrow-right-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_arrow-right-outline" viewBox="0 0 20 20" fill="none"><path d="M10.7118 4C10.9329 4 11.145 4.08781 11.3013 4.24414L16.7559 9.69869C16.8332 9.77603 16.8942 9.86783 16.9361 9.96857C16.9779 10.0696 17 10.1786 17 10.2882C17 10.3976 16.9787 10.506 16.937 10.6069C16.8951 10.7077 16.8335 10.8002 16.7559 10.8777L11.3013 16.3322C11.1449 16.4885 10.9328 16.5763 10.7118 16.5763C10.4908 16.5763 10.2787 16.4885 10.1223 16.3322C9.96608 16.176 9.87829 15.9637 9.8782 15.7427C9.8782 15.5217 9.96613 15.3095 10.1223 15.1532L14.1538 11.1218H2.83363C2.61268 11.1218 2.40035 11.0337 2.24414 10.8777C2.08789 10.7214 2.00004 10.5091 2 10.2882C2 10.0672 2.08787 9.85496 2.24414 9.69869C2.40041 9.54246 2.61266 9.45455 2.83363 9.45455H14.1547L10.1223 5.42312C9.96602 5.26679 9.8782 5.05473 9.8782 4.83363C9.8782 4.61252 9.96601 4.40046 10.1223 4.24414C10.2787 4.08782 10.4907 4 10.7118 4Z" fill="currentColor"/></svg>',
+    'ic_chevron-right-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_chevron-right-outline" viewBox="0 0 20 20" fill="none"><path d="M8.37402 2C8.08113 2.00007 7.79989 2.11613 7.59277 2.32324C7.38566 2.53036 7.2696 2.81159 7.26953 3.10449C7.26953 3.39736 7.38576 3.67859 7.59277 3.88574L13.332 9.62402L7.59277 15.3643C7.38576 15.5714 7.26953 15.8526 7.26953 16.1455C7.2696 16.4384 7.38566 16.7196 7.59277 16.9268C7.79989 17.1339 8.08113 17.2499 8.37402 17.25C8.6669 17.25 8.94812 17.1338 9.15527 16.9268L15.6758 10.4062C15.7785 10.3038 15.8604 10.1819 15.916 10.0479C15.9716 9.91385 16 9.77009 16 9.625C16 9.47991 15.9716 9.33615 15.916 9.20215C15.8604 9.06813 15.7785 8.9462 15.6758 8.84375L9.15527 2.32324C8.94812 2.11623 8.6669 2 8.37402 2Z" fill="currentColor"/></svg>',
+    'ic_star-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_star-outline" viewBox="0 0 20 20" fill="none"><path d="M4.55002 15.976L4.53602 16.038L4.50702 16.216L4.49902 16.342L4.50602 16.522L4.52302 16.647L4.56502 16.822L4.60702 16.941L4.68402 17.104L4.74902 17.212L4.85702 17.357L4.94202 17.45L5.07602 17.57L5.17802 17.644L5.33402 17.735L5.44802 17.787L5.62002 17.845L5.74202 17.873L5.92102 17.896L6.04702 17.899L6.22702 17.885L6.35102 17.863L6.52502 17.813L6.64102 17.767L6.80202 17.684L6.85602 17.652L10 15.597L13.144 17.652L13.198 17.684L13.359 17.767L13.475 17.813L13.649 17.863L13.773 17.885L13.953 17.899L14.079 17.896L14.258 17.873L14.38 17.845L14.552 17.787L14.666 17.735L14.822 17.644L14.924 17.57L15.058 17.45L15.143 17.357L15.251 17.212L15.316 17.104L15.393 16.941L15.435 16.822L15.477 16.647L15.494 16.522L15.501 16.342L15.493 16.216L15.464 16.038L15.45 15.976L14.467 12.351L17.393 9.99699L17.44 9.95499L17.569 9.82799L17.649 9.73099L17.75 9.58099L17.809 9.46999L17.878 9.30299L17.913 9.18299L17.947 9.00499L17.959 8.87999L17.956 8.69899L17.942 8.57499L17.904 8.39799L17.865 8.27799L17.792 8.11299L17.73 8.00399L17.626 7.85599L17.543 7.76199L17.412 7.63799L17.312 7.56199L17.158 7.46699L17.045 7.41199L16.875 7.34999L16.754 7.31898L16.575 7.29199L16.512 7.28499L12.761 7.09999L11.425 3.58999L11.4 3.53199L11.319 3.36999L11.252 3.26399L11.14 3.12199L11.053 3.03199L10.916 2.91399L10.812 2.84299L10.654 2.75599L10.538 2.70699L10.366 2.65299L10.243 2.62799L10.063 2.60999H9.93702L9.75702 2.62799L9.63402 2.65299L9.46202 2.70699L9.34602 2.75599L9.18802 2.84299L9.08402 2.91399L8.94702 3.03199L8.86002 3.12199L8.74802 3.26399L8.68102 3.36999L8.60002 3.53199L8.57502 3.58999L7.23902 7.09999L3.48802 7.28499L3.42502 7.29199L3.24602 7.31898L3.12502 7.34999L2.95502 7.41199L2.84202 7.46699L2.68802 7.56199L2.58802 7.63799L2.45702 7.76199L2.37402 7.85599L2.27002 8.00399L2.20802 8.11299L2.13502 8.27799L2.09602 8.39799L2.05802 8.57499L2.04402 8.69899L2.04102 8.87999L2.05302 9.00499L2.08702 9.18299L2.12202 9.30299L2.19102 9.46999L2.25002 9.58099L2.35102 9.73099L2.43102 9.82799L2.56002 9.95499L2.60702 9.99699L5.53302 12.351L4.55002 15.976ZM6.64602 11.646L6.60102 11.606L3.41502 9.04199L3.35402 8.98199L3.32302 8.93699L3.30202 8.88599L3.29202 8.83199L3.29302 8.77799L3.30402 8.72399L3.32602 8.67399L3.35802 8.62999L3.39802 8.59299L3.44402 8.56399L3.49602 8.54499L3.58102 8.53199L7.66602 8.33099L7.72602 8.32499L7.76602 8.31899L7.88302 8.28999L7.99202 8.23899L8.09002 8.16799L8.17202 8.07999L8.23602 7.97799L8.25402 7.94099L8.27802 7.88599L9.73202 4.06299L9.77002 3.98599L9.80402 3.94299L9.84602 3.90799L9.89402 3.88199L9.94602 3.86499L10 3.85999L10.054 3.86499L10.106 3.88199L10.154 3.90799L10.196 3.94299L10.23 3.98599L10.268 4.06299L11.722 7.88599L11.746 7.94099L11.764 7.97799L11.828 8.07999L11.91 8.16799L12.008 8.23899L12.117 8.28999L12.234 8.31899L12.274 8.32499L12.334 8.33099L16.419 8.53199L16.504 8.54499L16.556 8.56399L16.602 8.59299L16.642 8.62999L16.674 8.67399L16.696 8.72399L16.707 8.77799L16.708 8.83199L16.698 8.88599L16.677 8.93699L16.646 8.98199L16.585 9.04199L13.399 11.606L13.354 11.646L13.324 11.675L13.247 11.767L13.188 11.873L13.151 11.987L13.136 12.107L13.145 12.227L13.152 12.267L13.165 12.326L14.235 16.273L14.25 16.358L14.248 16.413L14.235 16.466L14.211 16.515L14.179 16.559L14.138 16.596L14.091 16.623L14.039 16.641L13.985 16.647L13.931 16.643L13.878 16.628L13.802 16.589L10.378 14.351L10.326 14.32L10.29 14.301L10.178 14.256L10.06 14.233H9.94002L9.82202 14.256L9.71002 14.301L9.67402 14.32L9.62202 14.351L6.19802 16.589L6.12202 16.628L6.06902 16.643L6.01502 16.647L5.96102 16.641L5.90902 16.623L5.86202 16.596L5.82102 16.559L5.78902 16.515L5.76502 16.466L5.75202 16.413L5.75002 16.358L5.76502 16.273L6.83502 12.326L6.84802 12.267L6.85502 12.227L6.86402 12.107L6.84902 11.987L6.81202 11.873L6.75302 11.767L6.67602 11.675L6.64602 11.646Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>',
+    'ic_certificate-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_certificate-outline" viewBox="0 0 20 20" fill="none"><path d="M16.0346 3L16.1697 3.00695C16.4838 3.03806 16.7797 3.17614 17.0049 3.40122C17.262 3.65832 17.406 4.00779 17.4061 4.37149V8.0043C17.4056 8.26777 17.3289 8.52581 17.1856 8.74715C17.0611 8.93939 16.891 9.09696 16.6911 9.20597L16.5977 9.25265L12.3869 11.1684L12.1952 11.2548L12.4286 11.4365L12.6491 11.6192C13.1437 12.0642 13.5096 12.6368 13.7038 13.2767C13.9257 14.0085 13.9129 14.7931 13.667 15.5172C13.4212 16.241 12.9538 16.8694 12.3323 17.3148C11.7885 17.7043 11.1503 17.937 10.4871 17.9891L10.2011 18C9.43656 18 8.6914 17.76 8.06985 17.3148C7.44839 16.8694 6.98099 16.241 6.7351 15.5172C6.48926 14.7931 6.47643 14.0085 6.69836 13.2767C6.92034 12.5453 7.36706 11.902 7.97352 11.4365L8.2069 11.2548L8.01523 11.1684L3.80442 9.25265C3.56474 9.14369 3.36106 8.9675 3.21849 8.74616C3.11164 8.58015 3.04196 8.39379 3.0139 8.19995L3 8.0043V4.37149C3.00013 4.00779 3.14411 3.65832 3.40122 3.40122C3.65832 3.14411 4.00779 3.00013 4.37149 3H16.0346ZM11.0621 12.2628C10.6521 12.0931 10.2005 12.0481 9.7651 12.1347C9.32967 12.2213 8.92899 12.4355 8.61507 12.7494C8.30147 13.0632 8.08798 13.4632 8.00132 13.8984C7.9147 14.3339 7.95968 14.7854 8.12944 15.1954C8.29931 15.6055 8.58659 15.9568 8.95571 16.2035C9.32487 16.4501 9.75912 16.5818 10.2031 16.5818C10.7983 16.5818 11.37 16.3453 11.791 15.9244C12.2117 15.5036 12.4483 14.9325 12.4485 14.3374C12.4485 13.8935 12.3166 13.4591 12.0701 13.09C11.8234 12.7209 11.4721 12.4327 11.0621 12.2628ZM7.95862 4.41519V9.58534L8.03211 9.61911L8.0619 9.63301L8.0629 9.634L10.1296 10.5735L10.1484 10.5824L10.2031 10.6092L10.2577 10.5824L10.2765 10.5735L12.3442 9.634L12.3452 9.63301L12.375 9.61911L12.4485 9.58534V4.41519H7.95862ZM4.41519 4.41519V7.97451L4.48868 8.00927L4.51947 8.02317L6.29118 8.82859L6.36269 8.86235L6.54343 8.94478V4.41519H4.41519ZM13.8627 4.41519V8.94379L14.0424 8.86235L14.1159 8.82958L15.8886 8.02317L15.9184 8.00927L15.9919 7.97451V4.41519H13.8627Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>',
+    'ic_message-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_message-outline" viewBox="0 0 20 20" fill="none"><path d="M17.0994 6.97548C17.0994 5.74285 16.7504 4.96368 16.2358 4.4858C15.7129 4.00024 14.9212 3.73453 13.8584 3.73453H6.14223C5.07943 3.73453 4.28774 4.00024 3.76483 4.4858C3.25023 4.96368 2.90128 5.74285 2.90128 6.97548V12.3768C2.90128 13.6094 3.25023 14.3886 3.76483 14.8664C4.28774 15.352 5.07943 15.6177 6.14223 15.6177H13.8584C14.9212 15.6177 15.7129 15.352 16.2358 14.8664C16.7504 14.3886 17.0994 13.6094 17.0994 12.3768V6.97548ZM13.4734 6.87902C13.7397 6.66634 14.1279 6.70988 14.3407 6.97623C14.5534 7.24261 14.5098 7.63081 14.2435 7.84355L11.8284 9.7726L11.8276 9.77335C10.8079 10.5851 9.18524 10.585 8.16547 9.77335L8.16396 9.77184L5.75642 7.84279L5.70895 7.80135C5.48568 7.58205 5.46083 7.22495 5.66072 6.97548C5.86058 6.72606 6.21412 6.67289 6.4768 6.84285L6.52804 6.87978L8.93407 8.80732L9.0456 8.88719C9.62537 9.25928 10.5249 9.23256 11.059 8.80732L13.4734 6.87902ZM18.3337 12.3768C18.3337 13.8448 17.911 14.9947 17.0753 15.7707C16.2478 16.539 15.1104 16.852 13.8584 16.852H6.14223C4.8902 16.852 3.75281 16.539 2.92539 15.7707C2.08969 14.9947 1.66699 13.8448 1.66699 12.3768V6.97548C1.66699 5.50749 2.08969 4.35757 2.92539 3.58156C3.75281 2.81328 4.8902 2.50024 6.14223 2.50024H13.8584C15.1104 2.50024 16.2478 2.81328 17.0753 3.58156C17.911 4.35757 18.3337 5.50749 18.3337 6.97548V12.3768Z" fill="currentColor"/></svg>',
+    'ic_alert-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_alert-outline" viewBox="0 0 20 20" fill="none"><path d="M10.0001 12.3029C10.2733 12.3029 10.5351 12.4119 10.7283 12.605C10.9215 12.7982 11.0304 13.06 11.0304 13.3332C11.0304 13.5368 10.9701 13.7358 10.8571 13.9052C10.7439 14.0745 10.5822 14.2069 10.394 14.2849C10.206 14.3626 9.99893 14.3833 9.79935 14.3436C9.59965 14.3038 9.41588 14.2054 9.27189 14.0614C9.12792 13.9174 9.02943 13.7337 8.9897 13.534C8.95005 13.3343 8.9706 13.1273 9.04841 12.9393C9.12634 12.7511 9.25885 12.5894 9.42814 12.4762C9.59735 12.3633 9.79666 12.303 10.0001 12.3029Z" fill="currentColor"/><path d="M10.0001 5.63632C10.1929 5.63632 10.3779 5.71313 10.5143 5.84939C10.6507 5.98578 10.7274 6.1707 10.7274 6.36359V10.606C10.7274 10.7988 10.6507 10.9838 10.5143 11.1202C10.3779 11.2564 10.1929 11.3332 10.0001 11.3332C9.80738 11.3331 9.62219 11.2564 9.4859 11.1202C9.34965 10.9838 9.27284 10.7987 9.27284 10.606V6.36359C9.27284 6.17081 9.34965 5.98575 9.4859 5.84939C9.62219 5.7131 9.80738 5.63644 10.0001 5.63632Z" fill="currentColor"/><path d="M10.3969 2.01042C12.3733 2.11045 14.2484 2.93974 15.6544 4.34562C17.1542 5.84538 17.9978 7.87892 18 9.99991L17.9943 10.2963C17.9395 11.7746 17.4755 13.2107 16.6515 14.444C15.7725 15.7595 14.5233 16.7855 13.0616 17.3909C11.6 17.9963 9.99116 18.155 8.43951 17.8464C6.88785 17.5377 5.46168 16.7757 4.34297 15.657C3.22428 14.5383 2.46226 13.1122 2.1536 11.5605C1.845 10.0088 2.00368 8.40006 2.60909 6.93839C3.21454 5.47673 4.2406 4.22749 5.55602 3.34847C6.87144 2.46959 8.4181 2.00009 10.0001 2L10.3969 2.01042ZM12.5048 3.95263C11.3091 3.45745 9.99298 3.32806 8.7236 3.58047C7.45408 3.83308 6.28666 4.45589 5.37137 5.37117C4.4561 6.28653 3.8332 7.45383 3.58067 8.72341C3.32826 9.99284 3.45758 11.3088 3.95282 12.5046C4.44818 13.7005 5.28754 14.7229 6.36378 15.4421C7.44004 16.1612 8.70571 16.5452 10.0001 16.5453L10.324 16.5368C11.9412 16.4549 13.4755 15.7762 14.626 14.6258C15.8531 13.3987 16.5435 11.7352 16.5455 9.99991L16.5407 9.75749C16.4959 8.54787 16.1165 7.37266 15.4423 6.36359C14.7231 5.2873 13.7007 4.448 12.5048 3.95263Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>',
+    'ic_job-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_job-outline" viewBox="0 0 20 20" fill="none"><path d="M6.91186 3.16702C6.87646 3.43818 6.87546 3.74633 6.87546 4.12504V4.16671H12.2921V4.12504C12.2921 3.74633 12.2911 3.43818 12.2557 3.16702C12.221 2.90149 12.1587 2.72274 12.0696 2.59393C11.9169 2.37296 11.525 2.08337 10.2505 2.08337H8.91712C7.64253 2.08337 7.25066 2.37296 7.09794 2.59393C7.00891 2.72274 6.94653 2.90149 6.91186 3.16702ZM13.5421 4.16671V4.10339C13.5421 3.75045 13.5422 3.36495 13.4952 3.0052C13.4465 2.63244 13.3422 2.23671 13.0979 1.88323C12.584 1.13962 11.6425 0.833374 10.2505 0.833374H8.91712C7.52505 0.833374 6.58358 1.13962 6.06964 1.88323C5.82533 2.23671 5.72105 2.63244 5.67238 3.0052C5.62541 3.36494 5.62544 3.75044 5.62545 4.10338L5.62546 4.16671H5.41698C3.56445 4.16671 2.29944 4.59552 1.56159 5.47273C0.830911 6.34143 0.761412 7.48268 0.878519 8.54682L1.50304 15.2083L1.50387 15.2166C1.59566 16.0733 1.81069 17.0126 2.57563 17.7114C3.33492 18.4051 4.51127 18.75 6.25031 18.75H12.917C14.656 18.75 15.8324 18.4051 16.5917 17.7114C17.3566 17.0126 17.5716 16.0733 17.6634 15.2166L18.239 9.07731C18.2468 9.0371 18.2507 8.99616 18.2505 8.95511L18.2888 8.5468C18.4059 7.48267 18.3364 6.34143 17.6057 5.47273C16.8679 4.59552 15.6028 4.16671 13.7503 4.16671H13.5421ZM5.41698 5.41671C3.71118 5.41671 2.90535 5.81706 2.5182 6.27735C2.12509 6.74471 2.01444 7.44695 2.12152 8.41463L2.12267 8.42503L2.14704 8.68593C3.72877 9.76288 5.48759 10.4608 7.29212 10.7649V10.625C7.29212 10.6159 7.29212 10.6068 7.29212 10.5976C7.29208 10.4134 7.29203 10.2266 7.30897 10.0742C7.32622 9.91892 7.37237 9.66091 7.57935 9.45393C7.78632 9.24696 8.04434 9.20081 8.19967 9.18355C8.35205 9.16662 8.5388 9.16666 8.72308 9.1667C8.73221 9.1667 8.74134 9.16671 8.75046 9.16671H10.4171C10.4262 9.16671 10.4354 9.1667 10.4445 9.1667C10.6288 9.16666 10.8155 9.16662 10.9679 9.18355C11.1232 9.20081 11.3813 9.24696 11.5882 9.45393C11.7952 9.66091 11.8414 9.91892 11.8586 10.0742C11.8755 10.2266 11.8755 10.4134 11.8755 10.5976C11.8755 10.6068 11.8755 10.6159 11.8755 10.625V10.7473C13.6887 10.4198 15.4493 9.7129 17.0267 8.61722L17.0457 8.41462C17.1528 7.44694 17.0422 6.74471 16.6491 6.27735C16.2619 5.81706 15.4561 5.41671 13.7503 5.41671H5.41698ZM16.8785 10.1974C15.309 11.1285 13.6041 11.7328 11.8614 12.018C11.8568 12.0789 11.8507 12.1398 11.8426 12.1998C11.8085 12.4519 11.7338 12.7381 11.5509 12.9992C11.161 13.556 10.4725 13.75 9.58379 13.75C8.69998 13.75 8.01322 13.5585 7.6218 13.0062C7.43775 12.7465 7.36157 12.4614 7.32647 12.2092C7.31838 12.151 7.31219 12.0922 7.30747 12.0332C5.56665 11.7688 3.8635 11.1721 2.29425 10.2562L2.74719 15.0875C2.83056 15.8619 3.00316 16.4089 3.41874 16.7886C3.8407 17.1741 4.63935 17.5 6.25031 17.5H12.917C14.5279 17.5 15.3266 17.1741 15.7485 16.7886C16.1641 16.4089 16.3367 15.8619 16.4201 15.0875L16.8785 10.1974ZM8.54279 10.4173C8.54214 10.4768 8.54212 10.5446 8.54212 10.625V11.4833C8.54212 11.7179 8.54417 11.8905 8.56454 12.0369C8.58413 12.1777 8.61525 12.2462 8.64162 12.2834C8.67102 12.3249 8.81759 12.5 9.58379 12.5C10.3534 12.5 10.4983 12.3232 10.5271 12.2821C10.5536 12.2442 10.5846 12.1746 10.6039 12.0322C10.6239 11.8841 10.6255 11.7108 10.6255 11.475V10.625C10.6255 10.5446 10.6254 10.4768 10.6248 10.4173C10.5653 10.4167 10.4975 10.4167 10.4171 10.4167H8.75046C8.67008 10.4167 8.60227 10.4167 8.54279 10.4173Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>',
+    'ic_option-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_option-outline" viewBox="0 0 20 20" fill="none"><path d="M11.8889 10.5C11.8889 10.8846 11.7748 11.2605 11.5612 11.5803C11.3475 11.9 11.0439 12.1493 10.6886 12.2964C10.3333 12.4436 9.94229 12.4821 9.5651 12.4071C9.18792 12.3321 8.84145 12.1469 8.56952 11.8749C8.29758 11.603 8.11239 11.2565 8.03736 10.8793C7.96234 10.5022 8.00084 10.1112 8.14801 9.75589C8.29518 9.40059 8.54441 9.09691 8.86417 8.88325C9.18393 8.6696 9.55987 8.55556 9.94445 8.55556C10.4601 8.55556 10.9547 8.76042 11.3194 9.12507C11.684 9.48972 11.8889 9.9843 11.8889 10.5ZM9.94445 6.88889C10.329 6.88889 10.705 6.77485 11.0247 6.56119C11.3445 6.34753 11.5937 6.04385 11.7409 5.68855C11.888 5.33325 11.9266 4.94229 11.8515 4.5651C11.7765 4.18792 11.5913 3.84145 11.3194 3.56952C11.0474 3.29758 10.701 3.11239 10.3238 3.03736C9.9466 2.96234 9.55564 3.00084 9.20034 3.14801C8.84504 3.29518 8.54136 3.54441 8.3277 3.86417C8.11404 4.18393 8 4.55987 8 4.94445C8 5.46014 8.20486 5.95472 8.56952 6.31937C8.93417 6.68403 9.42875 6.88889 9.94445 6.88889ZM9.94445 14.1111C9.55987 14.1111 9.18393 14.2252 8.86417 14.4388C8.54441 14.6525 8.29518 14.9561 8.14801 15.3114C8.00084 15.6667 7.96234 16.0577 8.03736 16.4349C8.11239 16.8121 8.29758 17.1585 8.56952 17.4305C8.84145 17.7024 9.18792 17.8876 9.5651 17.9626C9.94229 18.0377 10.3333 17.9992 10.6886 17.852C11.0439 17.7048 11.3475 17.4556 11.5612 17.1358C11.7748 16.8161 11.8889 16.4401 11.8889 16.0556C11.8889 15.5399 11.684 15.0453 11.3194 14.6806C10.9547 14.316 10.4601 14.1111 9.94445 14.1111Z" fill="currentColor"/></svg>'
+  };
+
+  /* the menu's options — the user's two cards (2026-12-09) */
+  var GROUPS = [
+    [ { key: 'services', label: 'Jobseeker Services', icon: 'ic_star-outline' },
+      { key: 'courses',  label: 'Courses',            icon: 'ic_certificate-outline' },
+      { key: 'alerts',   label: 'Job Alerts',         icon: 'ic_message-outline' },        /* stand-in: no bell yet */
+      { key: 'report',   label: 'Report an Issue',    icon: 'ic_alert-outline' } ],
+    [ { key: 'company',  label: 'Company',            icon: 'ic_job-outline' },            /* stand-in: no building yet */
+      { key: 'settings', label: 'Settings',           icon: 'ic_option-outline' } ]        /* stand-in: no gear yet */
+  ];
+
+  var cfg = { user: { name: '', role: '', photo: '' }, version: '', onSelect: null };
+  var el = null, scrim = null, bar = null, st = { open: false, trigger: null, timer: 0, scrimT: 0, tint: null };
+  var FOCUSABLE = 'a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  var reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function emit(name, detail, cancelable) {
+    var ev;
+    try { ev = new CustomEvent(name, { bubbles: true, cancelable: !!cancelable, detail: detail || {} }); }
+    catch (e) { ev = doc.createEvent('CustomEvent'); ev.initCustomEvent(name, true, !!cancelable, detail || {}); }
+    return doc.dispatchEvent(ev);
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function initials(name) {
+    var w = String(name || '').trim().split(/\s+/).filter(Boolean);
+    return ((w[0] || '').charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase();
+  }
+  function ms(node, prop) {                              // first duration of a transition, in ms (0 with reduced motion)
+    if (reduced && reduced.matches) return 0;
+    var d = getComputedStyle(node)[prop || 'transitionDuration'].split(',')[0];
+    return (parseFloat(d) || 0) * (d.indexOf('ms') > -1 ? 1 : 1000);
+  }
+
+  /* ── markup ─────────────────────────────────────────────────────── */
+  function row(it) {
+    return '<li><button class="hm-row" type="button" data-hm-key="' + it.key + '">' +
+      '<span class="hm-ico">' + IC[it.icon] + '</span><span class="hm-label">' + esc(it.label) + '</span>' + IC['ic_chevron-right-outline'] + '</button></li>';
+  }
+  function avatar() {
+    var u = cfg.user || {};
+    return u.photo ? '<img src="' + esc(u.photo) + '" alt="">' : esc(initials(u.name));
+  }
+  function paint() {                                     // (re)fill the profile + version from cfg
+    if (!el) return;
+    var u = cfg.user || {};
+    el.querySelector('.hm-av').innerHTML = avatar();
+    el.querySelector('.hm-name').textContent = u.name || '';
+    el.querySelector('.hm-role').textContent = u.role || '';
+    el.querySelector('.hm-me').setAttribute('aria-label', (u.name ? u.name + ', ' : '') + 'view profile');
+    var v = el.querySelector('.hm-ver');
+    v.textContent = cfg.version ? 'Shine · Version ' + cfg.version : ''; v.hidden = !cfg.version;
+  }
+  function build() {
+    if (el) return el;
+    el = doc.createElement('div');
+    el.className = 'hm'; el.id = 'shineHamburgerMenu';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Menu'); el.setAttribute('tabindex', '-1');
+    el.hidden = true;
+    el.innerHTML =
+      '<button class="hm-close" type="button" data-hm-close aria-label="Close menu">' + IC['ic_close-outline'] + '</button>' +
+      '<button class="hm-me" type="button" data-hm-key="profile"><span class="hm-av" aria-hidden="true"></span>' +
+        '<span class="hm-name"></span><span class="hm-role"></span>' +
+        '<span class="hm-view" aria-hidden="true">View profile ' + IC['ic_arrow-right-outline'] + '</span></button>' +
+      '<nav aria-label="Menu options">' + GROUPS.map(function (g) { return '<ul class="hm-card">' + g.map(row).join('') + '</ul>'; }).join('') + '</nav>' +
+      '<p class="hm-ver"></p>';
+    // the bottom sheet's scrim — same element, same class, so the same 72 % + 3 px blur and 240 ms fade
+    scrim = doc.createElement('div');
+    scrim.className = 'bs-scrim hm-scrim'; scrim.hidden = true; scrim.setAttribute('aria-hidden', 'true');
+    scrim.style.zIndex = 'var(--bs-z, 100)';
+    scrim.addEventListener('click', function () { close('backdrop'); });
+    doc.body.appendChild(scrim);
+    doc.body.appendChild(el);
+    el.addEventListener('click', onClick);
+    paint();
+    return el;
+  }
+
+  /* ── status bar (iPhone): the bottom sheet's strip + html/body tint, kept under the panel ──
+     iOS paints the status bar from body's colour / a fixed opaque box at the top edge — never from the scrim (an image
+     layer). So while the menu is open: html/body take the page colour dimmed by the scrim, and the bottom sheet's
+     `.bs-statusbar` strip (its own class and size) shows that colour. It sits above the scrim and BELOW the panel. */
+  function rgba(s) { var m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?/.exec(s || ''); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null; }
+  function tint(on) {
+    var r = doc.documentElement, b = doc.body;
+    if (!on) {
+      if (st.tint) { r.style.backgroundColor = st.tint[0]; b.style.backgroundColor = st.tint[1]; st.tint = null; }
+      if (bar) bar.classList.remove('is-on');
+      return;
+    }
+    var base = rgba(getComputedStyle(b).backgroundColor);
+    if (!base || base[3] < 0.5) base = rgba(getComputedStyle(r).backgroundColor);
+    if (!base || base[3] < 0.5) base = [255, 255, 255, 1];
+    if (!st.tint) st.tint = [r.style.backgroundColor, b.style.backgroundColor];
+    var c = rgba(getComputedStyle(scrim).getPropertyValue('--bs-scrim-c')) || [13, 17, 23, 0.72];
+    var col = [0, 1, 2].map(function (k) { return Math.round(c[k] * c[3] + base[k] * (1 - c[3])); });
+    var css = 'rgb(' + col.join(',') + ')';
+    r.style.backgroundColor = css; b.style.backgroundColor = css;
+    if (!bar) {
+      bar = doc.createElement('div'); bar.className = 'bs-statusbar hm-statusbar'; bar.setAttribute('aria-hidden', 'true');
+      bar.style.zIndex = 'calc(var(--bs-z, 100) + 1)';
+      doc.body.insertBefore(bar, el);
+    }
+    bar.style.backgroundColor = css; bar.classList.add('is-on');
+  }
+
+  /* ── open / close ───────────────────────────────────────────────── */
+  function open(opts) {
+    opts = opts || {};
+    build();
+    if (st.open) return true;
+    var trigger = opts.trigger || (doc.activeElement !== doc.body ? doc.activeElement : null);
+    if (!emit('shine:menu-open', { trigger: trigger, page: opts.page || (trigger && trigger.getAttribute && trigger.getAttribute('data-page')) || '' }, true)) return false;
+    st.open = true; st.trigger = trigger;
+    if (trigger && trigger.setAttribute) { trigger.setAttribute('aria-expanded', 'true'); trigger.setAttribute('aria-controls', el.id); }
+    clearTimeout(st.timer); clearTimeout(st.scrimT);
+    doc.documentElement.classList.add('hm-lock');
+    scrim.hidden = false; el.hidden = false;
+    void el.offsetHeight;                                // commit the closed state so the motion runs
+    scrim.classList.add('is-open'); el.classList.add('is-open');
+    el.scrollTop = 0;
+    tint(true);
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+    st.timer = setTimeout(function () { emit('shine:menu-opened', {}); }, ms(el));
+    return true;
+  }
+
+  function close(reason) {
+    if (!st.open) return false;
+    reason = reason || 'api';
+    if (!emit('shine:menu-close', { reason: reason }, true)) return false;
+    st.open = false;
+    el.classList.remove('is-open'); scrim.classList.remove('is-open');
+    doc.documentElement.classList.remove('hm-lock');
+    tint(false);
+    var trig = st.trigger; st.trigger = null;
+    if (trig && trig.setAttribute) trig.setAttribute('aria-expanded', 'false');
+    if (trig && doc.contains(trig) && typeof trig.focus === 'function') { try { trig.focus({ preventScroll: true }); } catch (e) { trig.focus(); } }
+    clearTimeout(st.timer); clearTimeout(st.scrimT);
+    st.timer = setTimeout(function () { if (!st.open) { el.hidden = true; emit('shine:menu-closed', { reason: reason }); } }, ms(el) + 20);
+    st.scrimT = setTimeout(function () { if (!st.open) scrim.hidden = true; }, ms(scrim) + 20);
+    return true;
+  }
+  function toggle(opts) { return st.open ? close('api') : open(opts); }
+  function isOpen() { return st.open; }
+  function back() { return st.open ? close('back') : false; }
+
+  function onClick(e) {
+    if (e.target.closest('[data-hm-close]')) { close('close-button'); return; }
+    var b = e.target.closest('[data-hm-key]'); if (!b) return;
+    var key = b.getAttribute('data-hm-key');
+    var label = key === 'profile' ? 'Profile' : (b.querySelector('.hm-label') || b).textContent;
+    if (!close('select')) return;
+    if (!emit('shine:menu-select', { key: key, label: label }, true)) return;
+    if (typeof cfg.onSelect === 'function') cfg.onSelect(key, { key: key, label: label });
+  }
+
+  /* keyboard — Escape closes; Tab stays inside the panel */
+  doc.addEventListener('keydown', function (e) {
+    if (!st.open) return;
+    if (e.key === 'Escape') { if (!e.defaultPrevented) { e.preventDefault(); close('escape'); } return; }
+    if (e.key !== 'Tab') return;
+    var f = Array.prototype.filter.call(el.querySelectorAll(FOCUSABLE), function (n) { return n.offsetParent !== null; });
+    if (!f.length) { e.preventDefault(); el.focus(); return; }
+    var first = f[0], last = f[f.length - 1], a = doc.activeElement;
+    if (e.shiftKey && (a === first || a === el)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+    else if (!el.contains(a)) { e.preventDefault(); first.focus(); }
+  });
+
+  /* the top app bar's ☰ (ShineTopBar fires shine:menu on document) */
+  doc.addEventListener('shine:menu', function (e) {
+    var d = e.detail || {};
+    if (st.open) { close('api'); return; }
+    open({ trigger: d.button || null, page: d.page || '' });
+  });
+
+  function setup(o) {
+    o = o || {};
+    if (o.user) cfg.user = { name: o.user.name || '', role: o.user.role || '', photo: o.user.photo || '' };
+    if (o.version != null) cfg.version = String(o.version);
+    if ('onSelect' in o) cfg.onSelect = o.onSelect;
+    paint();
+  }
+
+  global.ShineHamburgerMenu = { setup: setup, open: open, close: close, toggle: toggle, isOpen: isOpen, back: back, version: VERSION };
+})(window);
+</script>
+<!-- ▲ COMPONENT · hamburger-menu -->
 <script>
 
 (function(){
@@ -5695,8 +6197,16 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
     syncScrollShadow();
   });
 
-  // Menu (the top bar's .stp-menu, top-app-bar v3.0.0): not built yet — same placeholder on every tab
-  document.addEventListener('shine:menu', function(){ say('Opens the menu'); });
+  // Menu (the top bar's ☰ → shine:menu): the hamburger-menu component opens itself on that event (user 2026-12-09).
+  // Its profile button opens the Me tab through the tab bar; the other options have no screens yet → a toast.
+  ShineHamburgerMenu.setup({
+    user: { name: 'Rakesh Mallick', role: 'Product Designer' },   // the signed-in person (the Profile page's demo data)
+    version: '2.28',                                                // app-login build (app-preview README)
+    onSelect: function (key, item) {
+      if (key === 'profile') { var me = document.querySelector('.stb-tab[data-tab="me"]'); if (me) { me.click(); return; } }
+      say('Opens ' + item.label);
+    }
+  });
 
   // Action Pending / Action Taken = shared segment control (it paints the options; the page renders the list)
   document.addEventListener('shine:segment', function(e){

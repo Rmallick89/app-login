@@ -12,7 +12,7 @@ then a sunrise glow rises from the bottom), which hands over to the logged-in ho
 sends a fresh launch to the splash itself (once per session), so the installed icon always starts with the splash.
 The Jobs tab opens My Jobs (`my-jobs.html`: Recommended · Saved · Applied, with the App-logout JSRP job cards) and the
 Docket tab opens the Docket screen (`docket.html`); the Me tab opens the Profile page (`profile.html`), whose cards are the shared card components in `App-login/app-components/cards/` (resume, profile info, key skills, work & education, links — with a new Job Preferences section at the end); the skills are the shared tags atom `App-login/app-components/atoms/tags`. The tabs keep a native
-history (swipe back returns to the previous tab). Menu, search, job/company/job-details pages, the check-in sheets and the
+history (swipe back returns to the previous tab). Search, company pages, the check-in sheets and the
 profile editors aren't built yet — those taps stay on their screen.
 The bottom tab bar is the shared component `App-login/app-components/bottom-tab-bar` (v1.3.1): 104 pt tall on iPhones with a
 home indicator — 12 top, 56 tab, 36 bottom (the 34 pt safe area + 2) — and 80 pt without one. Changing tab plays the
@@ -29,7 +29,7 @@ team's App Icon files, named `ic_{name}-{outline|solid}`, coloured in code).
 The top bar is the shared top-app-bar component `App-login/app-components/top-app-bar` (v3.0.0 — its menu, back, Search Jobs and status are the buttons atom `app-components/atoms/buttons`, v1.3.0): Home's floating brand
 bar and the title bar on My Jobs / Docket share one frame, so the menu (part of the top app bar since v2.3.0, always first), the logo /
 title and the right edge sit on the same spot on every tab. Titles are 20 / 24 bold. On iPhone the title bar is the standard 44 pt bar right under the status bar, nothing in the header moves
-while a list scrolls, and the bar keeps the page colour so it always matches the status bar; a hairline marks the scroll edge (the menu itself isn't built yet).
+while a list scrolls, and the bar keeps the page colour so it always matches the status bar; a hairline marks the scroll edge. The ☰ on Home, My Jobs and Docket opens the **hamburger menu** (shared component `App-components/Modals/hamburger-menu`, 2026-12-09): a frosted panel over the bottom sheet's scrim — your profile (→ the Me tab), Jobseeker Services · Courses · Job Alerts · Report an Issue │ Company · Settings, and the app version.
 The Searches / Actions switcher on Home and the Docket / My Jobs tabs are the shared segment-control component
 `App-login/app-components/segment-control` (one 40 px control everywhere; v1.1 stretch switch motion —
 the thumb stretches to the tapped option, none with Reduce Motion on).
@@ -62,5 +62,9 @@ The pages are copied from the Android APK so both platforms show the same build.
 and the offline cache version, keeping the icons), then commit and push. The installed app picks up the new version the
 next time it's opened online. If the launch colour changes, delete `login/icons/launch-*.png` first (the script only
 creates missing ones), then delete the home-screen icon and add it again (iOS saves the launch screen when the app is added).
+
+**2026-12-09 build (hamburger menu):** made straight from the App-login pages — `app-preview/app-login-source.zip`'s
+`build_www.py` → this script's steps on that bundle — because the APK toolchain wasn't available; the Android APK is
+still the 2026-11-26 v2.28 build until it is rebuilt. Also carries the latest JD / Similar Jobs pages.
 
 Limits on iPhone: no tap vibration (iOS doesn't allow it for web apps); the status bar is the standard light bar.

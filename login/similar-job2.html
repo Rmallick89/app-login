@@ -1169,10 +1169,10 @@
 .jcard-jd-go:focus-visible { outline: 2px solid var(--jc-focus); outline-offset: 2px; }
 </style>
 <!-- ▲ COMPONENT · job-card -->
-<!-- ▼ COMPONENT · field-base v3.3.0 · verbatim copy of App-login/app-components/atoms/input-fields/field-base/field-base.css — do not edit here -->
+<!-- ▼ COMPONENT · field-base v3.4.0 · verbatim copy of App-components/atoms/input-fields/field-base/field-base.css — do not edit here -->
 <style data-component="field-base">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · INPUT FIELDS · FIELD BASE  (app component · App-login · atoms/input-fields/)      v3.3.0
+   SHINE · INPUT FIELDS · FIELD BASE  (app component · App-login · atoms/input-fields/)      v3.4.0
    The shared layer under the five input field components — not a field on its own. Load it FIRST, then the
    component(s) the page uses:  normal-field · password-field · otp-field · combo-box · multi-input.
    Built on design-system A.01 Input (component-system.md), semantic tokens only, light and dark.
@@ -1398,12 +1398,23 @@ legend.field-label--hidden { float: none; width: 1px; }
   --fld-strong: #667085;                    /* stroke.neutral.strong — PROPOSED · cool-500 */
 }
 @media (prefers-reduced-motion: reduce) { .field-control, .field-trailing, .field-icon { transition: none; } }
+/* ── v3.4.0 · two fields in one row (user 2026-11-15: a start and an end date side by side) ─────────────────────────────
+   <div class="field-row"> › two .field — side by side, equal widths, 12 apart (spacing.inline.lg); a [hidden] one gives its
+   room to the other (Date of joining goes full width while "Do you work here now?" is Yes). Each keeps its own label, box and
+   message. In a narrow row (under 284 — a card on a 360 phone) a long label may wrap: then both labels take two lines, the
+   text sitting on the lower one, so the two boxes stay level. */
+.field-row { display: flex; align-items: flex-start; gap: var(--fld-row-gap, 12px); min-width: 0; container-type: inline-size; }
+.field-row > .field { flex: 1 1 0; min-width: 0; }
+.field-row > .field[hidden] { display: none; }
+@container (max-width: 283.98px) {
+  .field-row > .field > .field-label { display: flex; flex-direction: column; justify-content: flex-end; min-height: calc(2 * var(--fld-label-lh, 20px)); }
+}
 </style>
 <!-- ▲ COMPONENT · field-base -->
-<!-- ▼ COMPONENT · multi-input v3.3.0 · verbatim copy of App-login/app-components/atoms/input-fields/multi-input/multi-input.css — do not edit here -->
+<!-- ▼ COMPONENT · multi-input v3.6.0 · verbatim copy of App-components/atoms/input-fields/multi-input/multi-input.css — do not edit here -->
 <style data-component="multi-input">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · INPUT FIELDS · MULTI INPUT  (atoms/input-fields/multi-input/)      v3.3.0
+   SHINE · INPUT FIELDS · MULTI INPUT  (atoms/input-fields/multi-input/)      v3.6.0
    One answer typed into 2 or 3 boxes in a row: a DATE (day · month · year, or month · year) or WORK EXPERIENCE
    (years · months). Needs field-base.css first — every box is a field-base box. Behaviour: multi-input.js.
 
@@ -1464,7 +1475,10 @@ legend.field-label--hidden { float: none; width: 1px; }
 /* the picker sheet's grid — the bottom-sheet component draws the sheet; this is its body */
 .field-pick {
   /* COLOUR — DESIGN-SYSTEM.md §2.2 (light) */
-  --fld-pick-bg: #EEF1F5;                   /* surface.neutral.muted — a value */
+  --fld-pick-rest: #FFFFFF;                 /* surface.neutral.raised — a value at rest (v3.5.0: outlined) */
+  --fld-pick-edge: #E4E7EC;                 /* stroke.neutral.base — its edge, as the field boxes */
+  --fld-pick-bg: #EEF1F5;                   /* surface.neutral.muted — a value that can't be picked (v3.5.0; was the rest fill) */
+  --fld-pick-dis-text: #98A2B3;             /* cool-neutral/400 — its text: quiet, still readable on the muted fill */
   --fld-pick-hover: #E4E7EC;                /* surface.neutral-state.pressed — under the pointer / finger */
   --fld-pick-on: #1A56FF;                   /* surface.brand.brand-intense — the picked value */
   --fld-pick-on-text: #FFFFFF;              /* content.neutral.on-fill-dark */
@@ -1480,7 +1494,8 @@ legend.field-label--hidden { float: none; width: 1px; }
 .field-pick-grid[data-part="y"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .field-pick-chip {
   display: grid; place-items: center; min-width: 0; height: var(--fld-pick-h); margin: 0; padding: 0;
-  border: 0; border-radius: var(--fld-pick-radius); background: var(--fld-pick-bg); color: var(--fld-text);
+  border: 0; border-radius: var(--fld-pick-radius); background: var(--fld-pick-rest); color: var(--fld-text);
+  box-shadow: inset 0 0 0 1px var(--fld-pick-edge);                            /* v3.5.0: outlined — the edge is an inset shadow (field-base rule) */
   font: 600 var(--fld-fs)/var(--fld-lh) var(--fld-font); font-variant-numeric: tabular-nums; letter-spacing: 0;  /* Body / md semibold */
   cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
   transition: background-color var(--fld-dur), color var(--fld-dur), transform var(--fld-dur);
@@ -1488,9 +1503,9 @@ legend.field-label--hidden { float: none; width: 1px; }
 .field-pick-grid[data-part="y"] .field-pick-chip { height: var(--fld-pick-h-year); font-size: 12px; }   /* Body / sm — 4-digit years, 4 a row */
 @media (hover: hover) { .field-pick-chip:not([aria-disabled="true"]):not([aria-selected="true"]):hover { background: var(--fld-pick-hover); } }
 .field-pick-chip:active { transform: scale(.97); background: var(--fld-pick-hover); }
-.field-pick-chip[aria-selected="true"] { background: var(--fld-pick-on); color: var(--fld-pick-on-text); }
+.field-pick-chip[aria-selected="true"] { background: var(--fld-pick-on); color: var(--fld-pick-on-text); box-shadow: none; }
 /* can't be picked — outside the range, or a day the month hasn't got: kept in place so the grid stays a calendar */
-.field-pick-chip[aria-disabled="true"] { background: transparent; color: var(--fld-faded); opacity: .45; cursor: not-allowed; pointer-events: none; }   /* the reference: content.neutral.faded at 45 % */
+.field-pick-chip[aria-disabled="true"] { background: var(--fld-pick-bg); box-shadow: none; color: var(--fld-pick-dis-text); cursor: not-allowed; pointer-events: none; }   /* v3.5.0: muted fill, no edge, quiet text */   /* the reference: content.neutral.faded at 45 % */
 .field-pick-chip[aria-disabled="true"][aria-selected="true"] { background: var(--fld-dis-bg); box-shadow: inset 0 0 0 1px var(--fld-dis-edge); }   /* a stored date now out of range */
 .field-pick-chip:focus { outline: none; }
 .field-pick-chip:focus-visible { outline: 2px solid var(--fld-focus); outline-offset: 2px; }
@@ -1502,18 +1517,49 @@ legend.field-label--hidden { float: none; width: 1px; }
 }
 .field-pick-decade:first-child { padding-top: 0; }
 [data-theme="dark"] .field-pick {
+  --fld-pick-rest: #232A38;                 /* surface.neutral.raised · cool-800 */
+  --fld-pick-edge: #4A5260;                 /* stroke.neutral.base · cool-600 */
   --fld-pick-bg: #161B22;                   /* surface.neutral.muted · cool-900 */
+  --fld-pick-dis-text: #667085;             /* cool-neutral/500 */
   --fld-pick-hover: #4A5260;                /* surface.neutral-state.pressed · cool-600 */
   --fld-pick-on: #1A56FF;                   /* surface.brand.brand-intense · brand-500 */
   --fld-pick-on-text: #FFFFFF;              /* content.neutral.on-fill-dark */
 }
 @media (prefers-reduced-motion: reduce) { .field-pick-chip, .field-multi--pick .field-trailing--icon svg { transition: none; } }
+
+/* ── v3.5.0 · month & year in one box (data-pick-my="merged", picker mode) — user 2026-11-15 ─────────────────────────
+   [ Day ⌄ ] [ Month & year ⌄ ]  ·  [ Month & year ⌄ ]  — the box shows "May 2026". Its sheet: the year between two arrows
+   (‹ 2026 ›: the arrows step a year; a tap on the year — plain text — opens the years sheet ABOVE it: the year grid, decade headings),
+   then Jan … Dec, 4 a row. The day box and its sheet are unchanged. */
+.field-pick-grid[data-part="my"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.field-pick-box--my .field-input { text-overflow: ellipsis; }   /* v3.6.0: a narrow box (two dates in a row) — “Septemb…” never spills */
+.field-pick-years { display: flex; align-items: center; justify-content: center; gap: 0; margin: 0 0 20px; }   /* ◂ 2026 ▸ — the triangles ~20 from the year (their 44 touch areas) · stack.xl to the months */
+.field-pick-years[hidden] { display: none; }
+.field-pick-step {                                                              /* ◂ ▸ — a small solid triangle in a 44 round touch area (user 2026-11-15 reference) */
+  flex: none; display: grid; place-items: center; width: var(--fld-pick-h); height: var(--fld-pick-h); margin: 0; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--fld-text); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: background-color var(--fld-dur), opacity var(--fld-dur), transform var(--fld-dur);
+}
+.field-pick-step svg { display: block; width: 8px; height: 12px; overflow: visible; }   /* the reference: 8 × 12 */
+.field-pick-step:active { transform: scale(.94); background: var(--fld-pick-hover); }
+.field-pick-step:disabled { background: transparent; color: var(--fld-pick-dis-text); cursor: not-allowed; transform: none; }   /* the range's first / last year — the arrow goes quiet */
+.field-pick-year {                                                              /* the year — plain text, Display / md (no chip, no caret · user 2026-11-15); a tap opens the years sheet */
+  display: inline-flex; align-items: center; justify-content: center; height: var(--fld-pick-h); margin: 0; padding: 0 2px;
+  border: 0; border-radius: var(--fld-pick-radius); background: transparent; color: var(--fld-text);
+  font: 800 32px/36px var(--fld-font); letter-spacing: -.4px; font-variant-numeric: tabular-nums; cursor: pointer;   /* Display / md extrabold — the reference */
+  -webkit-tap-highlight-color: transparent; transition: background-color var(--fld-dur);
+}
+.field-pick-year:active { background: var(--fld-pick-hover); }
+@media (hover: hover) { .field-pick-year:hover, .field-pick-step:not(:disabled):hover { background: var(--fld-pick-hover); } }
+.field-pick-step:focus { outline: none; } .field-pick-year:focus { outline: none; }
+.field-pick-step:focus-visible, .field-pick-year:focus-visible { outline: 2px solid var(--fld-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .field-pick-step, .field-pick-year { transition: none; } }
 </style>
 <!-- ▲ COMPONENT · multi-input -->
-<!-- ▼ COMPONENT · combo-box v4.3.0 · verbatim copy of App-login/app-components/atoms/input-fields/combo-box/combo-box.css — do not edit here -->
+<!-- ▼ COMPONENT · combo-box v4.6.0 · verbatim copy of App-components/atoms/input-fields/combo-box/combo-box.css — do not edit here -->
 <style data-component="combo-box">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · INPUT FIELDS · COMBO BOX  (atoms/input-fields/combo-box/)      v4.3.0
+   SHINE · INPUT FIELDS · COMBO BOX  (atoms/input-fields/combo-box/)      v4.6.0
    v4.3.0 · list bottom sheet: the search box is part of the sheet's heading (bottom-sheet v3.2.0 · .bs-search) — the
    shadow shows below it once the list scrolls (it was sticky at the top of the body).
    v4.2.0 · list bottom sheet: more room between the options — rows 56 tall, 16 above / below the text (were 48 / 12).
@@ -1630,6 +1676,49 @@ legend.field-label--hidden { float: none; width: 1px; }
   --fld-row-line: #344054;                  /* stroke.neutral.muted · cool-700 */
 }
 @media (prefers-reduced-motion: reduce) { .field-trailing[data-combo-btn="caret"] svg { transition: none; } .field-spin { animation-duration: 2s; } }
+/* ── v4.4.0 · radio list sheet (data-combo-list="radio") · option groups — user 2026-11-15 (Department / Industry) ────────
+   Rows: a radio (20, cool-300 ring · picked: brand ring + dot), Body / md medium, 12 between radio and text, 52 tall
+   (grouped: 34) — no separators, no tint on the chosen row (the radio says it). Groups: an eyebrow over its rows (Eyebrow / sm,
+   uppercase, faded) and a soft divider (stroke.neutral.base, fading at both ends) between two groups. Title: "Select" + the
+   name in brand (data-combo-title-lead). The search box's placeholder: a quieter grey (cool-400). */
+.field-sheet--radio { --fld-radio-edge: #C8CED7; --fld-radio-on: #1A56FF; --fld-ph-quiet: #98A2B3; --fld-group-line: #E4E7EC; }   /* cool-neutral/300 · brand-500 · cool-neutral/400 · stroke.neutral.base */
+.field-sheet--radio .field-sheet-search .field-input::placeholder { color: var(--fld-ph-quiet); opacity: 1; }
+.field-listbox--radio .field-option { gap: 12px; min-height: 0; padding: 16px 8px; margin: 0 -8px; border-radius: var(--fld-opt-radius); font-weight: 500; }
+.field-listbox--radio.field-listbox--grouped .field-option { padding-top: 7px; padding-bottom: 7px; }
+.field-listbox--radio .field-option::before { content: none !important; }
+.field-listbox--radio .field-option[aria-selected="true"] { background: none; font-weight: 500; }
+.field-listbox--radio .field-option.is-active { background: none; }   /* the radio shows the pick — no grey row on open or while searching */
+@media (hover: hover) { .field-listbox--radio .field-option:hover { background: var(--fld-opt-active); } }
+.field-listbox--radio .field-option-check { display: none; }
+.field-option-radio {
+  flex: none; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--fld-radio-edge);
+  transition: box-shadow var(--fld-dur), background var(--fld-dur);
+}
+.field-option[aria-selected="true"] .field-option-radio { box-shadow: inset 0 0 0 1.5px var(--fld-radio-on); background: radial-gradient(circle, var(--fld-radio-on) 0 5px, transparent 5.5px); }
+.field-list-group {                                                             /* a group's heading — Eyebrow / sm */
+  position: relative; padding: 12px 0 10px; list-style: none; cursor: default;
+  font: 700 10px/12px var(--fld-font); letter-spacing: 1px; text-transform: uppercase; color: var(--fld-faded);
+}
+.field-list-group:not(:first-child) { margin-top: 22px; padding-top: 34px; }
+.field-list-group:not(:first-child)::before {                                   /* the soft divider between two groups */
+  content: ""; position: absolute; top: 0; left: 4%; right: 4%; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--fld-group-line, #E4E7EC) 18%, var(--fld-group-line, #E4E7EC) 82%, transparent);
+}
+[data-theme="dark"] .field-sheet--radio { --fld-radio-edge: #4A5260; --fld-radio-on: #7EA3FF; --fld-ph-quiet: #667085; --fld-group-line: #344054; }
+@media (prefers-reduced-motion: reduce) { .field-option-radio { transition: none; } }
+/* ── v4.5.0 · a row's own words (option `row`) · radio rows with a second line — user 2026-11-15 (Education / University) ──
+   A row with a hint (a university's city: Body / sm, faded) keeps its radio level with the first line; 14 above / below. */
+.field-listbox--radio .field-option:has(.field-option-hint) { align-items: flex-start; padding-top: 14px; padding-bottom: 14px; }
+.field-listbox--radio .field-option-hint { margin-top: 2px; line-height: 16px; }
+/* ── v4.6.0 · a soft line between the rows (data-combo-divided) — user 2026-11-16 (Employment type · Notice period · Grading system ·
+   Disability): the group divider's line (1, stroke.neutral.base, fading at both ends, 4% in from each side) between every two rows,
+   and more room in each row — 24 above / below (a row with a hint: 22), so a row is 68 tall. */
+.field-listbox--radio.field-listbox--divided .field-option { padding-top: 24px; padding-bottom: 24px; }
+.field-listbox--radio.field-listbox--divided .field-option:has(.field-option-hint) { padding-top: 22px; padding-bottom: 22px; }
+.field-listbox--divided .field-option + .field-option::after {
+  content: ""; position: absolute; top: 0; left: 4%; right: 4%; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--fld-group-line, #E4E7EC) 18%, var(--fld-group-line, #E4E7EC) 82%, transparent);
+}
 </style>
 <!-- ▲ COMPONENT · combo-box -->
 <!-- ▼ COMPONENT · inline-dropdown v1.6.0 · verbatim copy of App-login/app-components/inline-dropdown/inline-dropdown.css — do not edit here -->
@@ -2856,43 +2945,25 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 }
 </style>
 <!-- ▲ COMPONENT · bottom-sheet -->
-<!-- ▼ COMPONENT · apply-flow v1.2.5 · verbatim copy of App-login/app-components/apply-flow/apply-flow.css — do not edit here -->
+<!-- ▼ COMPONENT · apply-flow v2.1.0 · verbatim copy of App-components/apply-flow/apply-flow.css — do not edit here -->
 <style data-component="apply-flow">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · APPLY FLOW  (app component · App-login)                 v1.2.5
-   The job apply flow — one component for every "Apply Now" in the app (JD page first; My Jobs, Docket … next).
-   From <Shine Revamp>/pu-modal4.html (the user's chosen flow): a form sheet that collects the five details a recruiter
-   needs → the application goes out → an error screen (Apply again) or the success screen.
+   SHINE · APPLY FLOW  (app component · App-login)                 v2.0.0
+   The apply family's BASE — load it first, before pu-modal.css · apply-questions.css · apply-success.css.
+   v2.0.0 (user 2026-12-02: "keep the PU modal & success modal separate so they can be triggered from any page"):
+   the one apply component became four —
+     apply-flow/                 THE ROUTER (ShineApply) — which way an Apply goes, sending, the error screen   ← this file
+     Modals/pu-modal/            the PU (profile update) modal — "Make sure the recruiter gets your updated details"
+     Modals/apply-questions/     the recruiter's questions — full-screen "The recruiter needs a few answers."
+     Modals/apply-success/       the success sheet — "Application submitted!"
+   This file holds what they share: the .apf token layer (every apply sheet carries .apf), the file / job tile and the
+   result screen (the badge, its ripple, the title) the error sheet and the success sheet are drawn with, and the
+   error sheet itself:
 
-     ┌─ FORM SHEET  .bs.apf#apfForm (bottom sheet · display · Medium · sticky bottom) ─────────────┐
-     │  [● UPDATE & APPLY]  Make sure the recruiter gets your updated details                        │
-     │  You last updated these details 90 days ago                     .apf-stale                    │
-     │  INFO NEEDED TO PROCESS YOUR CANDIDATURE                        .apf-eyebrow                  │
-     │ ┌ .apf-form ─────────────────────────────────────────────────────────────────────────────┐ │
-     │ │ Resume            [⇪ Upload your resume / PDF or DOCX · up to 5 MB]   .apf-drop         │ │
-     │ │                   [PDF  file.pdf · Just now · 240 KB      (👁)(⇪)]  .apf-file           │ │
-     │ │                   (◷ Use last: file.pdf) (👁)                     .apf-reuse            │ │
-     │ │ Total experience                          I'm a fresher (●─)        .apf-switch         │ │
-     │ │ [ 4  Years ] [ 0  Months ]   multi input · (◷ Use last: 4 Years)                         │ │
-     │ │ Annual salary  [₹ │ 15,00,000 ]  Fifteen lakh rupees   normal field · reuse            │ │
-     │ │ Notice period  (Immediate Joiner)(Serving notice)(15 Days)(1 Month)…   .apf-chip      │ │
-     │ │   Serving → Last working day [ Day ⌄ ][ Month ⌄ ][ Year ⌄ ]  multi input · picked (v1.1.0) │ │
-     │ │ Location       [ Search your city ]   combo box · inline · free text · reuse          │ │
-     │ └────────────────────────────────────────────────────────────────────────────────────────┘ │
-     │  [ 5 details left to fill ]  → [ Complete my application → ]      buttons atom · lg · block  │
-     │  ✓ Shared only with the recruiter. Always secure.                 bs-trust                   │
-     └──────────────────────────────────────────────────────────────────────────────────────────────┘
-     STATUS SHEETS  .bs.apf.apf-status-sheet (#apfFail · #apfDone) — strong scrim, inline bottom:
-       (✕) Application unsuccessful due to unknown error · [Apply again]
-       (✓) Application submitted! · job · [View similar jobs →] [Done]
-     RESUME PREVIEW  .bs.apf#apfPreview — display · Medium · no bottom; the page supplies the document (.apf-cv)
+     ERROR SHEET  .bs.apf.apf-status-sheet#apfFail — strong scrim, inline bottom:
+       (✕) Application unsuccessful due to unknown error · Something went wrong on our end. Please try again. · [Apply again]
 
-   Built on, loaded before it: atoms/buttons · atoms/input-fields (field-base · normal-field · multi-input ·
-   combo-box) · inline-dropdown · bottom-sheet. Icons: the icons atom only (injected by apply-flow.js).
-   Chips (v1.2.0): the CHIPS ATOM (atoms/chips — chips.css + chips.js, loaded before this file): the notice period is a
-   choice group, Medium (.apf-chip is a script hook); "Use last" and the preview eye are action chips, Small (.apf-reuse).
-   What has no app component yet lives here (each a candidate atom): .apf-switch (toggle — no DS spec yet),
-   .apf-drop / .apf-file (resume upload), .apf-status (result screen).
+   Built on, loaded before it: atoms/buttons · bottom-sheet. Icons: the icons atom only (injected by the scripts).
    ▶ BEFORE CHANGING IT: read README.md here. Semantic tokens only — light and dark.
    ═══════════════════════════════════════════════════════════════════════ */
 
@@ -2956,6 +3027,70 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 .apf [hidden] { display: none !important; }
 .apf svg { display: block; flex: none; }
 
+/* the tile — a 40 square: the file type (PU modal), the upload arrow, the job (success sheet) */
+.apf-tile {
+  flex: none; display: grid; place-items: center; width: var(--apf-control-sm); height: var(--apf-control-sm);
+  border-radius: var(--apf-radius-md); background: var(--apf-raised); box-shadow: inset 0 0 0 1px var(--apf-stroke);
+  color: var(--apf-brand);
+}
+.apf-tile svg { width: var(--apf-icon-lg); height: var(--apf-icon-lg); }
+
+/* ── RESULT SCREEN · the error sheet (here) and the success sheet (Modals/apply-success) ── */
+.apf-status { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: var(--apf-gap); text-align: center; font-family: var(--apf-font); }   /* 20: room for the badge's ripple inside the scrolling body */
+.apf-badge {
+  position: relative; display: grid; place-items: center; width: var(--apf-badge); height: var(--apf-badge);
+  border-radius: 1024px; background: var(--apf-pos-intense); color: var(--apf-on-dark); box-shadow: var(--apf-badge-shadow);
+}
+.apf-status--fail .apf-badge { background: var(--apf-neg-intense); }
+.apf-badge svg { position: relative; z-index: 1; width: var(--apf-icon-3xl); height: var(--apf-icon-3xl); }
+.apf-ring { position: absolute; inset: 0; border-radius: 1024px; border: 2px solid var(--apf-pos-ring); opacity: 0; }
+.apf-status--fail .apf-ring { border-color: var(--apf-neg-ring); }
+.apf-status-title {
+  margin: 20px 0 0; color: var(--apf-ink);                                                                      /* spacing.stack.xl */
+  font: 700 24px/28px var(--apf-font); letter-spacing: -.3px; text-wrap: balance;                              /* = the sheet's Large title (Display / sm) */
+}
+.apf-status-sub { margin: var(--apf-stack-xs) 0 0; font: 500 14px/20px var(--apf-font); color: var(--apf-muted); text-wrap: pretty; }   /* Body / md */
+
+.apf-status-sheet.is-open .apf-badge { animation: apf-pop 500ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.apf-status-sheet.is-open .apf-badge svg { animation: apf-mark 360ms 220ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.apf-status-sheet.is-open .apf-ring { animation: apf-ring 1s 180ms ease-out forwards; }
+.apf-status-sheet.is-open .apf-ring + .apf-ring { animation-delay: 340ms; }
+@keyframes apf-pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes apf-mark { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes apf-ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }   /* 1.5 × 72 = 18 round it — inside the 20 above */
+@media (prefers-reduced-motion: reduce) {
+  .apf-status-sheet.is-open .apf-badge, .apf-status-sheet.is-open .apf-badge svg { animation: none; }
+  .apf-ring { display: none; }
+}
+</style>
+<!-- ▲ COMPONENT · apply-flow -->
+<!-- ▼ COMPONENT · pu-modal v1.2.1 · verbatim copy of App-components/Modals/pu-modal/pu-modal.css — do not edit here -->
+<style data-component="pu-modal">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · PU MODAL  (app component · Modals · App-login)          v1.2.1
+   v1.2.1 (user 2026-12-02): more room between the fields — 32 (spacing.section.lg), was 20.
+   v1.2.0 (user 2026-12-02): no "Use last" chips · Notice period = the resume sign-up's box + the notice sheet (#apfNotice).
+   v1.1.0 (user 2026-12-02): full-screen (.bs--full) · display · Large · the fields on the sheet, no warm panel.
+   PU = Profile Update. The apply-time sheet that refreshes the five details a recruiter needs when the person's profile
+   is out of date. Lifted out of apply-flow v1.2.5 (user 2026-12-02: keep it separate so any page can open it); same
+   look, copy and behaviour. Load AFTER apply-flow.css (the apply family's .apf tokens) and: buttons · badges · chips
+   (css + js) · field-base · normal-field · multi-input · combo-box · inline-dropdown · bottom-sheet.
+
+     ┌─ FORM  .bs.bs--full.apf#apfForm (full-screen · display · Large · sticky bottom) ────────────┐
+     │  [● UPDATE & APPLY]  Make sure the recruiter gets your updated details                        │
+     │  You last updated these details 90 days ago                     .apf-stale                    │
+     │  INFO NEEDED TO PROCESS YOUR CANDIDATURE                        .apf-eyebrow                  │
+     │  Resume · Total experience (I'm a fresher) · Annual salary · Notice period (+ Last working day) │
+     │  · Location — empty every time (v1.2.0: no "Use last")         .apf-form                      │
+     │  [ 5 details left to fill ]  → [ Complete my application → ]      buttons atom · lg · block  │
+     │  ✓ Shared only with the recruiter. Always secure.                 bs-trust                   │
+     └────────────────────────────────────────────────────────────────────────────────────┘
+     RESUME PREVIEW  .bs.apf#apfPreview — display · Medium · no bottom; the page supplies the document (.apf-cv)
+   What has no app component yet lives here (each a candidate atom): .apf-switch (toggle — no DS spec yet),
+   .apf-drop / .apf-file (resume upload).
+   ▶ BEFORE CHANGING IT: read README.md here. Semantic tokens only — light and dark.
+   ═══════════════════════════════════════════════════════════════════════ */
+
 /* the heading's stale line — "90 days" in the notice colour */
 .apf-stale { color: var(--apf-notice); font-weight: 700; }
 
@@ -2965,11 +3100,9 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
   font: 700 10px/10px var(--apf-font); letter-spacing: 1px; text-transform: uppercase;   /* Eyebrow / sm */
 }
 
-/* the form panel — the five details, together (pu-modal4's review card) */
+/* the form — the five details, one after another, straight on the sheet (v1.1.0: no warm panel — user 2026-12-02) */
 .apf-form {
-  display: flex; flex-direction: column; gap: var(--apf-gap);
-  padding: var(--apf-inset); border-radius: var(--apf-radius-lg);
-  background: var(--apf-base); box-shadow: inset 0 0 0 1px var(--apf-stroke-muted);    /* size.stroke.thin */
+  display: flex; flex-direction: column; gap: 32px;                                   /* v1.2.1: spacing.section.lg between the fields (was stack.xl 20) */
   font-family: var(--apf-font); color: var(--apf-ink);
 }
 .apf-item { position: relative; display: flex; flex-direction: column; min-width: 0; }
@@ -2984,12 +3117,6 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 .apf-drop:active { background: var(--apf-selected); }
 .apf-drop:focus { outline: none; }
 .apf-drop:focus-visible { box-shadow: var(--apf-ring); }
-.apf-tile {
-  flex: none; display: grid; place-items: center; width: var(--apf-control-sm); height: var(--apf-control-sm);
-  border-radius: var(--apf-radius-md); background: var(--apf-raised); box-shadow: inset 0 0 0 1px var(--apf-stroke);
-  color: var(--apf-brand);
-}
-.apf-tile svg { width: var(--apf-icon-lg); height: var(--apf-icon-lg); }
 .apf-drop-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }                              /* spacing.stack.3xs */
 .apf-drop-text b { font: 700 14px/20px var(--apf-font); }                                                       /* Label / lg bold */
 .apf-drop-text span { font: 500 12px/18px var(--apf-font); color: var(--apf-faded); }                         /* Body / sm */
@@ -3005,16 +3132,6 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 .apf-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--apf-font); }   /* Label / lg semibold */
 .apf-file-meta { font: 500 12px/18px var(--apf-font); color: var(--apf-faded); }                             /* Body / sm */
 .apf-file-acts { display: flex; gap: var(--apf-inline-md); flex: none; }
-
-/* ── "Use last" — the chips atom, action · Small: one tap fills the field with the last value, then it bows out ── */
-.apf-reuse-row {
-  display: flex; align-items: center; gap: var(--apf-inline-md); margin-top: var(--apf-stack-xs);
-  max-height: 48px; overflow: hidden;
-  transition: opacity 260ms ease, max-height 300ms ease, margin-top 300ms ease, transform 260ms ease;
-}
-.apf-reuse-row.is-gone { opacity: 0; max-height: 0; margin-top: 0; transform: translateY(-3px); pointer-events: none; }
-/* the chips atom · Small (v1.2.0); filled in, it says so in the positive colours, then bows out */
-.apf-reuse.is-done { --_bg: var(--apf-pos-subtle); --_edge: transparent; --_fg: var(--apf-pos); pointer-events: none; }
 
 /* ── EXPERIENCE · "I'm a fresher" switch on the label's line (toggle — no DS spec yet) ── */
 .apf-switch {
@@ -3037,56 +3154,15 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 .apf-switch input:focus-visible ~ .apf-switch-track { box-shadow: var(--apf-ring); }
 .apf-exp .field-label { padding-right: 132px; }                                                                /* keep the label clear of the switch */
 
-/* ── NOTICE PERIOD · the chips atom, choice · Medium (v1.2.0 — ShineChips: one answer, arrow keys) ── */
-.apf fieldset.apf-lwd { margin-top: var(--apf-gap); }                                                                         /* v1.1.0 · last working day: spacing.stack.xl under the chips */
+/* ── NOTICE PERIOD (v1.2.0) · the resume sign-up's field: one box (combo box · sheet look, "Select notice period" ⌄) that opens
+   the notice sheet #apfNotice — the chips atom, choice · Medium, and Last working day under Serving Notice Period ── */
+.apf-ns { display: flex; flex-direction: column; gap: var(--apf-gap); font-family: var(--apf-font); }               /* spacing.stack.xl between the chips and the date */
+.field-helper .apf-lwd-d { font-weight: 600; color: var(--fld-text, var(--apf-ink)); }                               /* "Last working day · 24 Dec 2026" — the date semibold, the field's text colour */
 
 /* the submit button's arrow (buttons atom: an icon after the label) */
-.apf [data-apf="submit"] svg, .apf [data-apf="similar"] svg { width: var(--apf-icon-md); height: var(--apf-icon-md); }
+.apf [data-apf="submit"] svg { width: var(--apf-icon-md); height: var(--apf-icon-md); }
 
-/* ── STATUS SHEETS · error and success ────────────────────────────── */
-.apf-status { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: var(--apf-gap); text-align: center; font-family: var(--apf-font); }   /* 20: room for the badge's ripple inside the scrolling body */
-.apf-badge {
-  position: relative; display: grid; place-items: center; width: var(--apf-badge); height: var(--apf-badge);
-  border-radius: 1024px; background: var(--apf-pos-intense); color: var(--apf-on-dark); box-shadow: var(--apf-badge-shadow);
-}
-.apf-status--fail .apf-badge { background: var(--apf-neg-intense); }
-.apf-badge svg { position: relative; z-index: 1; width: var(--apf-icon-3xl); height: var(--apf-icon-3xl); }
-.apf-ring { position: absolute; inset: 0; border-radius: 1024px; border: 2px solid var(--apf-pos-ring); opacity: 0; }
-.apf-status--fail .apf-ring { border-color: var(--apf-neg-ring); }
-.apf-status-title {
-  margin: 20px 0 0; color: var(--apf-ink);                                                                      /* spacing.stack.xl */
-  font: 700 24px/28px var(--apf-font); letter-spacing: -.3px; text-wrap: balance;                              /* = the sheet's Large title (Display / sm) */
-}
-.apf-status-sub { margin: var(--apf-stack-xs) 0 0; font: 500 14px/20px var(--apf-font); color: var(--apf-muted); text-wrap: pretty; }   /* Body / md */
-.apf-job {
-  display: flex; align-items: center; gap: var(--apf-inline-lg); width: 100%; margin-top: var(--apf-gap);
-  padding: var(--apf-inset-lg) var(--apf-inset); border-radius: var(--apf-radius-lg);
-  background: var(--apf-base); box-shadow: inset 0 0 0 1px var(--apf-stroke-muted); text-align: left;
-}
-.apf-job .apf-tile { background: var(--apf-brand-subtle); box-shadow: none; }
-.apf-job-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.apf-job-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px/20px var(--apf-font); color: var(--apf-ink); }
-.apf-job-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 12px/18px var(--apf-font); color: var(--apf-faded); }
-.apf-confetti { position: absolute; left: 50%; top: calc(var(--apf-gap) + var(--apf-badge) / 2); width: 0; height: 0; pointer-events: none; }
-.apf-confetti i { position: absolute; left: 0; top: 0; width: 8px; height: 11px; border-radius: 2px; opacity: 0; animation: apf-confetti 1.2s cubic-bezier(.2, .7, .3, 1) forwards; }
-
-.apf-status-sheet.is-open .apf-badge { animation: apf-pop 500ms cubic-bezier(.34, 1.56, .64, 1) both; }
-.apf-status-sheet.is-open .apf-badge svg { animation: apf-mark 360ms 220ms cubic-bezier(.34, 1.56, .64, 1) both; }
-.apf-status-sheet.is-open .apf-ring { animation: apf-ring 1s 180ms ease-out forwards; }
-.apf-status-sheet.is-open .apf-ring + .apf-ring { animation-delay: 340ms; }
-@keyframes apf-pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
-@keyframes apf-mark { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-@keyframes apf-ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }   /* 1.5 × 72 = 18 round it — inside the 20 above */
-@keyframes apf-confetti {
-  0% { opacity: 0; transform: translate(-50%, -50%) rotate(0) scale(.6); }
-  12% { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) rotate(var(--rot)) scale(1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .apf-status-sheet.is-open .apf-badge, .apf-status-sheet.is-open .apf-badge svg { animation: none; }
-  .apf-ring, .apf-confetti { display: none; }
-  .apf-reuse-row, .apf-switch-knob, .apf-switch-track { transition: none; }
-}
+@media (prefers-reduced-motion: reduce) { .apf-switch-knob, .apf-switch-track { transition: none; } }
 
 /* ── RESUME PREVIEW · the document the page supplies ──────────────── */
 .apf-cv { padding: 20px; border-radius: var(--apf-radius-lg); background: var(--apf-raised); box-shadow: inset 0 0 0 1px var(--apf-stroke-muted); font-family: var(--apf-font); color: var(--apf-ink); }
@@ -3102,7 +3178,112 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 .apf-cv-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .apf-cv-empty { margin: 0; font: 500 14px/20px var(--apf-font); color: var(--apf-muted); }
 </style>
-<!-- ▲ COMPONENT · apply-flow -->
+<!-- ▲ COMPONENT · pu-modal -->
+<!-- ▼ COMPONENT · apply-questions v1.0.0 · verbatim copy of App-components/Modals/apply-questions/apply-questions.css — do not edit here -->
+<style data-component="apply-questions">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · APPLY QUESTIONS  (app component · Modals · App-login)   v1.0.0
+   The recruiter's questions, asked while applying — FULL-SCREEN (bottom-sheet .bs--full: fades through, × top-right,
+   sticky bottom) so it opens over any page (JSRP, JD, Similar Jobs …) and Back / × leaves the person on the same job.
+   The design is the logged-out apply flow's questionnaire (App-logout/Job Apply flow · sample 3 "cards + counter",
+   the user's pick, 2026-12-02), on the logged-in app's components. Load AFTER apply-flow.css (the .apf tokens) and:
+   buttons · badges · chips (css + js) · card-container · field-base · normal-field · combo-box · inline-dropdown ·
+   bottom-sheet.
+
+     ┌─ .bs.bs--full.apf.aq#apfQuiz ───────────────────────────────────────────┐
+     │  The recruiter needs a few answers.                              (×)  │  display · Large
+     │  Postman asks 5 questions                          2 of 5 answered   │  .aq-meter (Body/sm bold)
+     │  ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬────────────────────                                  │  .aq-track · .aq-fill (positive)
+     │ ┌ .card ─────────────────────────────────────────────────────────┐ │
+     │ │ [Question 2] [From your profile]                          (✓)  │ │  badges atom · Small · tick when answered
+     │ │ What’s your current annual salary?                             │ │  .aq-q — Heading / sm
+     │ │ [₹ │ 14,00,000 ]  Fourteen Lakh Rupees                         │ │  the field for that kind of answer
+     │ └──────────────────────────────────────────────────────────────┘ │
+     │  [ Submit answers ]                                                   │  sticky · Primary · lg · block
+     └──────────────────────────────────────────────────────────────────────┘
+   Answers: yesno → chips atom (Small, one choice) · salary → amount field · location → combo box (inline, free text) ·
+   text → text field · long → a long answer box (.aq-area — no textarea in the input-fields atom yet: drawn like the
+   field Small, a candidate for it) with a letter count.
+   ▶ BEFORE CHANGING IT: read README.md here. Semantic tokens only — light and dark.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* the progress — "Postman asks 5 questions · 2 of 5 answered" over a bar */
+.aq-meter { display: flex; flex-direction: column; gap: var(--apf-stack-xs); margin: 0 0 var(--apf-gap); font-family: var(--apf-font); }   /* 8 · 20 to the first card */
+.aq-meter-t { display: flex; justify-content: space-between; gap: var(--apf-inline-lg); font: 700 12px/16px var(--apf-font); color: var(--apf-muted); }   /* Body / sm bold */
+.aq-meter-t b { color: var(--apf-ink); font-variant-numeric: tabular-nums; }
+.aq-track { height: 6px; border-radius: 1024px; background: var(--apf-muted-bg); overflow: hidden; }          /* surface.neutral.muted · radius.full */
+.aq-fill { height: 100%; width: 0; border-radius: inherit; background: var(--apf-pos-intense); transition: width 300ms ease; }   /* surface.status.positive-intense */
+
+/* the questions — each in the card container (.card), 12 apart */
+.aq-list { display: flex; flex-direction: column; gap: var(--apf-stack-md); font-family: var(--apf-font); color: var(--apf-ink); }
+.aq-list .card { display: flex; flex-direction: column; gap: var(--apf-stack-md); }
+.aq-h { display: flex; align-items: center; justify-content: space-between; gap: var(--apf-stack-xs); min-height: 20px; }
+.aq-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--apf-inline-md); }
+.aq-tick { display: none; width: var(--apf-icon-lg); height: var(--apf-icon-lg); color: var(--apf-pos); }    /* content.status.positive */
+.aq-tick svg { width: 100%; height: 100%; }
+.aq-list .card.is-done .aq-tick { display: block; }
+.aq-q { margin: 0; font: 700 16px/22px var(--apf-font); color: var(--apf-ink); text-wrap: pretty; }           /* Heading / sm */
+
+/* Yes / No — the chips atom, Small, in a row */
+.aq-yn { margin: 0; padding: 0; border: 0; min-width: 0; }
+.aq-yn .chips { display: flex; flex-wrap: wrap; gap: var(--apf-inline-md); }
+
+/* a long answer — drawn like the input field Small (label 12/18 · box radius 12 · inset 12 · text 14/20) */
+.aq-long { display: flex; flex-direction: column; }
+.aq-area {
+  display: block; width: 100%; min-height: 112px; resize: none; margin: 0; padding: var(--apf-inset-lg);
+  border: 1px solid var(--apf-stroke); border-radius: var(--apf-radius-lg); background: var(--apf-raised);
+  font: 500 14px/20px var(--apf-font); color: var(--apf-ink); -webkit-appearance: none; appearance: none; outline: 0;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.aq-area::placeholder { color: var(--apf-faded); }
+.aq-area:focus { border-color: var(--apf-focus); box-shadow: var(--apf-ring); }
+.aq-count { align-self: flex-end; margin: var(--apf-stack-xs) 0 0; font: 500 12px/16px var(--apf-font); color: var(--apf-faded); font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) { .aq-fill, .aq-area { transition: none; } }
+</style>
+<!-- ▲ COMPONENT · apply-questions -->
+<!-- ▼ COMPONENT · apply-success v1.0.0 · verbatim copy of App-components/Modals/apply-success/apply-success.css — do not edit here -->
+<style data-component="apply-success">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · APPLY SUCCESS  (app component · Modals · App-login)     v1.0.0
+   "Application submitted!" — the sheet every way of applying ends on (after the PU modal, after the recruiter's
+   questions, or straight from Apply). Lifted out of apply-flow v1.2.5 (user 2026-12-02: keep it separate so any page
+   can open it); same look and copy. Load AFTER apply-flow.css (the .apf tokens and the result screen) and: buttons ·
+   bottom-sheet.
+
+     ┌─ .bs.apf.apf-status-sheet#apfDone (no heading · strong scrim · inline bottom) ─┐
+     │                 (✓)  badge 72 · ripple · confetti                        │
+     │            Application submitted!                                        │
+     │   The recruiter now has your updated details. You’ll get an email …      │   ← the message (says what went)
+     │   [▣ Technical Product Manager / Postman]          .apf-job              │
+     │   [ View similar jobs → ]  [ Done ]                                      │
+     └────────────────────────────────────────────────────────────────────┘
+   ▶ BEFORE CHANGING IT: read README.md here. Semantic tokens only — light and dark.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.apf-job {
+  display: flex; align-items: center; gap: var(--apf-inline-lg); width: 100%; margin-top: var(--apf-gap);
+  padding: var(--apf-inset-lg) var(--apf-inset); border-radius: var(--apf-radius-lg);
+  background: var(--apf-base); box-shadow: inset 0 0 0 1px var(--apf-stroke-muted); text-align: left;
+}
+.apf-job .apf-tile { background: var(--apf-brand-subtle); box-shadow: none; }
+.apf-job-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.apf-job-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px/20px var(--apf-font); color: var(--apf-ink); }
+.apf-job-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 12px/18px var(--apf-font); color: var(--apf-faded); }
+.apf-confetti { position: absolute; left: 50%; top: calc(var(--apf-gap) + var(--apf-badge) / 2); width: 0; height: 0; pointer-events: none; }
+.apf-confetti i { position: absolute; left: 0; top: 0; width: 8px; height: 11px; border-radius: 2px; opacity: 0; animation: apf-confetti 1.2s cubic-bezier(.2, .7, .3, 1) forwards; }
+
+.apf [data-apf="similar"] svg { width: var(--apf-icon-md); height: var(--apf-icon-md); }   /* the button's arrow */
+
+@keyframes apf-confetti {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(0) scale(.6); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) rotate(var(--rot)) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .apf-confetti { display: none; } }
+</style>
+<!-- ▲ COMPONENT · apply-success -->
 <!-- ▼ PAGE · share-sheet — same block on My Jobs, Docket and the JD page -->
 <style data-page="share-sheet">
 /* Share sheet · body content (page) — the sheet itself is the bottom-sheet component (v2.6.0+).
@@ -5038,7 +5219,7 @@ button { font-family: inherit; }
 })(window);
 </script>
 <!-- ▲ COMPONENT · inline-dropdown -->
-<!-- ▼ COMPONENT · field-base v3.3.0 · verbatim copy of App-login/app-components/atoms/input-fields/field-base/field-base.js — do not edit here -->
+<!-- ▼ COMPONENT · field-base v3.3.0 · verbatim copy of App-components/atoms/input-fields/field-base/field-base.js — do not edit here -->
 <script data-component="field-base">
 /* ═══════════════════════════════════════════════════════════════════════
    SHINE · INPUT FIELDS · FIELD BASE  (app component · App-login · atoms/input-fields/)      v3.3.0
@@ -5455,9 +5636,18 @@ button { font-family: inherit; }
 })(window.ShineField);
 </script>
 <!-- ▲ COMPONENT · normal-field -->
-<!-- ▼ COMPONENT · multi-input v3.4.0 · verbatim copy of App-login/app-components/atoms/input-fields/multi-input/multi-input.js — do not edit here -->
+<!-- ▼ COMPONENT · multi-input v3.6.0 · verbatim copy of App-components/atoms/input-fields/multi-input/multi-input.js — do not edit here -->
 <script data-component="multi-input">
-/* SHINE · INPUT FIELDS · MULTI INPUT  (atoms/input-fields/multi-input/)      v3.4.0
+/* SHINE · INPUT FIELDS · MULTI INPUT  (atoms/input-fields/multi-input/)      v3.6.0
+   v3.6.0 · month & year first (user 2026-11-15) — data-parts="myd": [ Month & year ⌄ ] [ Day ⌄ ] (date of birth) — the month
+   and the year are picked first, so the day sheet then fades the days that month hasn't got. The sheet still moves on to the
+   next empty part. ← → between the boxes skip the year's hidden input. A pick too long for a narrow box ends in "…".
+   v3.5.0 · month & year in one box (user 2026-11-15) — data-pick-my="merged" with data-pick="sheet": the month and the year
+   are ONE box ("Month & year" · a pick shows "May 2026") and ONE sheet: ‹ 2026 › over Jan … Dec (4 a row) — the arrows
+   step a year (stopping at the range's ends), a tap on the year opens the years sheet ABOVE it (the year grid with decade
+   headings, newest first with data-pick-order="desc"); picking a year there shows its months. A tap on a month picks the
+   month AND the year shown. dmy: [ Day ⌄ ] [ Month & year ⌄ ] — the day box ("Day") and its sheet are unchanged; the sheet
+   still moves on to the next empty part and closes when the date is complete. The value and every rule stay as before.
    v3.4.0 · the last working day (user 2026-11-06): data-min / data-max take months (today+6m); data-pick-conflict="error"
    keeps a day the newly picked month / year hasn't got and says so ("April has only 30 days" · "February 2027 has only 28
    days") with the day box marked, instead of clearing it; the error for a date out of range marks the box at fault.
@@ -5538,7 +5728,7 @@ button { font-family: inherit; }
   };
   var MON = MONTHS.map(function (m) { return m.slice(0, 3); });
   var DMAX = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];       // the most days a month can have (29 Feb: leap years)
-  var COLS = { d: 7, m: 3, y: 4 };                                    // the picker grid: a week of days · a quarter of months · 4 years
+  var COLS = { d: 7, m: 3, y: 4, my: 4 };                                    // the picker grid: a week of days · a quarter of months · 4 years
   function pad(v) { return v.length === 1 ? '0' + v : v; }
   function daysIn(m, y) { return new Date(y, m, 0).getDate(); }
   function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
@@ -5554,10 +5744,12 @@ button { font-family: inherit; }
 
   function setup(el) {
     var kind = (el.getAttribute('data-field') || '').trim(), n = ++uid;
-    var keys = kind === 'experience' ? ['yrs', 'mos'] : (el.getAttribute('data-parts') || 'dmy') === 'my' ? ['m', 'y'] : ['d', 'm', 'y'];
+    var dp = el.getAttribute('data-parts') || 'dmy';   // v3.6.0: myd — month & year first, then the day (date of birth)
+    var keys = kind === 'experience' ? ['yrs', 'mos'] : dp === 'my' ? ['m', 'y'] : dp === 'myd' ? ['m', 'y', 'd'] : ['d', 'm', 'y'];
     var wrap = el.querySelector('.field-multi-boxes'), bday = el.getAttribute('data-autocomplete') === 'bday';
     el.classList.add('field-multi');
     var pick = kind === 'date' && el.getAttribute('data-pick') === 'sheet';   // v3.2.0: the boxes are picked from a sheet
+    var merged = pick && el.getAttribute('data-pick-my') === 'merged' && keys.indexOf('m') > -1;   // v3.5.0: month + year = one box, one sheet
     var tName = el.getAttribute('data-trailing'), tEach = el.getAttribute('data-trailing-at') === 'each', tLabel = el.getAttribute('data-trailing-label');
     if (pick) { if (!tName) { tName = 'ic_caret-down-outline'; tEach = true; } tLabel = null; el.classList.add('field-multi--pick'); }   // the whole box is the button: the caret is a sign
     var tSvg = tName ? (F.icons[tName] || IC[tName]) : null;
@@ -5576,6 +5768,10 @@ button { font-family: inherit; }
       wrap = doc.createElement('div'); wrap.className = 'field-multi-boxes';
       wrap.innerHTML = keys.map(function (k, i) {
         var p = PART[k];
+        if (merged && k === 'y') return '<input type="hidden" class="field-input field-pick-y" id="fld-multi-' + n + '-y" data-part="y">';   // v3.5.0: the year lives in the month's box
+        if (merged && k === 'm') return '<div class="field-control field-pick-box field-pick-box--my"><input class="field-input" id="fld-multi-' + n + '-m" type="text" readonly inputmode="none" placeholder="Month &amp; year"' +
+               ' aria-label="Month and year" aria-haspopup="dialog" autocomplete="off" data-part="m">' + trailing(k, true, i) + '</div>';
+        if (merged && k === 'd') p = { label: 'Day', ph: 'Day' };
         if (pick) return '<div class="field-control field-pick-box"><input class="field-input" id="fld-multi-' + n + '-' + k + '" type="text" readonly inputmode="none" placeholder="' + p.ph +
                '" aria-label="' + p.label + '" aria-haspopup="dialog" autocomplete="off" data-part="' + k + '">' + trailing(k, i === keys.length - 1, i) + '</div>';
         return '<div class="field-control"><input class="field-input" id="fld-multi-' + n + '-' + k + '" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="' + p.len +
@@ -5585,6 +5781,14 @@ button { font-family: inherit; }
       el.appendChild(wrap);
     }
     var ins = [].slice.call(wrap.querySelectorAll('.field-input')), part = function (i) { return PART[ins[i].getAttribute('data-part') || keys[i]]; };
+    var iM = keys.indexOf('m'), iY = keys.indexOf('y');
+    function ui(i) { return merged && i === iY ? iM : i; }                // v3.5.0: the year's box is the month's
+    function box(i) { return ins[ui(i)].closest('.field-control'); }
+    function showMY() {                                   // "May 2026" in the one box
+      var m = ins[iM].getAttribute('data-v'), y = ins[iY].getAttribute('data-v');
+      ins[iM].value = m ? MON[+m - 1] + (y ? ' ' + y : '') : (y || '');
+      ins[iM].setAttribute('aria-label', 'Month and year' + (m || y ? ', ' + (m ? MONTHS[+m - 1] + ' ' : '') + (y || '') : ', not picked'));
+    }
     var hidden = null;
     if (el.getAttribute('data-name')) { hidden = doc.createElement('input'); hidden.type = 'hidden'; hidden.name = el.getAttribute('data-name'); el.appendChild(hidden); }
 
@@ -5595,8 +5799,9 @@ button { font-family: inherit; }
       if (v) ins[i].setAttribute('data-v', v); else ins[i].removeAttribute('data-v');
       ins[i].value = v;                                   // 15 · 12 · 2026 — the boxes' own DD · MM · YYYY (v3.3.0)
       ins[i].setAttribute('aria-label', PART[k].label + (v ? ', ' + (k === 'm' ? MONTHS[+v - 1] : +v) : ', not picked'));
+      if (merged && (k === 'm' || k === 'y')) showMY();
     }
-    function mark(idx) { ins.forEach(function (inp, i) { inp.closest('.field-control').classList.toggle('is-invalid', idx.indexOf(i) > -1); }); }
+    function mark(idx) { var bad = idx.map(ui); ins.forEach(function (inp, i) { if (!(merged && i === iY)) box(i).classList.toggle('is-invalid', bad.indexOf(i) > -1); }); }
     function units() { ins.forEach(function (inp, i) { var p = part(i), u = inp.parentNode.querySelector('.field-suffix'); if (p.unit && u) u.textContent = inp.value === '1' || inp.value === '01' ? p.unit[0] : p.unit[1]; }); }
 
     /* what is wrong, and which boxes — { text, at: [box indexes] } or null */
@@ -5684,6 +5889,7 @@ button { font-family: inherit; }
     });
     /* ── picker mode (v3.2.0 · v3.3.0: the App-logout sign-up's last working day) — a bottom sheet, one part at a time ── */
     var sheet = null, grid = null, word = null, live = null, at = -1, closing = false;
+    var vy = 0, ybar = null, ysheet = null, ygrid = null;   // v3.5.0: the year shown over the months · the years sheet
     function bounds() {                                   // the range as keys (yyyymmdd) + its years
       var lo = when(el.getAttribute('data-min')), hi = when(el.getAttribute('data-max')), ty = new Date().getFullYear();
       var k = function (w) { return w.y * 10000 + w.m * 100 + w.d; };
@@ -5711,17 +5917,27 @@ button { font-family: inherit; }
       if (k === 'y') { if (!keep) t.m = null; t.d = null; } else if (k === 'm') t.d = null;   // keep mode: a year is judged with its month too
       return !possible(b, t);
     }
+    function ico(k) { return F.icons[k] || IC[k] || ''; }
+    // v3.5.0 · the year row's arrows: small solid triangles (user 2026-11-15 reference) — drawn here, not icons-atom glyphs
+    var TRI_L = '<svg aria-hidden="true" focusable="false" viewBox="0 0 8 12"><path d="M6.6 1.4 1.6 6l5 4.6z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+    var TRI_R = '<svg aria-hidden="true" focusable="false" viewBox="0 0 8 12"><path d="M1.4 1.4 6.4 6l-5 4.6z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
     function buildSheet() {
       if (sheet) return;
       var tid = 'fld-multi-' + n + '-pick';
       sheet = doc.createElement('div'); sheet.className = 'bs bs--pad-bottom field-sheet field-pick-sheet'; sheet.hidden = true;
       sheet.setAttribute('aria-labelledby', tid);
       sheet.innerHTML = '<div class="bs-top"><div class="bs-handle" aria-hidden="true"></div><div class="bs-head bs-head--md"><div class="bs-heading"><h2 class="bs-title" id="' + tid + '">Select <span class="accent"></span></h2></div>' +
-        '<button class="bs-close" type="button" data-bs-close aria-label="Close">' + (F.icons['ic_close-outline'] || IC['ic_close-outline']) + '</button></div></div>' +
+        '<button class="bs-close" type="button" data-bs-close aria-label="Close">' + ico('ic_close-outline') + '</button></div></div>' +
         '<div class="bs-body bs-body--gutter"><div class="field field--' + ((el.className.match(/\bfield--(sm|md|lg|xl)\b/) || [])[1] || 'md') + ' field-pick">' +
-        '<p class="field-pick-note" hidden></p><div class="field-pick-grid" role="listbox" aria-labelledby="' + tid + '"></div><span class="sr-only" aria-live="polite"></span></div></div>';
+        '<p class="field-pick-note" hidden></p>' + (merged ? '<div class="field-pick-years" hidden><button class="field-pick-step" type="button" data-step="-1" aria-label="Previous year">' + TRI_L +
+        '</button><button class="field-pick-year" type="button" aria-haspopup="dialog"><span></span></button><button class="field-pick-step" type="button" data-step="1" aria-label="Next year">' +
+        TRI_R + '</button></div>' : '') + '<div class="field-pick-grid" role="listbox" aria-labelledby="' + tid + '"></div><span class="sr-only" aria-live="polite"></span></div></div>';
       doc.body.appendChild(sheet);
       grid = sheet.querySelector('.field-pick-grid'); word = sheet.querySelector('.bs-title .accent'); live = sheet.querySelector('[aria-live]');
+      if (merged) { ybar = sheet.querySelector('.field-pick-years'); ybar.addEventListener('click', function (e) {   // v3.5.0: ‹ › step a year · the year opens the years sheet
+        var st = e.target.closest('.field-pick-step'); if (st) { if (!st.disabled) { vy += +st.getAttribute('data-step'); drawMY(); live.textContent = String(vy); } return; }
+        if (e.target.closest('.field-pick-year')) openYears();
+      }); }
       grid.addEventListener('click', function (e) { var c = e.target.closest('.field-pick-chip'); if (c) choose(c); });
       grid.addEventListener('keydown', function (e) {     // ← → one value · ↑ ↓ one row · Home / End — faded values are skipped
         var c = e.target.closest('.field-pick-chip'); if (!c) return;
@@ -5733,7 +5949,7 @@ button { font-family: inherit; }
         if (j < 0 || j >= all.length || j === i) return;
         all[i].tabIndex = -1; all[j].tabIndex = 0; all[j].focus();
       });
-      sheet.addEventListener('shine:sheet-close', function () { if (at > -1) ins[at].closest('.field-control').classList.remove('is-open'); at = -1; el.classList.remove('field--open'); });
+      sheet.addEventListener('shine:sheet-close', function () { if (at > -1) box(at).classList.remove('is-open'); at = -1; el.classList.remove('field--open'); });
       sheet.addEventListener('shine:sheet-closed', function () {
         var done = closing; closing = false;
         // v3.4.0 · keep mode (the last working day): closed before the date is complete → say what's missing at once —
@@ -5743,6 +5959,8 @@ button { font-family: inherit; }
       });
     }
     function draw(i) {                                    // the grid for box i's part
+      if (merged && (i === iM || i === iY)) { drawMY(); return; }   // v3.5.0
+      if (ybar) ybar.hidden = true;
       var k = ins[i].getAttribute('data-part') || keys[i], b = bounds(), q = picked(), h = '', first = null, items = [], x;
       if (k === 'd') for (x = 1; x <= 31; x++) items.push({ v: x, t: String(x), say: String(x) });                 // 1 … 31 (the reference: no leading zero)
       if (k === 'm') for (x = 1; x <= 12; x++) items.push({ v: x, t: MON[x - 1], say: MONTHS[x - 1] });
@@ -5768,24 +5986,78 @@ button { font-family: inherit; }
       var body = sheet.querySelector('.bs-body'); if (body) body.scrollTop = 0;
       var s = grid.querySelector('.field-pick-chip[aria-selected="true"]'); if (s && s.scrollIntoView) try { s.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     }
+    function drawMY() {                                   // v3.5.0 · ‹ year › over Jan … Dec (4 a row)
+      var b = bounds(), q = picked(), h = '', first = null, x;
+      if (!vy) vy = q.y != null ? q.y : new Date().getFullYear();   // the picked year, or this year …
+      vy = Math.min(Math.max(vy, b.y0), b.y1);                       // … kept inside the range (date of birth: its newest year)
+      for (x = 1; x <= 12; x++) {
+        var on = q.m === x && q.y === vy, no = off(b, 'm', x, { y: vy, m: q.m, d: q.d });
+        if (!no && first === null) first = x;
+        h += '<button class="field-pick-chip" type="button" role="option" data-v="' + x + '" aria-selected="' + on + '"' + (no ? ' aria-disabled="true"' : '') +
+             ' aria-label="' + MONTHS[x - 1] + ' ' + vy + '" tabindex="-1">' + MON[x - 1] + '</button>';
+      }
+      grid.setAttribute('data-part', 'my'); grid.setAttribute('aria-label', 'Month, ' + vy); grid.innerHTML = h;
+      var start = grid.querySelector('.field-pick-chip[aria-selected="true"]:not([aria-disabled])') || grid.querySelector('.field-pick-chip[data-v="' + first + '"]');
+      if (start) { start.tabIndex = 0; start.setAttribute('data-bs-autofocus', ''); }
+      ybar.hidden = false; ybar.querySelector('.field-pick-year span').textContent = vy;
+      ybar.querySelector('.field-pick-year').setAttribute('aria-label', vy + ', pick another year');
+      ybar.querySelector('[data-step="-1"]').disabled = vy <= b.y0; ybar.querySelector('[data-step="1"]').disabled = vy >= b.y1;
+      word.textContent = (el.getAttribute('data-pick-title') || '').split('|')[ui(at)] || 'month & year';
+      var note = sheet.querySelector('.field-pick-note'); note.hidden = true; note.textContent = '';
+    }
+    function openYears() {                                // v3.5.0 · the years sheet, over the month & year sheet
+      var b = bounds(), h = '', dec = null, x, items = [];
+      if (!ysheet) {
+        var tid = 'fld-multi-' + n + '-years';
+        ysheet = doc.createElement('div'); ysheet.className = 'bs bs--pad-bottom field-sheet field-pick-sheet field-pick-sheet--years'; ysheet.hidden = true;
+        ysheet.setAttribute('aria-labelledby', tid);
+        ysheet.innerHTML = '<div class="bs-top"><div class="bs-handle" aria-hidden="true"></div><div class="bs-head bs-head--md"><div class="bs-heading"><h2 class="bs-title" id="' + tid + '">Select <span class="accent">year</span></h2></div>' +
+          '<button class="bs-close" type="button" data-bs-close aria-label="Close">' + ico('ic_close-outline') + '</button></div></div>' +
+          '<div class="bs-body bs-body--gutter"><div class="field field--' + ((el.className.match(/\bfield--(sm|md|lg|xl)\b/) || [])[1] || 'md') + ' field-pick">' +
+          '<div class="field-pick-grid" data-part="y" role="listbox" aria-labelledby="' + tid + '"></div></div></div>';
+        doc.body.appendChild(ysheet); ygrid = ysheet.querySelector('.field-pick-grid');
+        ygrid.addEventListener('click', function (e) {
+          var c = e.target.closest('.field-pick-chip'); if (!c || c.getAttribute('aria-disabled') === 'true') return;
+          vy = +c.getAttribute('data-v'); [].forEach.call(ygrid.querySelectorAll('.field-pick-chip'), function (o) { o.setAttribute('aria-selected', o === c ? 'true' : 'false'); });
+          if (at > -1) drawMY(); live.textContent = vy + ' picked';
+          setTimeout(function () { if (ShineSheet.isOpen(ysheet)) ShineSheet.close(ysheet); }, 140);   // back to its months
+        });
+        ygrid.addEventListener('keydown', function (e) {   // ← → ↑ ↓ (4 a row) · Home / End
+          var c = e.target.closest('.field-pick-chip'); if (!c) return;
+          var all = [].slice.call(ygrid.querySelectorAll('.field-pick-chip')), i = all.indexOf(c), j, st = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 }[e.key];
+          if (e.key === 'Home') j = 0; else if (e.key === 'End') j = all.length - 1; else if (st) j = i + st; else return;
+          e.preventDefault(); if (j < 0 || j >= all.length || j === i) return; all[i].tabIndex = -1; all[j].tabIndex = 0; all[j].focus();
+        });
+      }
+      for (x = b.y0; x <= b.y1; x++) items.push(x);
+      if (el.getAttribute('data-pick-order') === 'desc') items.reverse();
+      items.forEach(function (y) {
+        var dc = y - y % 10; if (b.y1 - b.y0 >= 10 && dc !== dec) { dec = dc; h += '<span class="field-pick-decade" role="presentation">' + dc + 's</span>'; }
+        var no = !possible(b, { y: y, m: null, d: null });
+        h += '<button class="field-pick-chip" type="button" role="option" data-v="' + y + '" aria-selected="' + (y === vy) + '"' + (no ? ' aria-disabled="true"' : '') + ' aria-label="' + y + '" tabindex="' + (y === vy ? 0 : -1) + '"' + (y === vy ? ' data-bs-autofocus' : '') + '>' + y + '</button>';
+      });
+      ygrid.innerHTML = h;
+      ShineSheet.open(ysheet, { trigger: ybar.querySelector('.field-pick-year') });
+      var sel = ygrid.querySelector('[aria-selected="true"]'); if (sel && sel.scrollIntoView) setTimeout(function () { try { sel.scrollIntoView({ block: 'center' }); } catch (e) {} }, 30);
+    }
     function openPick(i) {
       if (at > -1 || el.classList.contains('field--disabled') || ins[i].disabled) return;
       if (!window.ShineSheet) { console.warn('multi-input.js: data-pick="sheet" needs the bottom-sheet component'); return; }
-      buildSheet(); at = i; closing = false; draw(i);
-      ins[i].closest('.field-control').classList.add('is-open'); el.classList.add('field--open');
-      if (!ShineSheet.open(sheet, { trigger: ins[i] })) { ins[i].closest('.field-control').classList.remove('is-open'); el.classList.remove('field--open'); at = -1; return; }
+      buildSheet(); at = i; closing = false; vy = 0; draw(i);
+      box(i).classList.add('is-open'); el.classList.add('field--open');
+      if (!ShineSheet.open(sheet, { trigger: ins[ui(i)] })) { box(i).classList.remove('is-open'); el.classList.remove('field--open'); at = -1; return; }
       var s = grid.querySelector('.field-pick-chip[aria-selected="true"]'); if (s && s.scrollIntoView) try { s.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     }
     function moveTo(i) {                                  // the sheet stays up and shows the next part
-      ins[at].closest('.field-control').classList.remove('is-open'); at = i;
-      ins[i].closest('.field-control').classList.add('is-open'); draw(i);
+      box(at).classList.remove('is-open'); at = i;
+      box(i).classList.add('is-open'); vy = 0; draw(i);
       var f = grid.querySelector('.field-pick-chip[tabindex="0"]'); if (f && sheet.contains(doc.activeElement)) try { f.focus({ preventScroll: true }); } catch (e) {}
     }
     function choose(c) {
       if (at < 0 || closing || c.getAttribute('aria-disabled') === 'true') return;
       var i = at, k = keys[i], b = bounds(), v = +c.getAttribute('data-v');
       [].forEach.call(grid.querySelectorAll('.field-pick-chip'), function (x) { x.setAttribute('aria-selected', x === c ? 'true' : 'false'); });
-      put(i, v); live.textContent = c.getAttribute('aria-label') + ' picked';
+      put(i, v); if (merged && i === iM) put(iY, vy); live.textContent = c.getAttribute('aria-label') + ' picked';   // v3.5.0: the month AND the year shown
       var q = picked(), back = null, im = keys.indexOf('m'), id = keys.indexOf('d');
       // a higher part picked: drop what it rules out below it, and go back to it (the reference's rule)
       if (!keep) {
@@ -5796,18 +6068,21 @@ button { font-family: inherit; }
       if (keep) { var cp = problem(); if (cp && cp.conflict) show(cp); }   // v3.4.0: the day the month / year hasn't got — said at once
       var to = back;
       if (to === null) for (var j = 1; j < keys.length; j++) { var p = (i + j) % keys.length; if (q[keys[p]] == null) { to = p; break; } }   // the next empty part, round
-      if (to !== null) { setTimeout(function () { if (at === i && sheet && ShineSheet.isOpen(sheet)) moveTo(to); }, 140); return; }
+      if (to !== null) { setTimeout(function () { if (at === i && sheet && ShineSheet.isOpen(sheet)) moveTo(ui(to)); }, 140); return; }
       closing = true;
       var pr = problem(); if (pr) show(pr); else if (F.isInvalid(el)) show(null);
       setTimeout(function () { if (sheet && ShineSheet.isOpen(sheet)) ShineSheet.close(sheet); }, 160);   // complete: the pick shows, then the sheet goes
     }
     if (pick) ins.forEach(function (inp, i) {
+      if (merged && i === iY) return;                    // v3.5.0: no box of its own
       inp.closest('.field-control').addEventListener('click', function () { openPick(i); });
       inp.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'F4') { e.preventDefault(); openPick(i); }
-        else if ((e.key === 'Backspace' || e.key === 'Delete') && vals()[i]) { e.preventDefault(); put(i, ''); recheck(); changed(); }
-        else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); ins[i - 1].focus(); }
-        else if (e.key === 'ArrowRight' && i < ins.length - 1) { e.preventDefault(); ins[i + 1].focus(); }
+        else if ((e.key === 'Backspace' || e.key === 'Delete') && (vals()[i] || (merged && i === iM && vals()[iY]))) { e.preventDefault(); put(i, ''); if (merged && i === iM) put(iY, ''); recheck(); changed(); }
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {   // v3.6.0: the next box, skipping the year's hidden input
+          var j = i + (e.key === 'ArrowLeft' ? -1 : 1); if (merged && j === iY) j += e.key === 'ArrowLeft' ? -1 : 1;
+          if (j >= 0 && j < ins.length) { e.preventDefault(); ins[j].focus(); }
+        }
       });
     });
     function fill(from, g) {
@@ -5839,13 +6114,13 @@ button { font-family: inherit; }
       show(null); changed();
     };
     api.clear = function () { ins.forEach(function (inp, i) { if (pick) put(i, ''); else inp.value = ''; }); show(null); changed(); };
-    if (pick) { api.open = function (part) { var i = keys.indexOf(part || 'd'); openPick(i < 0 ? 0 : i); }; api.close = function () { if (sheet && ShineSheet.isOpen(sheet)) ShineSheet.close(sheet); }; }
+    if (pick) { api.open = function (part) { var i = keys.indexOf(part || 'd'); openPick(ui(i < 0 ? 0 : i)); }; api.close = function () { if (sheet && ShineSheet.isOpen(sheet)) ShineSheet.close(sheet); }; }
     api.check = function (submit) {
       if (!vals().some(Boolean)) return submit && _.required(el) ? _.emptyText(el) : '';
       var p = problem(); return p ? p.text : '';
     };
     api.showError = function (text) { var p = problem(); show(p || { text: text, at: [] }); };
-    api.focusTarget = function () { var p = problem(); return ins[p && p.at.length ? p.at[0] : 0]; };
+    api.focusTarget = function () { var p = problem(); return ins[ui(p && p.at.length ? p.at[0] : 0)]; };
     if (pick) ins.forEach(function (inp, i) { put(i, ''); });
     units();
     return api;
@@ -5855,9 +6130,18 @@ button { font-family: inherit; }
 })(window.ShineField);
 </script>
 <!-- ▲ COMPONENT · multi-input -->
-<!-- ▼ COMPONENT · combo-box v4.3.0 · verbatim copy of App-login/app-components/atoms/input-fields/combo-box/combo-box.js — do not edit here -->
+<!-- ▼ COMPONENT · combo-box v4.6.0 · verbatim copy of App-components/atoms/input-fields/combo-box/combo-box.js — do not edit here -->
 <script data-component="combo-box">
-/* SHINE · INPUT FIELDS · COMBO BOX  (atoms/input-fields/combo-box/)      v4.3.0
+/* SHINE · INPUT FIELDS · COMBO BOX  (atoms/input-fields/combo-box/)      v4.6.0
+   v4.6.0 · data-combo-divided (user 2026-11-16 · Employment type, Notice period, Grading system, Disability): a soft line between
+   the sheet's rows — the same fading line as between groups — and more room in each row (24 above / below; with a hint 22).
+   v4.5.0 · an option's `row` ({ value, label, row, group } · <li data-row>): the words shown in the sheet's row when its group
+   already says the rest (group "Class XII" · row "Science"); the box, the search and the value still use the label. Radio rows
+   with a hint (a second line) keep the radio level with the first line.
+   v4.4.0 · radio list sheet + groups (user 2026-11-15 · Department / Industry): data-combo-list="radio" — the sheet's rows
+   carry a radio on the left (no separators, no tint on the chosen row), the search placeholder is quieter; data-combo-title-lead
+   ("Select") puts the title in the bottom sheet's accent: "Select Department". Options take a `group` ({ value, label, group } ·
+   <li data-group>): an eyebrow heading over its rows, a soft divider between groups, groups in their first-seen order.
    v4.3.0 · the list sheet builds its search box in the sheet's heading (bottom-sheet v3.2.0 · .bs-search)
    Needs field-base.css + field-base.js and combo-box.css. The sheet mode also needs the bottom-sheet component
    (app-components/bottom-sheet: bottom-sheet.css + bottom-sheet.js); without it the list opens inline.
@@ -5909,7 +6193,7 @@ button { font-family: inherit; }
   function toOpt(o) {
     if (o == null) return null;
     if (typeof o !== 'object') return { value: String(o), label: String(o), hint: '' };
-    var l = o.label != null ? o.label : o.value; return { value: String(o.value != null ? o.value : l), label: String(l), hint: o.hint || '' };
+    var l = o.label != null ? o.label : o.value; return { value: String(o.value != null ? o.value : l), label: String(l), hint: o.hint || '', group: o.group || '', row: o.row || '' };
   }
   function score(o, q) {
     var l = low(o.label), i = l.indexOf(q);
@@ -5927,10 +6211,12 @@ button { font-family: inherit; }
     var input = el.querySelector('.field-input'), ctl = el.querySelector('.field-control'); if (!input || !ctl) return null;
     var n = ++uid, name = _.nameOf(el), title = el.getAttribute('data-combo-title') || (name.charAt(0).toUpperCase() + name.slice(1));
     var src = el.querySelector('.field-options'), options = [];
-    if (src) { options = [].map.call(src.querySelectorAll('li'), function (li) { var t = li.textContent.replace(/\s+/g, ' ').trim(); return { value: li.getAttribute('data-value') || t, label: t, hint: li.getAttribute('data-hint') || '' }; }); src.hidden = true; }
+    if (src) { options = [].map.call(src.querySelectorAll('li'), function (li) { var t = li.textContent.replace(/\s+/g, ' ').trim(); return { value: li.getAttribute('data-value') || t, label: t, hint: li.getAttribute('data-hint') || '', group: li.getAttribute('data-group') || '', row: li.getAttribute('data-row') || '' }; }); src.hidden = true; }
     var free = el.hasAttribute('data-combo-free'), remote = null, minQ = +(el.getAttribute('data-combo-min') || 2), token = 0, tm = 0;
     var sel = null, isOpen = false, active = -1, shown = [], mode = 'inline', sheet = null, sIn = null, sLb = null, sLive = null;
     var heading = el.getAttribute('data-combo-heading') || '';
+    var radio = el.getAttribute('data-combo-list') === 'radio', lead = el.getAttribute('data-combo-title-lead') || '';   // v4.4.0
+    var divided = el.hasAttribute('data-combo-divided');   // v4.6.0: a soft line between the rows
     var dd = null;                                        // v4.0.0: the inline dropdown component, when loaded
     function useDD() { return !!dd && mode === 'inline'; }
 
@@ -5985,14 +6271,20 @@ button { font-family: inherit; }
       else if (state === 'short') h += '<li class="field-list-note" role="presentation">Type ' + minQ + ' letters to search</li>';
       else if (state === 'error') h += '<li class="field-list-note" role="presentation">Couldn’t load the list — try again</li>';
       if (!q && heading && list.length) h += '<li class="field-list-note field-list-note--head" role="presentation">' + esc(heading) + '</li>';
+      var grp = list.some(function (o) { return o.group; }), last = null;   // v4.4.0: groups, in their first-seen order
+      if (grp) { var order = [], by = {}; list.forEach(function (o) { var g = o.group || ''; if (!by[g]) { by[g] = []; order.push(g); } by[g].push(o); });
+        list = [].concat.apply([], order.map(function (g) { return by[g]; })); }
+      box.classList.toggle('field-listbox--grouped', grp);
       list.forEach(function (o) {
         var on = !!sel && !sel.free && sel.value === o.value;
-        h += '<li class="field-option" role="option" id="' + box.id + '-' + k + '" data-k="' + k + '" aria-selected="' + on + '"><span class="field-option-text"><span>' + mark(o.label, q) + '</span>' +
+        if (grp && o.group !== last) { last = o.group; if (o.group) h += '<li class="field-list-group" role="presentation">' + esc(o.group) + '</li>'; }
+        h += '<li class="field-option" role="option" id="' + box.id + '-' + k + '" data-k="' + k + '" aria-selected="' + on + '">' + (radio ? '<span class="field-option-radio" aria-hidden="true"></span>' : '') + '<span class="field-option-text"><span>' + mark(o.row || o.label, q) + '</span>' +   // v4.5.0: the row's own words
+            ''+
              (o.hint ? '<span class="field-option-hint">' + esc(o.hint) + '</span>' : '') + '</span><span class="field-option-check" aria-hidden="true">' + IC['ic_check-outline'] + '</span></li>';
         shown.push(o); k++;
       });
       if (free && q && !state && !exact(raw)) {
-        var t = raw.trim(); h += '<li class="field-option field-option--free" role="option" id="' + box.id + '-' + k + '" data-k="' + k + '" aria-selected="false"><span class="field-option-text"><span>Use “' + esc(t) + '”</span></span></li>';
+        var t = raw.trim(); h += '<li class="field-option field-option--free" role="option" id="' + box.id + '-' + k + '" data-k="' + k + '" aria-selected="false">' + (radio ? '<span class="field-option-radio" aria-hidden="true"></span>' : '') + '<span class="field-option-text"><span>Use “' + esc(t) + '”</span></span></li>';
         shown.push({ value: t, label: t, hint: '', free: true }); k++;
       }
       if (!list.length && !state && q && !(free && !exact(raw))) h += '<li class="field-list-note" role="presentation">No matches for “' + esc(raw.trim()) + '”</li>';
@@ -6100,13 +6392,14 @@ button { font-family: inherit; }
     function buildSheet() {
       if (sheet) return;
       var sid = 'fld-combo-' + n + '-search', lid = 'fld-combo-' + n + '-sheet', sz = (el.className.match(/\bfield--(sm|md|lg|xl)\b/) || [])[1] || 'md';
-      sheet = doc.createElement('div'); sheet.className = 'bs bs--pad-bottom field-sheet'; sheet.hidden = true;
-      sheet.innerHTML = '<div class="bs-top"><div class="bs-handle" aria-hidden="true"></div><div class="bs-head bs-head--md"><div class="bs-heading"><h2 class="bs-title">' + esc(title) + '</h2></div>' +
+      sheet = doc.createElement('div'); sheet.className = 'bs bs--pad-bottom field-sheet' + (radio ? ' field-sheet--radio' : ''); sheet.hidden = true;
+      var tHtml = lead ? esc(lead) + ' <span class="accent">' + esc(title) + '</span>' : esc(title);   // v4.4.0: "Select Department"
+      sheet.innerHTML = '<div class="bs-top"><div class="bs-handle" aria-hidden="true"></div><div class="bs-head bs-head--md"><div class="bs-heading"><h2 class="bs-title">' + tHtml + '</h2></div>' +
         '<button class="bs-close" type="button" data-bs-close aria-label="Close">' + IC['ic_close-outline'] + '</button></div>' +
         '<div class="bs-search"><div class="field field--' + sz + ' field-sheet-search"><label class="field-label field-label--hidden" for="' + sid + '">Search ' + esc(name) + '</label>' +
         '<div class="field-control"><span class="field-icon" aria-hidden="true">' + IC['ic_search-outline'] + '</span><input class="field-input" id="' + sid + '" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="' + lid + '" autocomplete="off" spellcheck="false" enterkeyhint="search" data-bs-autofocus placeholder="' + esc(el.getAttribute('data-combo-placeholder') || 'Search') + '">' +
         '<button class="field-trailing" type="button" data-combo-btn="clear" aria-label="Clear search" hidden>' + IC['ic_close-outline'] + '</button></div></div></div></div>' +
-        '<div class="bs-body bs-body--gutter"><div class="field field--' + sz + ' field-combo-sheet"><ul class="field-listbox field-listbox--sheet" role="listbox" id="' + lid + '" aria-label="' + esc(title) + '"></ul><span class="sr-only" aria-live="polite"></span></div></div>';
+        '<div class="bs-body bs-body--gutter"><div class="field field--' + sz + ' field-combo-sheet"><ul class="field-listbox field-listbox--sheet' + (radio ? ' field-listbox--radio' : '') + (divided ? ' field-listbox--divided' : '') + '" role="listbox" id="' + lid + '" aria-label="' + esc(title) + '"></ul><span class="sr-only" aria-live="polite"></span></div></div>';
       doc.body.appendChild(sheet);
       sIn = sheet.querySelector('.field-input'); sLb = sheet.querySelector('.field-listbox'); sLive = sheet.querySelector('[aria-live]');
       var sClear = sheet.querySelector('[data-combo-btn]');
@@ -6237,62 +6530,70 @@ button { font-family: inherit; }
 })(window.ShineField);
 </script>
 <!-- ▲ COMPONENT · combo-box -->
-<!-- ▼ COMPONENT · apply-flow v1.2.5 · verbatim copy of App-login/app-components/apply-flow/apply-flow.js — do not edit here -->
-<script data-component="apply-flow">
+<!-- ▼ COMPONENT · pu-modal v1.2.1 · verbatim copy of App-components/Modals/pu-modal/pu-modal.js — do not edit here -->
+<script data-component="pu-modal">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · APPLY FLOW  (app component · App-login)                 v1.2.5
-   Pair with apply-flow.css. Load AFTER: buttons.css · the badges atom (the eyebrow) · the chips atom (chips.css + chips.js — ShineChips, v1.2.0) · field-base · normal-field · multi-input · combo-box ·
-   inline-dropdown · bottom-sheet (CSS and scripts). One flow for every "Apply Now" in the app.
+   SHINE · PU MODAL  (app component · Modals · App-login)          v1.2.1 — ShinePUModal
+   v1.2.1 (user 2026-12-02): more room between the fields — 32, was 20 (pu-modal.css).
+   v1.2.0 (user 2026-12-02): no "Use last" chips — the form shows nothing from the profile; every detail is given fresh.
+   Notice period = the resume sign-up's field (App-logout · Almost there): one box "Select notice period" ⌄ that opens the
+   sheet "How soon can you join a new organization?" — the six chips (Medium) + Last working day under Serving Notice Period
+   (Day ⌄ · Month & year ⌄, today … 6 months) + Done; the box then reads the choice, with "Last working day · 24 Dec 2026".
+   v1.1.0 (user 2026-12-02, sample 2 picked): FULL-SCREEN like the recruiter's questions (bottom-sheet .bs--full — fades
+   through, × in the heading, sticky bottom), display · Large heading, and the fields sit straight on the sheet (no warm panel).
+   PU = Profile Update. Pair with pu-modal.css (and apply-flow.css, the apply family's tokens). Load AFTER: buttons.css ·
+   the badges atom (the eyebrow) · the chips atom (chips.css + chips.js — ShineChips) · field-base · normal-field ·
+   multi-input · combo-box · inline-dropdown · bottom-sheet (CSS and scripts).
+   Lifted out of apply-flow v1.2.5 (user 2026-12-02: "keep it separate so it can be triggered from any page") — the same
+   form, copy and behaviour. It only COLLECTS the five details; whoever opened it sends them (the router, ShineApply, sends
+   the application and shows the error or success sheet). A page normally doesn't open it itself: ShineApply.open() does,
+   when the person's profile is out of date.
 
-   ShineApply.open(options)  → opens the form sheet for one job (it builds its sheets into <body> the first time)
+   ShinePUModal.open(options)  → opens the form sheet (it builds its sheets into <body> the first time)
      options = {
-       job:         { id, role, company },                       // required — shown on the success screen, sent back
-       last:        {                                            // the person's last details — each "Use last" chip
+       job:         { id, role, company },                       // the job being applied to (sent back)
+       last:        {                                            // the profile's details — NOT shown by the PU modal since v1.2.0
+                                                                 // (the router still passes them on to the recruiter's questions)
          resume:     { name: 'Priya_Resume.pdf', size: '240 KB' },
          experience: { years: 4, months: 0 },
          salary:     1500000,                                    // rupees a year
-         notice:     '1 Month',                                  // one of ShineApply.notice
-         lastWorkingDay: '2026-12-15',                           // with notice 'Serving Notice Period' (v1.1.0) — ISO
+         notice:     '1 Month',                                  // one of ShinePUModal.notice
+         lastWorkingDay: '2026-12-15',                           // with notice 'Serving Notice Period' — ISO
          location:   'Bengaluru, Karnataka'
-       },                                                        // leave a part out and its chip is not shown
+       },
        lastUpdated: '90 days',                                   // "You last updated these details 90 days ago" (none → line hidden)
        preview:     function (fileName) { return html; } | 'html',   // the resume document in the preview sheet (.apf-cv)
-       submit:      function (data) { return Promise },          // sends the application; reject → the error screen.
-                                                                 // Without it: demo mode — the FIRST send fails, "Apply again" succeeds
        trigger:     el,                                          // focus returns here
-       onApplied:   function (data, job) {},                     // after the success screen opens
-       onSimilar:   function (job) {},                           // "View similar jobs"
-       onClose:     function (reason, job) {}                    // the form closed without applying (× · scrim · swipe · Back)
+       onSubmit:    function (data, ctl) {},                     // "Complete my application" — ctl = { sheet, busy(on), close() }:
+                                                                 // show the button busy while sending, then hand over
+                                                                 // (ShinePUModal.close('sent') + open the next sheet)
+       onClose:     function (reason, job) {}                    // closed WITHOUT sending (× · scrim · swipe · Back) — reason 'cancel'
      }
-   ShineApply.close() · ShineApply.isOpen() · ShineApply.notice (the six options) · ShineApply.cities · ShineApply.version
-   Event 'shine:apply' on document — detail { stage: 'open' | 'submit' | 'failed' | 'applied' | 'similar' | 'cancel', job, data }
+   ShinePUModal.close(reason?)  — 'sent' = handed over after sending (onClose is not called) · anything else = a cancel
+   ShinePUModal.isOpen() · ShinePUModal.busy(on) · ShinePUModal.sheet() · .notice (the six options) · .cities · .version
+   Event 'shine:pu-modal' on document — detail { stage: 'open' | 'submit' | 'cancel', job, data }
 
-   data (what is sent) = { resume: { name, size }, fresher, experience: { years, months } | null,
-                           salary: 1500000 | null, notice: '1 Month' | null, lastWorkingDay: '2026-12-15' | null, location }
-   Notice period (v1.1.0): six chips — Immediate Joiner · Serving Notice Period · 15 Days · 1 Month · 2 Months · 3 Months.
-   Serving Notice Period opens "Last working day" under the chips: a multi input picked from a sheet (multi-input v3.2.0,
-   data-pick="sheet" — Day · Month · Year boxes with a caret, the bottom-sheet day / month / year grid), today or later
-   (up to a year ahead). The notice period counts as given only with a right last working day.
-   The form opens EMPTY every time (a fresh application, as pu-modal4); "Use last" fills a field in one tap.
+   data = { resume: { name, size }, fresher, experience: { years, months } | null,
+            salary: 1500000 | null, notice: '1 Month' | null, lastWorkingDay: '2026-12-15' | null, location }
+   Notice period: six chips — Immediate Joiner · Serving Notice Period · 15 Days · 1 Month · 2 Months · 3 Months.
+   They are picked in the notice sheet (#apfNotice); Serving Notice Period opens "Last working day" there (Day · Month & year,
+   today … 6 months ahead) and Done needs a right date.
+   The form opens EMPTY every time (a fresh application, as pu-modal4) — v1.2.0: no "Use last" chips.
    Submit stays locked — "N details left to fill" — until all five are given; a fresher needs resume + location only.
    ═══════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
-  if (global.ShineApply) return;
+  if (global.ShinePUModal) return;
   var doc = global.document;
   var AT = {
     'ic_arrow-right-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_arrow-right-outline" viewBox="0 0 20 20" fill="none"><path d="M10.7118 4C10.9329 4 11.145 4.08781 11.3013 4.24414L16.7559 9.69869C16.8332 9.77603 16.8942 9.86783 16.9361 9.96857C16.9779 10.0696 17 10.1786 17 10.2882C17 10.3976 16.9787 10.506 16.937 10.6069C16.8951 10.7077 16.8335 10.8002 16.7559 10.8777L11.3013 16.3322C11.1449 16.4885 10.9328 16.5763 10.7118 16.5763C10.4908 16.5763 10.2787 16.4885 10.1223 16.3322C9.96608 16.176 9.87829 15.9637 9.8782 15.7427C9.8782 15.5217 9.96613 15.3095 10.1223 15.1532L14.1538 11.1218H2.83363C2.61268 11.1218 2.40035 11.0337 2.24414 10.8777C2.08789 10.7214 2.00004 10.5091 2 10.2882C2 10.0672 2.08787 9.85496 2.24414 9.69869C2.40041 9.54246 2.61266 9.45455 2.83363 9.45455H14.1547L10.1223 5.42312C9.96602 5.26679 9.8782 5.05473 9.8782 4.83363C9.8782 4.61252 9.96601 4.40046 10.1223 4.24414C10.2787 4.08782 10.4907 4 10.7118 4Z" fill="currentColor"/></svg>',
     'ic_check-circle-solid': '<svg aria-hidden="true" focusable="false" data-icon="ic_check-circle-solid" viewBox="0 0 20 20" fill="none"><path d="M18 9.48516L17.8636 8.44631L17.7446 7.93559L17.5927 7.43401L17.1918 6.46656L16.9447 6.00435L16.3626 5.133L16.0303 4.72845L15.2889 3.98707L14.8844 3.65483L14.013 3.07271L13.5508 2.82558L12.5834 2.42469L12.0818 2.27275L11.0539 2.06865L10.0087 2L9.48516 2.01739L8.44631 2.15377L7.93559 2.27275L7.43401 2.42469L6.46656 2.82558L5.55952 3.35004L5.133 3.65483L4.72845 3.98707L3.98707 4.72845L3.65483 5.133L3.07271 6.00435L2.82558 6.46656L2.42469 7.43401L2.27275 7.93559L2.06865 8.96345L2 10.0087L2.01739 10.5322L2.15377 11.5711L2.27275 12.0818L2.42469 12.5834L2.82558 13.5508L3.35004 14.4579L3.65483 14.8844L3.98707 15.2889L4.72845 16.0303L5.55952 16.6674L6.00435 16.9447L6.46656 17.1918L7.43401 17.5927L8.44631 17.8636L8.96345 17.9487L9.48516 18H10.5322L11.5711 17.8636L12.0818 17.7446L13.073 17.4078L13.5508 17.1918L14.013 16.9447L14.8844 16.3626L15.2889 16.0303L16.0303 15.2889L16.6674 14.4579L16.9447 14.013L17.1918 13.5508L17.5927 12.5834L17.8636 11.5711L17.9487 11.0539L18.0174 10.0087L18 9.48516ZM8.41336 13.2149L5.85058 10.7016L5.72427 10.4059L5.70688 10.2458L5.76637 9.92998L5.84143 9.78628L6.06659 9.55746L6.36222 9.43115L6.68348 9.42841L6.98187 9.54831L7.10726 9.64899L8.85636 11.3633L13.0712 7.12923L13.3678 7.00475L13.689 7.00292L13.9865 7.12465L14.1119 7.22716L14.2922 7.49351L14.3398 7.64727L14.3416 7.96854L14.2949 8.12322L14.1174 8.3914L9.44946 13.1051L9.18494 13.2845L9.03118 13.3321L8.71083 13.3348L8.41336 13.2149Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>',
-    'ic_check-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_check-outline" viewBox="0 0 20 20" fill="none"><path d="M7.071 15.244L7.364 15.435L7.708 15.5L8.05 15.429L8.34 15.233L17.24 6.23295L17.433 5.93995L17.5 5.59495L17.43 5.25095L17.233 4.95995L16.94 4.76695L16.595 4.69995L16.251 4.76995L15.96 4.96695L7.689 13.331L3.891 9.64595L3.565 9.51495L3.214 9.51895L2.891 9.65795L2.756 9.77095L2.565 10.065L2.5 10.411L2.573 10.754L2.658 10.909L7.071 15.244Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>',
-    'ic_clock-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_clock-outline" viewBox="0 0 20 20" fill="none"><path d="M9.72865 6.04408C10.0933 6.04427 10.3892 6.33994 10.3892 6.70462V9.71402C10.3893 9.80308 10.4246 9.94758 10.513 10.1028C10.6017 10.2581 10.708 10.3621 10.784 10.4072L10.7865 10.409L10.7883 10.4098L13.0614 11.7662C13.3746 11.9531 13.4772 12.3595 13.2902 12.6727C13.1032 12.9856 12.6977 13.0874 12.3846 12.9006L10.1105 11.5443C9.83078 11.3783 9.60151 11.1308 9.43364 10.87L9.36569 10.7573C9.19401 10.4563 9.06825 10.0872 9.06811 9.71402V6.70462C9.06811 6.33982 9.36384 6.04408 9.72865 6.04408Z" fill="currentColor"/><path d="M9.99957 2C14.4156 2 17.9998 5.58359 18 9.99957C17.9999 14.4156 14.4156 18 9.99957 18C5.58368 17.9999 2.00012 14.4155 2 9.99957C2.00015 5.58368 5.5837 2.00014 9.99957 2ZM9.99957 3.32108C6.31331 3.32122 3.32123 6.31329 3.32108 9.99957C3.32119 13.6859 6.31329 16.6788 9.99957 16.6789C13.686 16.6789 16.6788 13.686 16.6789 9.99957C16.6788 6.31321 13.686 3.32108 9.99957 3.32108Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>',
     'ic_close-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_close-outline" viewBox="0 0 20 20" fill="none"><path d="M16.2528 3.00257L16.3599 3.01371L16.3814 3.01543L16.4028 3.02228L16.5056 3.05313L16.5253 3.05999L16.5433 3.06942L16.6582 3.12941L16.6753 3.14398L16.7584 3.21254L16.7747 3.22625L16.7884 3.24253L16.857 3.32566L16.8716 3.3428L16.9316 3.45764L16.941 3.47564L16.947 3.49535L16.9787 3.59819L16.9855 3.61876L16.9873 3.64104L16.9984 3.74816L17.0001 3.76959L16.9984 3.79101L16.9873 3.89814L16.9855 3.92042L16.9787 3.94099L16.947 4.04383L16.941 4.06354L16.9316 4.08154L16.8716 4.19638L16.857 4.21352L16.7884 4.29665L16.7816 4.30522L11.0859 10L16.7816 15.6956L16.7884 15.7042L16.857 15.7873L16.8716 15.8045L16.9316 15.9193L16.941 15.9373L16.947 15.957L16.9787 16.0599L16.9855 16.0804L16.9873 16.1027L16.9984 16.2098L17.0001 16.2313L16.9984 16.2527L16.9873 16.3598L16.9855 16.3812L16.9787 16.4027L16.947 16.5055L16.941 16.5252L16.9316 16.5432L16.8716 16.6581L16.857 16.6752L16.7884 16.7583L16.7747 16.7746L16.7584 16.7883L16.6753 16.8569L16.6582 16.8714L16.5433 16.9314L16.5253 16.9409L16.5056 16.9469L16.4028 16.9786L16.3814 16.9854L16.3599 16.9871L16.2528 16.9983L16.2314 17L16.21 16.9983L16.1028 16.9871L16.0806 16.9854L16.06 16.9786L15.9571 16.9469L15.9374 16.9409L15.9194 16.9314L15.8046 16.8714L15.7875 16.8569L15.7043 16.7883L15.6958 16.7815L10.0001 11.0858L4.30534 16.7815L4.29676 16.7883L4.21364 16.8569L4.1965 16.8714L4.08166 16.9314L4.06366 16.9409L4.04395 16.9469L3.94111 16.9786L3.92054 16.9854L3.89826 16.9871L3.79113 16.9983L3.76971 17L3.74828 16.9983L3.64116 16.9871L3.61888 16.9854L3.59831 16.9786L3.49547 16.9469L3.47576 16.9409L3.45776 16.9314L3.34292 16.8714L3.32578 16.8569L3.24265 16.7883L3.22637 16.7746L3.21266 16.7583L3.1441 16.6752L3.12953 16.6581L3.06954 16.5432L3.06011 16.5252L3.05325 16.5055L3.0224 16.4027L3.01555 16.3812L3.01383 16.3598L3.00269 16.2527L3.00098 16.2313L3.00269 16.2098L3.01383 16.1027L3.01555 16.0804L3.0224 16.0599L3.05325 15.957L3.06011 15.9373L3.06954 15.9193L3.12953 15.8045L3.1441 15.7873L3.21266 15.7042L3.21951 15.6956L3.22637 15.6879L8.91344 10L3.21866 4.30522L3.21266 4.29665L3.1441 4.21352L3.12953 4.19638L3.06954 4.08154L3.06011 4.06354L3.05325 4.04383L3.0224 3.94099L3.01555 3.92042L3.01383 3.89814L3.00269 3.79101L3.00098 3.76959L3.00269 3.74816L3.01383 3.64104L3.01555 3.61876L3.0224 3.59819L3.05325 3.49535L3.06011 3.47564L3.06954 3.45764L3.12953 3.3428L3.1441 3.32566L3.21266 3.24253L3.22637 3.22625L3.24265 3.21254L3.32578 3.14398L3.34292 3.12941L3.45776 3.06942L3.47576 3.05999L3.49547 3.05313L3.59831 3.02228L3.61888 3.01543L3.64116 3.01371L3.74828 3.00257L3.76971 3L3.79113 3.00257L3.89826 3.01371L3.92054 3.01543L3.94111 3.02228L4.04395 3.05313L4.06366 3.05999L4.08166 3.06942L4.1965 3.12941L4.21364 3.14398L4.29676 3.21254L4.30534 3.21854L10.0001 8.91332L15.688 3.22625L15.6958 3.21939L15.7043 3.21254L15.7875 3.14398L15.8046 3.12941L15.9194 3.06942L15.9374 3.05999L15.9571 3.05313L16.06 3.02228L16.0806 3.01543L16.1028 3.01371L16.21 3.00257L16.2314 3L16.2528 3.00257Z" fill="currentColor"/></svg>',
     'ic_eye-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_eye-outline" viewBox="0 0 20 20" fill="none"><path d="M1.74139 10.9309L2.09539 11.3929L2.78339 12.1909L3.83039 13.2499L4.89639 14.1689L5.96339 14.9279L7.04739 15.5269L7.75039 15.8189L8.15039 15.9499L8.85939 16.1199L9.26939 16.1819L9.98139 16.2249L10.3564 16.2149L10.7684 16.1769L11.4794 16.0489L11.8824 15.9399L12.5884 15.6879L13.6784 15.1459L14.7674 14.4269L15.4574 13.8829L16.1584 13.2609L17.2174 12.1909L17.9054 11.3929L18.2594 10.9309L18.6334 10.3259L18.7154 10.1139L18.7254 9.99991L18.6844 9.77591L18.6334 9.67391L18.2594 9.06891L17.9054 8.60691L17.2054 7.79691L16.5194 7.08491L15.8084 6.41991L15.1044 5.83091L14.3954 5.30791L13.6784 4.85391L12.9794 4.48491L12.5884 4.31191L11.8824 4.05991L11.4794 3.95091L10.7684 3.82291L10.3564 3.78491H9.64439L9.23239 3.82291L8.48739 3.95891L7.75039 4.18091L7.02139 4.48491L6.32239 4.85391L5.60539 5.30791L4.89639 5.83091L4.17939 6.43091L3.14339 7.42591L2.44639 8.18791L1.74139 9.06891L1.36739 9.67391L1.31639 9.77591L1.27539 9.99991L1.31639 10.2239L1.74139 10.9309ZM3.06339 9.39891L4.03739 8.29991L5.01539 7.36091L5.98439 6.57291L6.93939 5.94091L7.87739 5.47191L8.79639 5.17091L9.40039 5.06191L10.3004 5.03391L11.2044 5.17091L11.8154 5.35291L12.7464 5.76591L13.6964 6.34391L14.6614 7.08091L15.6364 7.96991L16.6144 9.01191L17.2464 9.80291L17.3674 9.99991L17.2464 10.1969L16.6144 10.9879L15.6364 12.0299L14.9854 12.6389L14.3384 13.1819L13.3784 13.8669L12.4344 14.3899L11.5094 14.7469L10.6004 14.9379L9.70039 14.9659L9.09839 14.8929L8.49139 14.7469L7.56639 14.3899L6.62239 13.8669L5.98439 13.4269L5.33939 12.9189L4.69039 12.3429L4.03739 11.6999L3.38639 10.9879L2.75439 10.1969L2.63339 9.99991L3.06339 9.39891ZM13.3614 9.69991L13.2384 9.04991L12.9904 8.43591L12.6284 7.88291L12.1644 7.41091L11.6184 7.03891L11.0094 6.77991L10.3614 6.64491L9.70039 6.63891L9.05039 6.76191L8.43639 7.00991L7.88339 7.37191L7.41139 7.83591L7.03939 8.38191L6.78039 8.99091L6.64539 9.63891L6.63939 10.2999L6.76239 10.9499L7.01039 11.5639L7.37239 12.1169L7.83639 12.5889L8.38239 12.9609L8.99139 13.2199L9.63939 13.3549L10.3004 13.3609L10.9504 13.2379L11.5644 12.9899L12.1174 12.6279L12.5894 12.1639L12.9614 11.6179L13.2204 11.0089L13.3554 10.3609L13.3614 9.69991ZM12.0834 10.4139L11.9634 10.8129L11.7664 11.1799L11.5024 11.5019L11.1804 11.7659L10.8134 11.9629L10.4144 12.0829L10.0004 12.1239L9.58639 12.0829L9.18739 11.9629L8.82039 11.7659L8.49839 11.5019L8.23439 11.1799L8.03739 10.8129L7.91739 10.4139L7.87639 9.99991L7.91739 9.58591L8.03739 9.18691L8.23439 8.81991L8.49839 8.49791L8.82039 8.23391L9.18739 8.03691L9.58639 7.91691L10.0004 7.87591L10.4144 7.91691L10.8134 8.03691L11.1804 8.23391L11.5024 8.49791L11.7664 8.81991L11.9634 9.18691L12.0834 9.58591L12.1244 9.99991L12.0834 10.4139Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>',
-    'ic_job-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_job-outline" viewBox="0 0 20 20" fill="none"><path d="M6.91186 3.16702C6.87646 3.43818 6.87546 3.74633 6.87546 4.12504V4.16671H12.2921V4.12504C12.2921 3.74633 12.2911 3.43818 12.2557 3.16702C12.221 2.90149 12.1587 2.72274 12.0696 2.59393C11.9169 2.37296 11.525 2.08337 10.2505 2.08337H8.91712C7.64253 2.08337 7.25066 2.37296 7.09794 2.59393C7.00891 2.72274 6.94653 2.90149 6.91186 3.16702ZM13.5421 4.16671V4.10339C13.5421 3.75045 13.5422 3.36495 13.4952 3.0052C13.4465 2.63244 13.3422 2.23671 13.0979 1.88323C12.584 1.13962 11.6425 0.833374 10.2505 0.833374H8.91712C7.52505 0.833374 6.58358 1.13962 6.06964 1.88323C5.82533 2.23671 5.72105 2.63244 5.67238 3.0052C5.62541 3.36494 5.62544 3.75044 5.62545 4.10338L5.62546 4.16671H5.41698C3.56445 4.16671 2.29944 4.59552 1.56159 5.47273C0.830911 6.34143 0.761412 7.48268 0.878519 8.54682L1.50304 15.2083L1.50387 15.2166C1.59566 16.0733 1.81069 17.0126 2.57563 17.7114C3.33492 18.4051 4.51127 18.75 6.25031 18.75H12.917C14.656 18.75 15.8324 18.4051 16.5917 17.7114C17.3566 17.0126 17.5716 16.0733 17.6634 15.2166L18.239 9.07731C18.2468 9.0371 18.2507 8.99616 18.2505 8.95511L18.2888 8.5468C18.4059 7.48267 18.3364 6.34143 17.6057 5.47273C16.8679 4.59552 15.6028 4.16671 13.7503 4.16671H13.5421ZM5.41698 5.41671C3.71118 5.41671 2.90535 5.81706 2.5182 6.27735C2.12509 6.74471 2.01444 7.44695 2.12152 8.41463L2.12267 8.42503L2.14704 8.68593C3.72877 9.76288 5.48759 10.4608 7.29212 10.7649V10.625C7.29212 10.6159 7.29212 10.6068 7.29212 10.5976C7.29208 10.4134 7.29203 10.2266 7.30897 10.0742C7.32622 9.91892 7.37237 9.66091 7.57935 9.45393C7.78632 9.24696 8.04434 9.20081 8.19967 9.18355C8.35205 9.16662 8.5388 9.16666 8.72308 9.1667C8.73221 9.1667 8.74134 9.16671 8.75046 9.16671H10.4171C10.4262 9.16671 10.4354 9.1667 10.4445 9.1667C10.6288 9.16666 10.8155 9.16662 10.9679 9.18355C11.1232 9.20081 11.3813 9.24696 11.5882 9.45393C11.7952 9.66091 11.8414 9.91892 11.8586 10.0742C11.8755 10.2266 11.8755 10.4134 11.8755 10.5976C11.8755 10.6068 11.8755 10.6159 11.8755 10.625V10.7473C13.6887 10.4198 15.4493 9.7129 17.0267 8.61722L17.0457 8.41462C17.1528 7.44694 17.0422 6.74471 16.6491 6.27735C16.2619 5.81706 15.4561 5.41671 13.7503 5.41671H5.41698ZM16.8785 10.1974C15.309 11.1285 13.6041 11.7328 11.8614 12.018C11.8568 12.0789 11.8507 12.1398 11.8426 12.1998C11.8085 12.4519 11.7338 12.7381 11.5509 12.9992C11.161 13.556 10.4725 13.75 9.58379 13.75C8.69998 13.75 8.01322 13.5585 7.6218 13.0062C7.43775 12.7465 7.36157 12.4614 7.32647 12.2092C7.31838 12.151 7.31219 12.0922 7.30747 12.0332C5.56665 11.7688 3.8635 11.1721 2.29425 10.2562L2.74719 15.0875C2.83056 15.8619 3.00316 16.4089 3.41874 16.7886C3.8407 17.1741 4.63935 17.5 6.25031 17.5H12.917C14.5279 17.5 15.3266 17.1741 15.7485 16.7886C16.1641 16.4089 16.3367 15.8619 16.4201 15.0875L16.8785 10.1974ZM8.54279 10.4173C8.54214 10.4768 8.54212 10.5446 8.54212 10.625V11.4833C8.54212 11.7179 8.54417 11.8905 8.56454 12.0369C8.58413 12.1777 8.61525 12.2462 8.64162 12.2834C8.67102 12.3249 8.81759 12.5 9.58379 12.5C10.3534 12.5 10.4983 12.3232 10.5271 12.2821C10.5536 12.2442 10.5846 12.1746 10.6039 12.0322C10.6239 11.8841 10.6255 11.7108 10.6255 11.475V10.625C10.6255 10.5446 10.6254 10.4768 10.6248 10.4173C10.5653 10.4167 10.4975 10.4167 10.4171 10.4167H8.75046C8.67008 10.4167 8.60227 10.4167 8.54279 10.4173Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>',
     'ic_upload-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_upload-outline" viewBox="0 0 20 20" fill="none"><path d="M17 11.438V16.438C17 16.6038 16.9342 16.7627 16.8169 16.8799C16.6997 16.9971 16.5408 17.063 16.375 17.063H2.625C2.45924 17.063 2.30027 16.9971 2.18306 16.8799C2.06585 16.7627 2 16.6038 2 16.438V11.438C2 11.2722 2.06585 11.1133 2.18306 10.996C2.30027 10.8788 2.45924 10.813 2.625 10.813C2.79076 10.813 2.94973 10.8788 3.06694 10.996C3.18415 11.1133 3.25 11.2722 3.25 11.438V15.813H15.75V11.438C15.75 11.2722 15.8158 11.1133 15.9331 10.996C16.0503 10.8788 16.2092 10.813 16.375 10.813C16.5408 10.813 16.6997 10.8788 16.8169 10.996C16.9342 11.1133 17 11.2722 17 11.438ZM6.375 7.37549H8.875V12.3755C8.875 12.5413 8.94085 12.7002 9.05806 12.8174C9.17527 12.9346 9.33424 13.0005 9.5 13.0005C9.66576 13.0005 9.82473 12.9346 9.94194 12.8174C10.0592 12.7002 10.125 12.5413 10.125 12.3755V7.37549H12.625C12.7487 7.37559 12.8696 7.33899 12.9725 7.27032C13.0754 7.20165 13.1555 7.104 13.2029 6.98974C13.2502 6.87547 13.2626 6.74973 13.2385 6.62842C13.2143 6.50712 13.1547 6.39571 13.0672 6.3083L9.94219 3.1833C9.88414 3.12519 9.81521 3.07909 9.73934 3.04764C9.66346 3.01619 9.58213 3 9.5 3C9.41787 3 9.33654 3.01619 9.26066 3.04764C9.18479 3.07909 9.11586 3.12519 9.05781 3.1833L5.93281 6.3083C5.84531 6.39571 5.7857 6.50712 5.76154 6.62842C5.73739 6.74973 5.74977 6.87547 5.79711 6.98974C5.84446 7.104 5.92464 7.20165 6.02751 7.27032C6.13038 7.33899 6.25132 7.37559 6.375 7.37549Z" fill="currentColor"/></svg>'
   };   // from atoms/icons (icons.json, verbatim) — this component draws no icon of its own
   var NOTICE = ['Immediate Joiner', 'Serving Notice Period', '15 Days', '1 Month', '2 Months', '3 Months'], SERVING = NOTICE[1];
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  function dmy(iso) { var t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return t ? (+t[3]) + ' ' + MON[+t[2] - 1] + ' ' + t[1] : ''; }
   var CITIES = ['Bengaluru, Karnataka', 'Mumbai, Maharashtra', 'Pune, Maharashtra', 'New Delhi, Delhi', 'Gurugram, Haryana', 'Noida, Uttar Pradesh',
     'Hyderabad, Telangana', 'Chennai, Tamil Nadu', 'Kolkata, West Bengal', 'Ahmedabad, Gujarat', 'Surat, Gujarat', 'Jaipur, Rajasthan',
     'Lucknow, Uttar Pradesh', 'Kanpur, Uttar Pradesh', 'Nagpur, Maharashtra', 'Indore, Madhya Pradesh', 'Bhopal, Madhya Pradesh', 'Chandigarh',
@@ -6300,32 +6601,26 @@ button { font-family: inherit; }
     'Bhubaneswar, Odisha', 'Guwahati, Assam', 'Patna, Bihar', 'Ranchi, Jharkhand', 'Raipur, Chhattisgarh', 'Vadodara, Gujarat', 'Nashik, Maharashtra',
     'Mysuru, Karnataka', 'Mangaluru, Karnataka', 'Faridabad, Haryana', 'Ghaziabad, Uttar Pradesh', 'Dehradun, Uttarakhand', 'Amritsar, Punjab',
     'Ludhiana, Punjab', 'Remote / Work from home'];
-  var MAX_BYTES = 5 * 1024 * 1024, BUSY_MS = 700, ADDED_MS = 300;
+  var MAX_BYTES = 5 * 1024 * 1024;
 
   var built = false, S = {}, cur = null;
   function $(s, r) { return (r || doc).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || doc).querySelectorAll(s)); }
   function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function F(el) { return global.ShineField ? global.ShineField.get(el) : null; }
-  function emit(stage, data) { try { doc.dispatchEvent(new CustomEvent('shine:apply', { detail: { stage: stage, job: cur && cur.job, data: data || null } })); } catch (e) {} }
-  function reduced() { return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function emit(stage, data) { try { doc.dispatchEvent(new CustomEvent('shine:pu-modal', { detail: { stage: stage, job: cur && cur.job, data: data || null } })); } catch (e) {} }
 
-  /* rupees — Indian grouping (15,00,000) and words ("Fifteen lakh rupees", the same read-back as Profile) */
+  /* the salary box is the input fields atom's amount field (normal-field v3.1.0): it formats, shows the words, checks */
   function digits(v) { return String(v == null ? '' : v).replace(/\D/g, ''); }
-  function grouping(v) { var n = digits(v).replace(/^0+(?=\d)/, ''); if (!n) return ''; var l3 = n.slice(-3), r = n.slice(0, -3); return r ? r.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + l3 : l3; }
   function bytes(b) { return b >= 1048576 ? (b / 1048576).toFixed(1).replace(/\.0$/, '') + ' MB' : b >= 1024 ? Math.round(b / 1024) + ' KB' : (b || 0) + ' B'; }
   function ext(name) { var e = String(name || '').split('.').pop().toUpperCase(); return e.indexOf('DOC') === 0 ? 'DOC' : e === 'PDF' ? 'PDF' : 'FILE'; }
-  function years(y, m) { var t = []; t.push(y + (+y === 1 ? ' Year' : ' Years')); if (+m) t.push(m + (+m === 1 ? ' Month' : ' Months')); return t.join(' '); }
 
   /* ── markup ─────────────────────────────────────────────────────── */
-  function reuseChip(kind) {
-    return '<button class="chip chip--sm apf-reuse" type="button" data-apf-reuse="' + kind + '">' + AT['ic_clock-outline'] + '<span class="chip-label"></span></button>';   // v1.2.0: the chips atom · Small
-  }
   var CLOSE = '<button class="bs-close" type="button" data-bs-close aria-label="Close">' + AT['ic_close-outline'] + '</button>';
   function formHTML() {
-    return '<div class="bs apf" id="apfForm" data-bs-cta="sticky" hidden>' +
-      '<div class="bs-top"><div class="bs-handle" aria-hidden="true"></div>' +
-        '<div class="bs-head bs-head--display bs-head--md"><div class="bs-heading">' +
+    return '<div class="bs bs--full apf" id="apfForm" data-bs-cta="sticky" hidden>' +            // v1.1.0: full-screen
+      '<div class="bs-top">' +
+        '<div class="bs-head bs-head--display bs-head--lg"><div class="bs-heading">' +              // v1.1.0: Large, as the questions
           '<p class="bs-eyebrow bs-eyebrow--badge"><span class="badge badge--sm badge--brand"><span class="badge-dot badge-dot--static" aria-hidden="true"></span>Update &amp; apply</span></p>' +
           '<h2 class="bs-title">Make sure the recruiter gets your <span class="accent">updated details</span></h2>' +
           '<p class="bs-sub" data-apf-stale-line>You last updated these details <b class="apf-stale" data-apf-stale>90 days</b> ago</p>' +
@@ -6348,15 +6643,12 @@ button { font-family: inherit; }
                 '</span></div>' +
               '<input type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden data-apf-file-input>' +
             '</div>' +
-            '<div class="apf-reuse-row" data-apf-row="resume">' + reuseChip('resume') +
-              '<button class="chip chip--sm chip--icon apf-reuse" type="button" data-apf="preview-last" aria-label="Preview your last resume">' + AT['ic_eye-outline'] + '</button></div>' +
           '</div>' +
           /* 2 · experience */
           '<div class="apf-item apf-exp" data-apf-item="experience">' +
             '<fieldset class="field field--sm field-multi" data-field="experience" data-apf-field="experience"><legend class="field-label">Total experience</legend></fieldset>' +
             '<label class="apf-switch"><span class="apf-switch-text">I’m a fresher</span><input type="checkbox" role="switch" data-apf="fresher">' +
               '<span class="apf-switch-track" aria-hidden="true"><span class="apf-switch-knob"></span></span></label>' +
-            '<div class="apf-reuse-row" data-apf-row="experience">' + reuseChip('experience') + '</div>' +
           '</div>' +
           /* 3 · salary */
           '<div class="apf-item" data-apf-item="salary">' +
@@ -6364,19 +6656,15 @@ button { font-family: inherit; }
               '<label class="field-label" for="apfSalary">Annual salary</label>' +
               '<div class="field-control"><span class="field-prefix" aria-hidden="true">₹</span><input class="field-input" id="apfSalary" inputmode="numeric" autocomplete="off" placeholder="e.g. 5,60,000" aria-describedby="" required></div>' +
             '</div>' +
-            '<div class="apf-reuse-row" data-apf-row="salary">' + reuseChip('salary') + '</div>' +
           '</div>' +
           /* 4 · notice period */
           '<div class="apf-item" data-apf-item="notice">' +
-            '<fieldset class="field field--sm" data-apf-field="notice"><legend class="field-label">Notice period</legend>' +
-              '<div class="chips apf-chips" data-chips="single" aria-label="Notice period">' +            // v1.2.0: the chips atom · Medium (ShineChips: one choice, arrow keys)
-                global.ShineChips.html(NOTICE, { size: 'md', cls: 'apf-chip' }) +
-              '</div></fieldset>' +
-            /* v1.1.0 · Serving Notice Period → the last working day, picked from a sheet (multi-input v3.2.0) */
-            '<fieldset class="field field--sm field-multi apf-lwd" data-field="date" data-parts="dmy" data-pick="sheet" data-min="today" data-max="today+6m" data-pick-conflict="error" data-required' +
-              ' data-error-empty="Select your last working day" data-error-min="Last working day can’t be in the past"' +
-              ' data-error-max="Last working day must be within 6 months" data-apf-field="lwd" hidden><legend class="field-label">Last working day</legend></fieldset>' +
-            '<div class="apf-reuse-row" data-apf-row="notice">' + reuseChip('notice') + '</div>' +
+            /* v1.2.0 · the resume sign-up's Notice period field: one box that opens the notice sheet (#apfNotice) */
+            '<div class="field field--sm" data-field="combo" data-combo="sheet" data-combo-list="radio" data-combo-title="Notice period" data-combo-title-lead="Select"' +
+              ' data-combo-divided data-apf-field="notice" data-error-empty="Choose your notice period">' +
+              '<label class="field-label" for="apfNoticeIn">Notice period</label>' +
+              '<div class="field-control"><input class="field-input" id="apfNoticeIn" placeholder="Select notice period" required></div>' +
+            '</div>' +
           '</div>' +
           /* 5 · location */
           '<div class="apf-item" data-apf-item="location">' +
@@ -6385,7 +6673,6 @@ button { font-family: inherit; }
               '<div class="field-control"><input class="field-input" id="apfLocation" placeholder="Search your city, e.g. Gurugram" autocomplete="off"></div>' +
               '<ul class="field-options" hidden>' + CITIES.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' +
             '</div>' +
-            '<div class="apf-reuse-row" data-apf-row="location">' + reuseChip('location') + '</div>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -6403,39 +6690,42 @@ button { font-family: inherit; }
       '<div class="bs-body bs-body--gutter" data-apf-pv-body></div>' +
     '</div>';
   }
-  function statusHTML(kind) {
-    var fail = kind === 'fail', id = fail ? 'apfFail' : 'apfDone';
-    return '<div class="bs apf apf-status-sheet" id="' + id + '" data-bs-cta="inline" data-bs-scrim="strong" role="' + (fail ? 'alertdialog' : 'dialog') + '" aria-labelledby="' + id + 'H" hidden>' +
-      '<div class="bs-top"><div class="bs-handle" aria-hidden="true"></div>' + CLOSE + '</div>' +
-      '<div class="bs-body bs-body--gutter"><div class="apf-status apf-status--' + kind + '">' +
-        (fail ? '' : '<span class="apf-confetti" aria-hidden="true" data-apf-confetti></span>') +
-        '<span class="apf-badge" aria-hidden="true"><span class="apf-ring"></span><span class="apf-ring"></span>' + AT[fail ? 'ic_close-outline' : 'ic_check-outline'] + '</span>' +
-        '<h2 class="apf-status-title" id="' + id + 'H">' + (fail ? 'Application unsuccessful due to unknown error' : 'Application submitted!') + '</h2>' +
-        '<p class="apf-status-sub">' + (fail ? 'Something went wrong on our end. Please try again.' : 'The recruiter now has your updated details. You’ll get an email and app notification the moment they respond.') + '</p>' +
-        (fail ? '' : '<div class="apf-job"><span class="apf-tile" aria-hidden="true">' + AT['ic_job-outline'] + '</span><span class="apf-job-text"><b data-apf-job-role></b><span data-apf-job-co></span></span></div>') +
+
+  /* v1.2.0 · the notice sheet — the resume sign-up's (App-logout · Almost there, user 2026-11-25), which is the Profile tab's
+     "How soon can you join a new organization?": bottom sheet · display · Large · × · auto bottom · the six chips (Medium) ·
+     Last working day under Serving Notice Period (Day ⌄ · Month & year ⌄ — multi input picked from a sheet, merged) · Done */
+  function noticeHTML() {
+    return '<div class="bs apf" id="apfNotice" data-bs-cta="auto" aria-labelledby="apfNoticeH" hidden>' +
+      '<div class="bs-top"><div class="bs-handle" aria-hidden="true"></div>' +
+        '<div class="bs-head bs-head--display bs-head--lg"><div class="bs-heading"><h2 class="bs-title" id="apfNoticeH">How soon can you join a new <span class="accent">organization?</span></h2></div>' + CLOSE + '</div>' +
       '</div>' +
-      '<div class="bs-bottom"><div class="bs-actions">' +
-        (fail ? '<button class="btn btn--primary btn--lg btn--block" type="button" data-apf="retry">Apply again</button>'
-              : '<button class="btn btn--primary btn--lg btn--block" type="button" data-apf="similar">View similar jobs' + AT['ic_arrow-right-outline'] + '</button>' +
-                '<button class="btn btn--secondary btn--lg btn--block" type="button" data-bs-close>Done</button>') +
-      '</div></div></div>' +
+      '<div class="bs-body bs-body--gutter"><div class="apf-ns">' +
+        '<fieldset class="field field--sm" data-apf-ns="chips" data-error-empty="Choose your notice period"><legend class="field-label field-label--hidden">Notice period</legend>' +
+          '<div class="chips" data-chips="single" aria-label="Notice period">' + global.ShineChips.html(NOTICE, { size: 'md', cls: 'apf-chip' }) + '</div></fieldset>' +
+        '<fieldset class="field field--sm field-multi" data-field="date" data-parts="dmy" data-pick="sheet" data-pick-my="merged" data-min="today" data-max="today+6m" data-pick-conflict="error" data-required' +
+          ' data-error-empty="Select your last working day" data-error-min="Last working day can’t be in the past" data-error-max="Last working day must be within 6 months" data-apf-ns="lwd" hidden>' +
+          '<legend class="field-label">Last working day</legend></fieldset>' +
+      '</div></div>' +
+      '<div class="bs-bottom"><div class="bs-actions"><button class="btn btn--primary btn--lg btn--block" type="button" data-apf-ns="done">Done</button></div></div>' +
     '</div>';
   }
 
   /* ── build once ─────────────────────────────────────────────────── */
   function build() {
     if (built) return; built = true;
-    var host = doc.createElement('div'); host.setAttribute('data-apf-host', '');
-    host.innerHTML = formHTML() + previewHTML() + statusHTML('fail') + statusHTML('done');
+    var host = doc.createElement('div'); host.setAttribute('data-apf-host', 'pu-modal');
+    host.innerHTML = formHTML() + previewHTML() + noticeHTML();
     doc.body.appendChild(host);
-    S.form = $('#apfForm'); S.preview = $('#apfPreview'); S.fail = $('#apfFail'); S.done = $('#apfDone');
+    S.form = $('#apfForm'); S.preview = $('#apfPreview');
     S.resume = $('.apf-resume', S.form); S.drop = $('[data-apf="upload"]', S.form); S.file = $('[data-apf-file]', S.form);
     S.fileIn = $('[data-apf-file-input]', S.form); S.exp = $('[data-apf-field="experience"]', S.form);
-    S.salary = $('[data-apf-field="salary"]', S.form); S.salaryIn = $('#apfSalary'); S.notice = $('[data-apf-field="notice"]', S.form); S.lwd = $('[data-apf-field="lwd"]', S.form);
-    global.ShineChips.init(S.form); S.chips = global.ShineChips.get($('.apf-chips', S.notice));                  // v1.2.0: the notice chips (the chips atom)
+    S.salary = $('[data-apf-field="salary"]', S.form); S.salaryIn = $('#apfSalary'); S.notice = $('[data-apf-field="notice"]', S.form);
+    S.ns = $('#apfNotice'); S.nsChips = $('[data-apf-ns="chips"]', S.ns); S.lwd = $('[data-apf-ns="lwd"]', S.ns);   // v1.2.0: the notice sheet
+    global.ShineChips.init(S.ns); S.chips = global.ShineChips.get($('.chips', S.nsChips));
     S.loc = $('[data-apf-field="location"]', S.form); S.locIn = $('#apfLocation'); S.fresher = $('[data-apf="fresher"]', S.form);
     S.submit = $('[data-apf="submit"]', S.form); S.cta = $('[data-apf-cta]', S.form);
-    if (global.ShineField) global.ShineField.init(S.form);
+    if (global.ShineField) { global.ShineField.init(S.form); global.ShineField.init(S.ns); }
+    var nApi = F(S.notice); if (nApi) nApi.options(NOTICE.map(function (n) { return { value: n, label: n }; }));
     wire();
   }
 
@@ -6452,17 +6742,43 @@ button { font-family: inherit; }
     }
     refresh();
   }
-  function noticeVal() { return S.chips.value(); }
-  function setNotice(v) { S.chips.set(v ? [v] : []); onNotice(); }
-  function onNotice() {
-    var v = noticeVal(), serving = v === SERVING;                        // v1.1.0: the last working day comes with Serving Notice Period
-    if (S.lwd.hidden === serving) { S.lwd.hidden = !serving; if (!serving && global.ShineField) global.ShineField.set(S.lwd, null); }
-    if (!serving) { var la = F(S.lwd); if (la && la.parts().some(Boolean)) la.clear(); }   // v1.2.5: hidden = cleared (user 2026-11-06)
-    refresh();
+  /* v1.2.0 · the notice period lives in the field (the choice) + lwdIso (its last working day); the sheet edits a copy */
+  var lwdIso = null;
+  function noticeVal() { var api = F(S.notice); return api ? api.value() : ''; }
+  function lwdVal() { return noticeVal() === SERVING ? (lwdIso || '') : ''; }
+  function setNotice(v, iso) {                          // the field's value + its helper "Last working day · 24 Dec 2026"
+    var api = F(S.notice); if (!api) return;
+    lwdIso = v === SERVING ? (iso || null) : null;
+    if (v) api.set(v); else api.clear();
+    paintNotice(); refresh();
   }
-  function lwdVal() { var api = F(S.lwd); return api ? api.value() : ''; }
-  // v1.2.4 · the salary box is the input fields atom's amount field (normal-field v3.1.0): it formats, shows the words, checks
-  function setSalary(n) { var api = F(S.salary); if (api) api.set(n || ''); else S.salaryIn.value = n ? grouping(String(n)) : ''; refresh(); }
+  function paintNotice() {
+    if (!global.ShineField) return;
+    var t = lwdVal() && /^(\d{4})-(\d{2})-(\d{2})$/.exec(lwdVal());
+    global.ShineField.set(S.notice, t ? 'helper' : null, t ? '<span>Last working day · <b class="apf-lwd-d">' + (+t[3]) + ' ' + MON[+t[2] - 1] + ' ' + t[1] + '</b></span>' : '');
+  }
+  function nsLwd(on, iso) {                             // the sheet's date: only under Serving Notice Period; hidden = cleared
+    var la = F(S.lwd);
+    S.lwd.hidden = !on;
+    $$('.field-input', S.lwd).forEach(function (i) { i.disabled = !on; });
+    if (on) { if (iso !== undefined && la) { if (iso) la.set(iso); else la.clear(); } }
+    else { if (la && la.parts().some(Boolean)) la.clear(); if (global.ShineField) global.ShineField.set(S.lwd, null); }
+    if (global.ShineSheet.refresh && global.ShineSheet.isOpen(S.ns)) global.ShineSheet.refresh(S.ns);
+  }
+  function openNotice() {                               // the box opens the sheet with what the field holds
+    if (!S.notice || $('.field-input', S.notice).disabled) return;
+    if (global.ShineField) global.ShineField.set(S.nsChips, null);
+    S.chips.set(noticeVal() ? [noticeVal()] : []); S.chips.invalid(false);
+    nsLwd(noticeVal() === SERVING, lwdVal());
+    global.ShineSheet.open(S.ns, { trigger: $('.field-input', S.notice) });
+  }
+  function noticeDone() {                               // Done keeps both; × / the scrim / Back drop the changes
+    var code = S.chips.value();
+    if (!code) { S.chips.invalid(true); if (global.ShineField) global.ShineField.set(S.nsChips, 'invalid', S.nsChips.getAttribute('data-error-empty')); return; }
+    if (code === SERVING && global.ShineField && !global.ShineField.validate(S.lwd)) return;
+    setNotice(code, code === SERVING ? (F(S.lwd).value() || null) : null);
+    global.ShineSheet.close(S.ns);
+  }
   function salaryOk() { var api = F(S.salary); return api && api.valid ? api.valid() : +digits(S.salaryIn.value) > 0; }   // ₹1 lakh – ₹1 crore
   function expVal() { var api = F(S.exp); return api ? api.value() : null; }
   function locVal() { return (S.locIn.value || '').trim(); }
@@ -6472,7 +6788,6 @@ button { font-family: inherit; }
     $$('.field-input', S.exp).forEach(function (i) { i.disabled = !!on; });
     $('[data-apf-item="salary"]', S.form).hidden = !!on;
     $('[data-apf-item="notice"]', S.form).hidden = !!on;
-    var expRow = $('[data-apf-row="experience"]', S.form); if (expRow && !expRow.classList.contains('is-gone')) $('.apf-reuse', expRow).disabled = !!on;
     refresh();
   }
   function state() {
@@ -6498,43 +6813,6 @@ button { font-family: inherit; }
              lastWorkingDay: !fr && noticeVal() === SERVING ? (lwdVal() || null) : null, location: locVal() };
   }
 
-  /* "Use last" — fill the field, say "Added", then bow out (pu-modal4: one way, no undo — change it in the field) */
-  function reuse(kind, chip) {
-    var L = (cur && cur.last) || {};
-    if (kind === 'resume' && L.resume) setResume({ name: L.resume.name, size: L.resume.size, when: 'Uploaded ' + (cur.lastUpdated || 'earlier') + ' ago' });
-    if (kind === 'experience' && L.experience) { var api = F(S.exp); if (api) api.set({ years: +L.experience.years || 0, months: +L.experience.months || 0 }); }
-    if (kind === 'salary' && L.salary) setSalary(L.salary);
-    if (kind === 'notice' && L.notice) {
-      setNotice(L.notice);
-      var la = F(S.lwd);
-      if (la && L.notice === SERVING && L.lastWorkingDay) { la.set(L.lastWorkingDay); var lm = la.check(false); if (lm && la.showError) la.showError(lm); }   // a last day now past says so
-    }
-    if (kind === 'location' && L.location) { var lapi = F(S.loc); if (lapi) lapi.set(L.location); else S.locIn.value = L.location; }
-    refresh();
-    chip.classList.add('is-done'); chip.innerHTML = AT['ic_check-outline'] + '<span class="chip-label">Added</span>';
-    var row = chip.closest('.apf-reuse-row');
-    setTimeout(function () {
-      if (!chip.classList.contains('is-done')) return;
-      row.classList.add('is-gone');
-      setTimeout(function () { if (row.classList.contains('is-gone')) row.hidden = true; }, reduced() ? 0 : 320);
-    }, ADDED_MS);
-  }
-  function resetReuse() {
-    var L = (cur && cur.last) || {};
-    var label = {
-      resume: L.resume && L.resume.name,
-      experience: L.experience && years(+L.experience.years || 0, +L.experience.months || 0),
-      salary: L.salary && grouping(String(L.salary)),   // the number only: “Use last: 9,85,899” (user, 2026-11-04)
-      notice: L.notice && (L.notice === SERVING && L.lastWorkingDay ? L.notice + ' · till ' + dmy(L.lastWorkingDay) : L.notice), location: L.location
-    };
-    $$('.apf-reuse-row', S.form).forEach(function (row) {
-      var kind = row.getAttribute('data-apf-row'), chip = $('[data-apf-reuse]', row);
-      row.classList.remove('is-gone'); row.hidden = !label[kind];
-      chip.classList.remove('is-done'); chip.disabled = false;
-      chip.innerHTML = AT['ic_clock-outline'] + '<span class="chip-label">Use last: ' + esc(label[kind] || '') + '</span>';
-      chip.setAttribute('aria-label', 'Use your last ' + (kind === 'experience' ? 'total experience' : kind) + ': ' + (label[kind] || ''));
-    });
-  }
   function reset() {
     setFresher(false);
     var e = F(S.exp); if (e) e.clear();
@@ -6542,59 +6820,20 @@ button { font-family: inherit; }
     if (global.ShineField) { global.ShineField.set(S.salaryIn, null); global.ShineField.set(S.exp, null); global.ShineField.set(S.loc, null); }
     var l = F(S.loc); if (l) l.clear(); else S.locIn.value = '';
     var lw = F(S.lwd); if (lw) lw.clear();
-    setNotice('');
+    setNotice(''); if (global.ShineField) global.ShineField.set(S.notice, null);
     try { S.fileIn.value = ''; } catch (x) {}
     setResume(null);
-    resetReuse();
     var stale = $('[data-apf-stale]', S.form), line = $('[data-apf-stale-line]', S.form);
     line.hidden = !(cur && cur.lastUpdated); if (cur && cur.lastUpdated) stale.textContent = cur.lastUpdated;
     var body = $('.bs-body', S.form); if (body) body.scrollTop = 0;
     busy(S.submit, false); refresh();
   }
 
-  /* ── sending ────────────────────────────────────────────────────── */
+  /* ── the submit button's loading state (buttons atom: aria-busy + .btn-spinner) ── */
   function busy(btn, on) {
     if (!btn) return;
     if (on) { btn.setAttribute('aria-busy', 'true'); btn.disabled = true; if (!$('.btn-spinner', btn)) btn.insertAdjacentHTML('afterbegin', '<span class="btn-spinner" aria-hidden="true"></span>'); }
     else { btn.removeAttribute('aria-busy'); var sp = $('.btn-spinner', btn); if (sp) sp.remove(); btn.disabled = false; }
-  }
-  function send(btn, from) {
-    if (!cur || cur.sending) return;
-    var d = cur.data || (cur.data = data()), job = cur.job;
-    cur.sending = true; cur.attempt++; busy(btn, true); emit('submit', d);
-    var run = cur.submit ? function () { return Promise.resolve().then(function () { return cur.submit(d); }); }
-                         : function () { var n = cur.attempt; return new Promise(function (res, rej) { setTimeout(function () { n === 1 ? rej(new Error('demo')) : res(); }, BUSY_MS); }); };
-    run().then(function () { done(btn, from, true, d, job); }, function () { done(btn, from, false, d, job); });
-  }
-  function done(btn, from, ok, d, job) {
-    if (!cur) return;
-    cur.sending = false; busy(btn, false);
-    cur.leaving = true;                                     // the form closes because it was sent — not a cancel
-    if (ok) {
-      var c = cur;
-      $('[data-apf-job-role]', S.done).textContent = job.role || 'This role';
-      $('[data-apf-job-co]', S.done).textContent = job.company || '';
-      swap(from, S.done); confetti(); emit('applied', d);
-      if (c.onApplied) try { c.onApplied(d, job); } catch (e) { console.error(e); }
-    } else { swap(from, S.fail); emit('failed', d); }
-  }
-  /* one sheet hands over to the next in the same frame — the old one slides away as the new one rises, so the dim
-     never drops between them (ShineSheet closes whatever is stacked above a sheet it closes, so close first) */
-  function swap(from, to) {
-    var Sh = global.ShineSheet; if (!Sh) return;
-    if (from && Sh.isOpen(from)) Sh.close(from, 'api');
-    Sh.open(to, { trigger: cur && cur.trigger });
-  }
-  function confetti() {
-    var box = $('[data-apf-confetti]', S.done); if (!box) return;
-    box.innerHTML = ''; if (reduced()) return;
-    var cs = ['--apf-c1', '--apf-c2', '--apf-c3', '--apf-c4', '--apf-c5', '--apf-c6'];
-    for (var i = 0; i < 18; i++) {
-      var p = doc.createElement('i'), a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 96;
-      p.style.cssText = 'background:var(' + cs[i % cs.length] + ');--tx:' + Math.round(Math.cos(a) * r) + 'px;--ty:' + (Math.round(Math.sin(a) * r) + 46) + 'px;--rot:' + ((Math.random() * 540) | 0) +
-        'deg;animation-duration:' + (0.9 + Math.random() * 0.6).toFixed(2) + 's;animation-delay:' + (0.15 + Math.random() * 0.12).toFixed(2) + 's' + (i % 4 === 0 ? ';border-radius:50%' : '');
-      box.appendChild(p);
-    }
   }
   function openPreview(name, trigger) {
     var p = cur && cur.preview, html = typeof p === 'function' ? p(name) : p;
@@ -6607,17 +6846,20 @@ button { font-family: inherit; }
   /* ── events ─────────────────────────────────────────────────────── */
   function wire() {
     S.form.addEventListener('click', function (e) {
-      var r = e.target.closest('[data-apf-reuse]'); if (r && S.form.contains(r)) { reuse(r.getAttribute('data-apf-reuse'), r); return; }
       var b = e.target.closest('[data-apf]'); if (!b) return;
       var a = b.getAttribute('data-apf');
       if (a === 'upload' || a === 'replace') S.fileIn.click();
       else if (a === 'view') openPreview(resume && resume.name, b);
-      else if (a === 'preview-last') openPreview(cur && cur.last && cur.last.resume && cur.last.resume.name, b);
-      else if (a === 'submit') { cur.data = data(); send(b, S.form); }
+      else if (a === 'submit') submit();
     });
-    S.notice.addEventListener('shine:chips', function (e) {                       // a tap or an arrow key picked a notice period
-      if (!e.detail.chip) return; onNotice(); if (global.ShineField) global.ShineField.set(S.notice, null);
+    /* v1.2.0 · the Notice period box opens the notice sheet, never the combo box's own list (capture: before the combo box hears it) */
+    var nCtl = $('.field-control', S.notice), nIn = $('.field-input', S.notice);
+    nCtl.addEventListener('click', function (e) { e.preventDefault(); e.stopImmediatePropagation(); openNotice(); }, true);
+    nIn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); openNotice(); } }, true);
+    S.ns.addEventListener('shine:chips', function (e) {   // a chip picked: the date comes and goes with Serving Notice Period
+      if (!e.detail.chip) return; nsLwd(e.detail.value === SERVING); if (global.ShineField) global.ShineField.set(S.nsChips, null);
     });
+    S.ns.addEventListener('click', function (e) { if (e.target.closest('[data-apf-ns="done"]')) noticeDone(); });
     S.fresher.addEventListener('change', function () { setFresher(S.fresher.checked); });
     S.fileIn.addEventListener('change', function () {
       var f = S.fileIn.files && S.fileIn.files[0]; if (!f) return;
@@ -6632,39 +6874,580 @@ button { font-family: inherit; }
     /* salary: the amount field formats it and shows its words / errors; the form's shine:field listener below refreshes the button */
     ['input', 'change', 'shine:field', 'shine:combo'].forEach(function (t) { S.form.addEventListener(t, function () { refresh(); }); });
 
-    S.fail.addEventListener('click', function (e) { var b = e.target.closest('[data-apf="retry"]'); if (b) send(b, S.fail); });
-    S.done.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-apf="similar"]'); if (!b) return;
-      var c = cur; global.ShineSheet.close(S.done, 'api'); emit('similar');
-      if (c && c.onSimilar) setTimeout(function () { c.onSimilar(c.job); }, 280);
-    });
     S.form.addEventListener('shine:sheet-closed', function () {
       if (!cur) return;
+      if (cur.leaving) { cur.leaving = false; return; }                    // handed over after sending — not a cancel
+      emit('cancel'); var c = cur; if (c.onClose) c.onClose('cancel', c.job);
+    });
+  }
+  function submit() {
+    if (!cur || S.submit.disabled) return;
+    var d = cur.data = data(); emit('submit', d);
+    var ctl = { sheet: S.form, busy: function (on) { busy(S.submit, on); }, close: function () { close('sent'); } };
+    if (typeof cur.onSubmit === 'function') { try { cur.onSubmit(d, ctl); } catch (e) { console.error(e); } }
+    else { ctl.busy(true); setTimeout(function () { ctl.busy(false); close('sent'); }, 700); }   // on its own (no onSubmit): just closes
+  }
+
+  /* ── API ────────────────────────────────────────────────────────── */
+  function open(o) {
+    o = o || {};
+    if (!global.ShineSheet) { console.error('pu-modal.js: load bottom-sheet.js first'); return false; }
+    build();
+    cur = { job: o.job || {}, last: o.last || {}, lastUpdated: o.lastUpdated || '', preview: o.preview || null,
+            trigger: o.trigger || null, onSubmit: o.onSubmit, onClose: o.onClose, leaving: false, data: null };
+    reset();
+    global.ShineSheet.open(S.form, { trigger: cur.trigger });
+    emit('open');
+    return true;
+  }
+  function close(reason) {
+    if (!built || !global.ShineSheet) return;
+    if (reason === 'sent' && cur && isOpen()) cur.leaving = true;            // its closed event then isn't a cancel
+    [S.ns, S.preview, S.form].forEach(function (s) { if (global.ShineSheet.isOpen(s)) global.ShineSheet.close(s, 'api'); });
+  }
+  function isOpen() { return !!(built && global.ShineSheet && global.ShineSheet.isOpen(S.form)); }
+
+  global.ShinePUModal = { version: '1.2.1', open: open, close: close, isOpen: isOpen, notice: NOTICE.slice(), cities: CITIES.slice(),
+    busy: function (on) { if (built) busy(S.submit, on); }, sheet: function () { build(); return S.form; } };
+})(window);
+</script>
+<!-- ▲ COMPONENT · pu-modal -->
+<!-- ▼ COMPONENT · apply-questions v1.0.0 · verbatim copy of App-components/Modals/apply-questions/apply-questions.js — do not edit here -->
+<script data-component="apply-questions">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · APPLY QUESTIONS  (app component · Modals · App-login)   v1.0.0 — ShineApplyQuestions
+   Pair with apply-questions.css (and apply-flow.css, the apply family's tokens). Load AFTER: buttons.css · the badges
+   atom · the chips atom (chips.css + chips.js — ShineChips) · card-container.css · field-base · normal-field ·
+   combo-box · inline-dropdown · bottom-sheet (CSS and scripts).
+   The recruiter's questions, asked while applying (user 2026-12-02: a logged-in Apply on a job whose recruiter added
+   questions, when the person's profile is up to date, shows the questionnaire, then the success modal). FULL-SCREEN
+   (bottom-sheet .bs--full), so it opens over the page Apply was tapped on and × / Back leaves the person on it. The
+   design is the logged-out flow's questionnaire (sample 3 · cards + counter). It only ASKS — whoever opened it sends
+   the answers (the router, ShineApply, does and then shows the success sheet). A page normally lets ShineApply.open()
+   open it.
+
+   ShineApplyQuestions.open(options)
+     options = {
+       job:       { id, role, company },                            // "Postman asks 5 questions"
+       questions: [ { id, type, q, hint?, max?, optional? } … ],    // the recruiter's questions, in order
+                  type  yesno     Yes / No — chips atom, Small, one choice                   "Choose Yes or No"
+                        salary    the amount field (₹, Indian commas, the amount in words, ₹1 lakh – ₹1 crore)
+                        location  the combo box, inline, free text (City, State · the city list)
+                        text      a text field                                               (hint = placeholder)
+                        long      a long answer box with a letter count (max, default 300)  (hint = placeholder)
+       last:      { salary, location },                             // the profile: salary / location questions come filled,
+                                                                    // marked "From your profile" until the answer is changed
+       cities:    [ 'Bengaluru, Karnataka', … ],                    // the location list (default: the PU modal's)
+       trigger:   el,                                               // focus returns here
+       onSubmit:  function (answers, ctl) {},                       // "Submit answers", every required one answered —
+                                                                    // ctl = { sheet, busy(on), close() } (as the PU modal)
+       onClose:   function (reason, job) {}                         // closed without sending (× · Back) — reason 'cancel'
+     }
+     answers = { relocate: 'yes', salary: 1400000, location: 'Gurugram, Haryana', intro: '…' }   (an unanswered optional one is left out)
+   ShineApplyQuestions.close(reason?) — 'sent' = handed over after sending · .isOpen() · .sheet() · .version
+   Event 'shine:apply-questions' on document — detail { stage: 'open' | 'submit' | 'cancel', job, answers }
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+  if (global.ShineApplyQuestions) return;
+  var doc = global.document;
+  var AT = {
+    'ic_check-circle-solid': '<svg aria-hidden="true" focusable="false" data-icon="ic_check-circle-solid" viewBox="0 0 20 20" fill="none"><path d="M18 9.48516L17.8636 8.44631L17.7446 7.93559L17.5927 7.43401L17.1918 6.46656L16.9447 6.00435L16.3626 5.133L16.0303 4.72845L15.2889 3.98707L14.8844 3.65483L14.013 3.07271L13.5508 2.82558L12.5834 2.42469L12.0818 2.27275L11.0539 2.06865L10.0087 2L9.48516 2.01739L8.44631 2.15377L7.93559 2.27275L7.43401 2.42469L6.46656 2.82558L5.55952 3.35004L5.133 3.65483L4.72845 3.98707L3.98707 4.72845L3.65483 5.133L3.07271 6.00435L2.82558 6.46656L2.42469 7.43401L2.27275 7.93559L2.06865 8.96345L2 10.0087L2.01739 10.5322L2.15377 11.5711L2.27275 12.0818L2.42469 12.5834L2.82558 13.5508L3.35004 14.4579L3.65483 14.8844L3.98707 15.2889L4.72845 16.0303L5.55952 16.6674L6.00435 16.9447L6.46656 17.1918L7.43401 17.5927L8.44631 17.8636L8.96345 17.9487L9.48516 18H10.5322L11.5711 17.8636L12.0818 17.7446L13.073 17.4078L13.5508 17.1918L14.013 16.9447L14.8844 16.3626L15.2889 16.0303L16.0303 15.2889L16.6674 14.4579L16.9447 14.013L17.1918 13.5508L17.5927 12.5834L17.8636 11.5711L17.9487 11.0539L18.0174 10.0087L18 9.48516ZM8.41336 13.2149L5.85058 10.7016L5.72427 10.4059L5.70688 10.2458L5.76637 9.92998L5.84143 9.78628L6.06659 9.55746L6.36222 9.43115L6.68348 9.42841L6.98187 9.54831L7.10726 9.64899L8.85636 11.3633L13.0712 7.12923L13.3678 7.00475L13.689 7.00292L13.9865 7.12465L14.1119 7.22716L14.2922 7.49351L14.3398 7.64727L14.3416 7.96854L14.2949 8.12322L14.1174 8.3914L9.44946 13.1051L9.18494 13.2845L9.03118 13.3321L8.71083 13.3348L8.41336 13.2149Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>',
+    'ic_close-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_close-outline" viewBox="0 0 20 20" fill="none"><path d="M16.2528 3.00257L16.3599 3.01371L16.3814 3.01543L16.4028 3.02228L16.5056 3.05313L16.5253 3.05999L16.5433 3.06942L16.6582 3.12941L16.6753 3.14398L16.7584 3.21254L16.7747 3.22625L16.7884 3.24253L16.857 3.32566L16.8716 3.3428L16.9316 3.45764L16.941 3.47564L16.947 3.49535L16.9787 3.59819L16.9855 3.61876L16.9873 3.64104L16.9984 3.74816L17.0001 3.76959L16.9984 3.79101L16.9873 3.89814L16.9855 3.92042L16.9787 3.94099L16.947 4.04383L16.941 4.06354L16.9316 4.08154L16.8716 4.19638L16.857 4.21352L16.7884 4.29665L16.7816 4.30522L11.0859 10L16.7816 15.6956L16.7884 15.7042L16.857 15.7873L16.8716 15.8045L16.9316 15.9193L16.941 15.9373L16.947 15.957L16.9787 16.0599L16.9855 16.0804L16.9873 16.1027L16.9984 16.2098L17.0001 16.2313L16.9984 16.2527L16.9873 16.3598L16.9855 16.3812L16.9787 16.4027L16.947 16.5055L16.941 16.5252L16.9316 16.5432L16.8716 16.6581L16.857 16.6752L16.7884 16.7583L16.7747 16.7746L16.7584 16.7883L16.6753 16.8569L16.6582 16.8714L16.5433 16.9314L16.5253 16.9409L16.5056 16.9469L16.4028 16.9786L16.3814 16.9854L16.3599 16.9871L16.2528 16.9983L16.2314 17L16.21 16.9983L16.1028 16.9871L16.0806 16.9854L16.06 16.9786L15.9571 16.9469L15.9374 16.9409L15.9194 16.9314L15.8046 16.8714L15.7875 16.8569L15.7043 16.7883L15.6958 16.7815L10.0001 11.0858L4.30534 16.7815L4.29676 16.7883L4.21364 16.8569L4.1965 16.8714L4.08166 16.9314L4.06366 16.9409L4.04395 16.9469L3.94111 16.9786L3.92054 16.9854L3.89826 16.9871L3.79113 16.9983L3.76971 17L3.74828 16.9983L3.64116 16.9871L3.61888 16.9854L3.59831 16.9786L3.49547 16.9469L3.47576 16.9409L3.45776 16.9314L3.34292 16.8714L3.32578 16.8569L3.24265 16.7883L3.22637 16.7746L3.21266 16.7583L3.1441 16.6752L3.12953 16.6581L3.06954 16.5432L3.06011 16.5252L3.05325 16.5055L3.0224 16.4027L3.01555 16.3812L3.01383 16.3598L3.00269 16.2527L3.00098 16.2313L3.00269 16.2098L3.01383 16.1027L3.01555 16.0804L3.0224 16.0599L3.05325 15.957L3.06011 15.9373L3.06954 15.9193L3.12953 15.8045L3.1441 15.7873L3.21266 15.7042L3.21951 15.6956L3.22637 15.6879L8.91344 10L3.21866 4.30522L3.21266 4.29665L3.1441 4.21352L3.12953 4.19638L3.06954 4.08154L3.06011 4.06354L3.05325 4.04383L3.0224 3.94099L3.01555 3.92042L3.01383 3.89814L3.00269 3.79101L3.00098 3.76959L3.00269 3.74816L3.01383 3.64104L3.01555 3.61876L3.0224 3.59819L3.05325 3.49535L3.06011 3.47564L3.06954 3.45764L3.12953 3.3428L3.1441 3.32566L3.21266 3.24253L3.22637 3.22625L3.24265 3.21254L3.32578 3.14398L3.34292 3.12941L3.45776 3.06942L3.47576 3.05999L3.49547 3.05313L3.59831 3.02228L3.61888 3.01543L3.64116 3.01371L3.74828 3.00257L3.76971 3L3.79113 3.00257L3.89826 3.01371L3.92054 3.01543L3.94111 3.02228L4.04395 3.05313L4.06366 3.05999L4.08166 3.06942L4.1965 3.12941L4.21364 3.14398L4.29676 3.21254L4.30534 3.21854L10.0001 8.91332L15.688 3.22625L15.6958 3.21939L15.7043 3.21254L15.7875 3.14398L15.8046 3.12941L15.9194 3.06942L15.9374 3.05999L15.9571 3.05313L16.06 3.02228L16.0806 3.01543L16.1028 3.01371L16.21 3.00257L16.2314 3L16.2528 3.00257Z" fill="currentColor"/></svg>'
+  };   // from atoms/icons (icons.json, verbatim) — this component draws no icon of its own
+  var CITIES = ['Bengaluru, Karnataka', 'Mumbai, Maharashtra', 'Pune, Maharashtra', 'New Delhi, Delhi', 'Gurugram, Haryana', 'Noida, Uttar Pradesh',
+    'Hyderabad, Telangana', 'Chennai, Tamil Nadu', 'Kolkata, West Bengal', 'Ahmedabad, Gujarat', 'Jaipur, Rajasthan', 'Lucknow, Uttar Pradesh',
+    'Chandigarh', 'Kochi, Kerala', 'Indore, Madhya Pradesh', 'Remote / Work from home'];   // used only when neither options.cities nor ShinePUModal.cities is there
+
+  var el = null, cur = null;
+  function $(s, r) { return (r || doc).querySelector(s); }
+  function $$(s, r) { return [].slice.call((r || doc).querySelectorAll(s)); }
+  function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function F(f) { return f && global.ShineField ? global.ShineField.get(f) : null; }
+  function emit(stage, answers) { try { doc.dispatchEvent(new CustomEvent('shine:apply-questions', { detail: { stage: stage, job: cur && cur.job, answers: answers || null } })); } catch (e) {} }
+  function co(j) { return String((j && j.company) || 'The recruiter').replace(/\s*\b(pvt\.?|private|ltd\.?|limited|llp|inc\.?)(?=\s|$)/gi, '').replace(/[.,]+$/, '').trim(); }
+
+  /* ── markup ─────────────────────────────────────────────────────── */
+  function build() {
+    if (el) return;
+    var host = doc.createElement('div'); host.setAttribute('data-apf-host', 'apply-questions');
+    host.innerHTML =
+      '<div class="bs bs--full apf aq" id="apfQuiz" data-bs-cta="sticky" aria-labelledby="apfQuizH" hidden>' +
+        '<div class="bs-top"><div class="bs-head bs-head--display bs-head--lg"><div class="bs-heading">' +
+          '<h2 class="bs-title" id="apfQuizH">The recruiter needs <span class="accent">a few answers.</span></h2></div>' +
+          '<button class="bs-close" type="button" data-bs-close aria-label="Close">' + AT['ic_close-outline'] + '</button></div></div>' +
+        '<div class="bs-body bs-body--gutter" data-aq-body></div>' +
+        '<div class="bs-bottom"><div class="bs-actions"><button class="btn btn--primary btn--lg btn--block" type="button" data-aq="submit">Submit answers</button></div></div>' +
+      '</div>';
+    doc.body.appendChild(host);
+    el = $('#apfQuiz');
+    el.addEventListener('click', function (e) { if (e.target.closest('[data-aq="submit"]')) submit(); });
+    el.addEventListener('input', function (e) {
+      var a = e.target.closest && e.target.closest('.aq-long');
+      if (a) { $('.aq-count span', a).textContent = e.target.value.length; if (e.target.value.trim()) longError(a, false); }
+      if (!fillOn) sync();
+    });
+    ['shine:chips', 'shine:field', 'shine:combo', 'change'].forEach(function (ev) { el.addEventListener(ev, function (e) {
+      if (ev === 'shine:chips') { var fs = e.target.closest && e.target.closest('.aq-yn'); if (fs && global.ShineField) global.ShineField.set(fs, null); }
+      if (!fillOn) setTimeout(sync, 0);
+    }); });
+    el.addEventListener('shine:sheet-closed', function () {
+      if (!cur) return;
+      if (cur.leaving) { cur.leaving = false; return; }                     // handed over after sending — not a cancel
+      emit('cancel'); var c = cur; if (c.onClose) c.onClose('cancel', c.job);
+    });
+  }
+  function control(q) {
+    var id = 'aqIn-' + q.id, req = q.optional ? '' : ' required', lbl = '<label class="field-label field-label--hidden" for="' + id + '">' + esc(q.q) + '</label>';
+    switch (q.type) {
+      case 'yesno':
+        return '<fieldset class="field field--sm aq-yn" data-aq-k="' + esc(q.id) + '"><legend class="field-label field-label--hidden">' + esc(q.q) + '</legend>' +
+          '<div class="chips" data-chips="single" aria-label="' + esc(q.q) + '">' + global.ShineChips.html([['yes', 'Yes'], ['no', 'No']], { size: 'sm' }) + '</div></fieldset>';
+      case 'salary':
+        return '<div class="field field--sm" data-field="amount" data-aq-k="' + esc(q.id) + '" data-error-empty="Enter your annual salary.">' + lbl +
+          '<div class="field-control"><span class="field-prefix" aria-hidden="true">₹</span><input class="field-input" id="' + id + '" inputmode="numeric" autocomplete="off" placeholder="e.g. 5,60,000"' + req + '></div></div>';
+      case 'location':
+        return '<div class="field field--sm" data-field="combo" data-combo="inline" data-combo-free data-aq-k="' + esc(q.id) + '" data-error-empty="Enter your current location">' + lbl +
+          '<div class="field-control"><input class="field-input" id="' + id + '" placeholder="City, State" autocomplete="off"' + req + '></div>' +
+          '<ul class="field-options" hidden>' + cur.cities.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>';
+      case 'long':
+        return '<div class="aq-long" data-aq-k="' + esc(q.id) + '"><textarea class="aq-area" id="' + id + '" rows="4" maxlength="' + (q.max || 300) + '" placeholder="' + esc(q.hint || '') + '" aria-label="' + esc(q.q) + '"></textarea>' +
+          '<p class="field-message" hidden></p><p class="aq-count" aria-live="polite"><span>0</span>/' + (q.max || 300) + '</p></div>';
+      default:   // text
+        return '<div class="field field--sm" data-field="text" data-aq-k="' + esc(q.id) + '" data-error-empty="Answer this question">' + lbl +
+          '<div class="field-control"><input class="field-input" id="' + id + '" placeholder="' + esc(q.hint || '') + '" autocomplete="off"' + req + '></div></div>';
+    }
+  }
+  function draw() {
+    var Q = cur.questions, n = Q.length;
+    $('[data-aq-body]', el).innerHTML =
+      '<div class="aq-meter"><div class="aq-meter-t"><span>' + esc(co(cur.job)) + ' asks ' + n + (n === 1 ? ' question' : ' questions') + '</span>' +
+        '<span><b data-aq-n>0</b> of ' + n + ' answered</span></div><div class="aq-track"><div class="aq-fill"></div></div></div>' +
+      '<div class="aq-list">' + Q.map(function (q, i) {
+        return '<div class="card" data-aq-q="' + esc(q.id) + '"><div class="aq-h"><span class="aq-tags">' +
+            '<span class="badge badge--sm badge--neutral">Question ' + (i + 1) + '</span>' +
+            (q.optional ? '<span class="badge badge--sm badge--neutral">Optional</span>' : '') +
+            '<span class="badge badge--sm badge--brand" data-aq-from hidden>From your profile</span></span>' +
+            '<span class="aq-tick" aria-hidden="true">' + AT['ic_check-circle-solid'] + '</span></div>' +
+          '<p class="aq-q">' + esc(q.q) + '</p>' + control(q) + '</div>';
+      }).join('') + '</div>';
+    if (global.ShineChips) global.ShineChips.init(el);
+    if (global.ShineField) global.ShineField.init(el);
+  }
+
+  /* ── answers ────────────────────────────────────────────────────── */
+  var fillOn = false;
+  function card(q) { return $('[data-aq-q="' + q.id + '"]', el); }
+  function ctl(q) { return $('[data-aq-k="' + q.id + '"]', el); }
+  function value(q) {
+    var c = ctl(q); if (!c) return '';
+    if (q.type === 'yesno') { var g = global.ShineChips.get($('.chips', c)); return g ? (g.value() || '') : ''; }
+    if (q.type === 'long') return $('textarea', c).value.trim();
+    var api = F(c); return api ? String(api.value() || '').trim() : '';
+  }
+  function prefill(q) {                                   // what the profile already knows: the current salary · location
+    var L = cur.last || {};
+    if (q.type === 'salary' && L.salary) return L.salary;
+    if (q.type === 'location' && L.location) return L.location;
+    return '';
+  }
+  function fill() {
+    fillOn = true;
+    cur.questions.forEach(function (q) {
+      var pre = prefill(q), c = ctl(q), api = F(c); if (!pre || !api) return;
+      api.set(pre);
+      var n = card(q); n.__pre = String(api.value() || ''); $('[data-aq-from]', n).hidden = false;
+    });
+    fillOn = false;
+  }
+  function sync() {                                       // an answered card gets its tick; "N of 5 answered" and the bar follow
+    if (!cur) return;
+    var Q = cur.questions, done = 0;
+    Q.forEach(function (q) {
+      var v = value(q), n = card(q); if (!n) return;
+      n.classList.toggle('is-done', !!v); if (v) done++;
+      var fr = $('[data-aq-from]', n); if (fr && !fr.hidden && v !== n.__pre) fr.hidden = true;   // changed: no longer the profile's value
+    });
+    $('[data-aq-n]', el).textContent = done;
+    $('.aq-fill', el).style.width = (Q.length ? 100 * done / Q.length : 0) + '%';
+  }
+  function longError(a, on) {
+    var m = $('.field-message', a), t = $('textarea', a);
+    if (on) { m.className = 'field-message'; m.innerHTML = (global.ShineField && global.ShineField.icons['ic_alert-solid'] || '') + '<span>Answer this question</span>'; m.hidden = false; t.setAttribute('aria-invalid', 'true'); a.classList.add('field--invalid'); }
+    else { m.hidden = true; t.removeAttribute('aria-invalid'); a.classList.remove('field--invalid'); }
+  }
+  function invalid(q) {                                   // shows the answer's own error; true when it is missing / wrong
+    var c = ctl(q);
+    if (q.type === 'yesno') {
+      if (q.optional || value(q)) return false;
+      var g = global.ShineChips.get($('.chips', c)); if (g) g.invalid(true);
+      if (global.ShineField) global.ShineField.set(c, 'invalid', 'Choose Yes or No');
+      return true;
+    }
+    if (q.type === 'long') { if (q.optional || value(q)) return false; longError(c, true); return true; }
+    var api = F(c); if (!api || !api.check) return !q.optional && !value(q);   // the field's own checks (empty · amount range …)
+    var msg = api.check(true); if (!msg) return false;
+    if (api.showError) api.showError(msg); else global.ShineField.set(c, 'invalid', msg);
+    return true;
+  }
+  function answers() {
+    var a = {};
+    cur.questions.forEach(function (q) {
+      var v = value(q); if (!v) return;
+      a[q.id] = q.type === 'salary' ? (+String(v).replace(/\D/g, '') || v) : v;
+    });
+    return a;
+  }
+  function submit() {
+    if (!cur || cur.sending) return;
+    var bad = cur.questions.filter(invalid);
+    if (bad.length) {
+      var q0 = bad[0], n = card(q0); if (n) n.scrollIntoView({ block: 'center', behavior: global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      var t = q0.type === 'yesno' ? $('.chip', ctl(q0)) : $('.field-input, textarea', ctl(q0));    // the caret (or focus) in the first one
+      if (t) try { t.focus({ preventScroll: true }); } catch (e) {}
+      return;
+    }
+    var a = answers(), btn = $('[data-aq="submit"]', el); emit('submit', a);
+    var c = { sheet: el, busy: function (on) { busy(btn, on); }, close: function () { close('sent'); } };
+    if (typeof cur.onSubmit === 'function') { try { cur.onSubmit(a, c); } catch (e) { console.error(e); } }
+    else { c.busy(true); setTimeout(function () { c.busy(false); close('sent'); }, 700); }   // on its own (no onSubmit): just closes
+  }
+  function busy(btn, on) {                                // the buttons atom's loading state
+    if (!btn) return;
+    if (on) { btn.setAttribute('aria-busy', 'true'); btn.disabled = true; if (!$('.btn-spinner', btn)) btn.insertAdjacentHTML('afterbegin', '<span class="btn-spinner" aria-hidden="true"></span>'); }
+    else { btn.removeAttribute('aria-busy'); var sp = $('.btn-spinner', btn); if (sp) sp.remove(); btn.disabled = false; }
+  }
+
+  /* ── API ────────────────────────────────────────────────────────── */
+  function open(o) {
+    o = o || {};
+    if (!global.ShineSheet) { console.error('apply-questions.js: load bottom-sheet.js first'); return false; }
+    if (!global.ShineChips) { console.error('apply-questions.js: load the chips atom (chips.js) first'); return false; }
+    build();
+    cur = { job: o.job || {}, questions: (o.questions || []).filter(function (q) { return q && q.id && q.q; }), last: o.last || {},
+            cities: o.cities || (global.ShinePUModal && global.ShinePUModal.cities) || CITIES,
+            trigger: o.trigger || null, onSubmit: o.onSubmit, onClose: o.onClose, leaving: false, sending: false };
+    draw();
+    busy($('[data-aq="submit"]', el), false);
+    global.ShineSheet.open(el, { trigger: cur.trigger });
+    setTimeout(function () { fill(); sync(); }, 0);       // after the field components have wired the new boxes
+    var body = $('.bs-body', el); if (body) body.scrollTop = 0;
+    emit('open');
+    return true;
+  }
+  function close(reason) {
+    if (!el || !global.ShineSheet) return;
+    if (reason === 'sent' && cur && isOpen()) cur.leaving = true;
+    if (global.ShineSheet.isOpen(el)) global.ShineSheet.close(el, 'api');
+  }
+  function isOpen() { return !!(el && global.ShineSheet && global.ShineSheet.isOpen(el)); }
+
+  global.ShineApplyQuestions = { version: '1.0.0', open: open, close: close, isOpen: isOpen, sheet: function () { build(); return el; } };
+})(window);
+</script>
+<!-- ▲ COMPONENT · apply-questions -->
+<!-- ▼ COMPONENT · apply-success v1.0.0 · verbatim copy of App-components/Modals/apply-success/apply-success.js — do not edit here -->
+<script data-component="apply-success">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · APPLY SUCCESS  (app component · Modals · App-login)     v1.0.0 — ShineApplySuccess
+   Pair with apply-success.css (and apply-flow.css, the apply family's tokens + result screen). Load AFTER: buttons.css ·
+   bottom-sheet (CSS and script).
+   "Application submitted!" — the sheet every apply ends on. Lifted out of apply-flow v1.2.5 (user 2026-12-02: "keep it
+   separate so it can be triggered from any page"): same look, badge, ripple, confetti, buttons. New: it opens on its own,
+   and its message says what went to the recruiter (the router, ShineApply, picks it):
+     updated details (after the PU modal)  "The recruiter now has your updated details. You’ll get an email and app
+                                            notification the moment they respond."   ← the default (pu-modal4's words)
+     answers (after the recruiter's questions)  "The recruiter now has your answers. …"
+     profile (applied straight away)       "The recruiter now has your profile. …"
+
+   ShineApplySuccess.open(options)
+     options = {
+       job:       { id, role, company },          // shown in the job row
+       sent:      'details' | 'answers' | 'profile',   // what the message says went (default 'details')
+       message:   'text',                         // or your own sub line (overrides sent)
+       from:      sheetEl,                        // a sheet to hand over from: it closes and this rises in the same frame
+       trigger:   el,                             // focus returns here
+       onSimilar: function (job) {},              // "View similar jobs" (the sheet closes first)
+       onDone:    function (job) {}               // closed any other way (Done · × · scrim · swipe · Back)
+     }
+   ShineApplySuccess.close() · .isOpen() · .sheet() · .version
+   Event 'shine:apply-success' on document — detail { stage: 'open' | 'similar' | 'done', job }
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+  if (global.ShineApplySuccess) return;
+  var doc = global.document;
+  var AT = {
+    'ic_arrow-right-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_arrow-right-outline" viewBox="0 0 20 20" fill="none"><path d="M10.7118 4C10.9329 4 11.145 4.08781 11.3013 4.24414L16.7559 9.69869C16.8332 9.77603 16.8942 9.86783 16.9361 9.96857C16.9779 10.0696 17 10.1786 17 10.2882C17 10.3976 16.9787 10.506 16.937 10.6069C16.8951 10.7077 16.8335 10.8002 16.7559 10.8777L11.3013 16.3322C11.1449 16.4885 10.9328 16.5763 10.7118 16.5763C10.4908 16.5763 10.2787 16.4885 10.1223 16.3322C9.96608 16.176 9.87829 15.9637 9.8782 15.7427C9.8782 15.5217 9.96613 15.3095 10.1223 15.1532L14.1538 11.1218H2.83363C2.61268 11.1218 2.40035 11.0337 2.24414 10.8777C2.08789 10.7214 2.00004 10.5091 2 10.2882C2 10.0672 2.08787 9.85496 2.24414 9.69869C2.40041 9.54246 2.61266 9.45455 2.83363 9.45455H14.1547L10.1223 5.42312C9.96602 5.26679 9.8782 5.05473 9.8782 4.83363C9.8782 4.61252 9.96601 4.40046 10.1223 4.24414C10.2787 4.08782 10.4907 4 10.7118 4Z" fill="currentColor"/></svg>',
+    'ic_check-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_check-outline" viewBox="0 0 20 20" fill="none"><path d="M7.071 15.244L7.364 15.435L7.708 15.5L8.05 15.429L8.34 15.233L17.24 6.23295L17.433 5.93995L17.5 5.59495L17.43 5.25095L17.233 4.95995L16.94 4.76695L16.595 4.69995L16.251 4.76995L15.96 4.96695L7.689 13.331L3.891 9.64595L3.565 9.51495L3.214 9.51895L2.891 9.65795L2.756 9.77095L2.565 10.065L2.5 10.411L2.573 10.754L2.658 10.909L7.071 15.244Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>',
+    'ic_close-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_close-outline" viewBox="0 0 20 20" fill="none"><path d="M16.2528 3.00257L16.3599 3.01371L16.3814 3.01543L16.4028 3.02228L16.5056 3.05313L16.5253 3.05999L16.5433 3.06942L16.6582 3.12941L16.6753 3.14398L16.7584 3.21254L16.7747 3.22625L16.7884 3.24253L16.857 3.32566L16.8716 3.3428L16.9316 3.45764L16.941 3.47564L16.947 3.49535L16.9787 3.59819L16.9855 3.61876L16.9873 3.64104L16.9984 3.74816L17.0001 3.76959L16.9984 3.79101L16.9873 3.89814L16.9855 3.92042L16.9787 3.94099L16.947 4.04383L16.941 4.06354L16.9316 4.08154L16.8716 4.19638L16.857 4.21352L16.7884 4.29665L16.7816 4.30522L11.0859 10L16.7816 15.6956L16.7884 15.7042L16.857 15.7873L16.8716 15.8045L16.9316 15.9193L16.941 15.9373L16.947 15.957L16.9787 16.0599L16.9855 16.0804L16.9873 16.1027L16.9984 16.2098L17.0001 16.2313L16.9984 16.2527L16.9873 16.3598L16.9855 16.3812L16.9787 16.4027L16.947 16.5055L16.941 16.5252L16.9316 16.5432L16.8716 16.6581L16.857 16.6752L16.7884 16.7583L16.7747 16.7746L16.7584 16.7883L16.6753 16.8569L16.6582 16.8714L16.5433 16.9314L16.5253 16.9409L16.5056 16.9469L16.4028 16.9786L16.3814 16.9854L16.3599 16.9871L16.2528 16.9983L16.2314 17L16.21 16.9983L16.1028 16.9871L16.0806 16.9854L16.06 16.9786L15.9571 16.9469L15.9374 16.9409L15.9194 16.9314L15.8046 16.8714L15.7875 16.8569L15.7043 16.7883L15.6958 16.7815L10.0001 11.0858L4.30534 16.7815L4.29676 16.7883L4.21364 16.8569L4.1965 16.8714L4.08166 16.9314L4.06366 16.9409L4.04395 16.9469L3.94111 16.9786L3.92054 16.9854L3.89826 16.9871L3.79113 16.9983L3.76971 17L3.74828 16.9983L3.64116 16.9871L3.61888 16.9854L3.59831 16.9786L3.49547 16.9469L3.47576 16.9409L3.45776 16.9314L3.34292 16.8714L3.32578 16.8569L3.24265 16.7883L3.22637 16.7746L3.21266 16.7583L3.1441 16.6752L3.12953 16.6581L3.06954 16.5432L3.06011 16.5252L3.05325 16.5055L3.0224 16.4027L3.01555 16.3812L3.01383 16.3598L3.00269 16.2527L3.00098 16.2313L3.00269 16.2098L3.01383 16.1027L3.01555 16.0804L3.0224 16.0599L3.05325 15.957L3.06011 15.9373L3.06954 15.9193L3.12953 15.8045L3.1441 15.7873L3.21266 15.7042L3.21951 15.6956L3.22637 15.6879L8.91344 10L3.21866 4.30522L3.21266 4.29665L3.1441 4.21352L3.12953 4.19638L3.06954 4.08154L3.06011 4.06354L3.05325 4.04383L3.0224 3.94099L3.01555 3.92042L3.01383 3.89814L3.00269 3.79101L3.00098 3.76959L3.00269 3.74816L3.01383 3.64104L3.01555 3.61876L3.0224 3.59819L3.05325 3.49535L3.06011 3.47564L3.06954 3.45764L3.12953 3.3428L3.1441 3.32566L3.21266 3.24253L3.22637 3.22625L3.24265 3.21254L3.32578 3.14398L3.34292 3.12941L3.45776 3.06942L3.47576 3.05999L3.49547 3.05313L3.59831 3.02228L3.61888 3.01543L3.64116 3.01371L3.74828 3.00257L3.76971 3L3.79113 3.00257L3.89826 3.01371L3.92054 3.01543L3.94111 3.02228L4.04395 3.05313L4.06366 3.05999L4.08166 3.06942L4.1965 3.12941L4.21364 3.14398L4.29676 3.21254L4.30534 3.21854L10.0001 8.91332L15.688 3.22625L15.6958 3.21939L15.7043 3.21254L15.7875 3.14398L15.8046 3.12941L15.9194 3.06942L15.9374 3.05999L15.9571 3.05313L16.06 3.02228L16.0806 3.01543L16.1028 3.01371L16.21 3.00257L16.2314 3L16.2528 3.00257Z" fill="currentColor"/></svg>',
+    'ic_job-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_job-outline" viewBox="0 0 20 20" fill="none"><path d="M6.91186 3.16702C6.87646 3.43818 6.87546 3.74633 6.87546 4.12504V4.16671H12.2921V4.12504C12.2921 3.74633 12.2911 3.43818 12.2557 3.16702C12.221 2.90149 12.1587 2.72274 12.0696 2.59393C11.9169 2.37296 11.525 2.08337 10.2505 2.08337H8.91712C7.64253 2.08337 7.25066 2.37296 7.09794 2.59393C7.00891 2.72274 6.94653 2.90149 6.91186 3.16702ZM13.5421 4.16671V4.10339C13.5421 3.75045 13.5422 3.36495 13.4952 3.0052C13.4465 2.63244 13.3422 2.23671 13.0979 1.88323C12.584 1.13962 11.6425 0.833374 10.2505 0.833374H8.91712C7.52505 0.833374 6.58358 1.13962 6.06964 1.88323C5.82533 2.23671 5.72105 2.63244 5.67238 3.0052C5.62541 3.36494 5.62544 3.75044 5.62545 4.10338L5.62546 4.16671H5.41698C3.56445 4.16671 2.29944 4.59552 1.56159 5.47273C0.830911 6.34143 0.761412 7.48268 0.878519 8.54682L1.50304 15.2083L1.50387 15.2166C1.59566 16.0733 1.81069 17.0126 2.57563 17.7114C3.33492 18.4051 4.51127 18.75 6.25031 18.75H12.917C14.656 18.75 15.8324 18.4051 16.5917 17.7114C17.3566 17.0126 17.5716 16.0733 17.6634 15.2166L18.239 9.07731C18.2468 9.0371 18.2507 8.99616 18.2505 8.95511L18.2888 8.5468C18.4059 7.48267 18.3364 6.34143 17.6057 5.47273C16.8679 4.59552 15.6028 4.16671 13.7503 4.16671H13.5421ZM5.41698 5.41671C3.71118 5.41671 2.90535 5.81706 2.5182 6.27735C2.12509 6.74471 2.01444 7.44695 2.12152 8.41463L2.12267 8.42503L2.14704 8.68593C3.72877 9.76288 5.48759 10.4608 7.29212 10.7649V10.625C7.29212 10.6159 7.29212 10.6068 7.29212 10.5976C7.29208 10.4134 7.29203 10.2266 7.30897 10.0742C7.32622 9.91892 7.37237 9.66091 7.57935 9.45393C7.78632 9.24696 8.04434 9.20081 8.19967 9.18355C8.35205 9.16662 8.5388 9.16666 8.72308 9.1667C8.73221 9.1667 8.74134 9.16671 8.75046 9.16671H10.4171C10.4262 9.16671 10.4354 9.1667 10.4445 9.1667C10.6288 9.16666 10.8155 9.16662 10.9679 9.18355C11.1232 9.20081 11.3813 9.24696 11.5882 9.45393C11.7952 9.66091 11.8414 9.91892 11.8586 10.0742C11.8755 10.2266 11.8755 10.4134 11.8755 10.5976C11.8755 10.6068 11.8755 10.6159 11.8755 10.625V10.7473C13.6887 10.4198 15.4493 9.7129 17.0267 8.61722L17.0457 8.41462C17.1528 7.44694 17.0422 6.74471 16.6491 6.27735C16.2619 5.81706 15.4561 5.41671 13.7503 5.41671H5.41698ZM16.8785 10.1974C15.309 11.1285 13.6041 11.7328 11.8614 12.018C11.8568 12.0789 11.8507 12.1398 11.8426 12.1998C11.8085 12.4519 11.7338 12.7381 11.5509 12.9992C11.161 13.556 10.4725 13.75 9.58379 13.75C8.69998 13.75 8.01322 13.5585 7.6218 13.0062C7.43775 12.7465 7.36157 12.4614 7.32647 12.2092C7.31838 12.151 7.31219 12.0922 7.30747 12.0332C5.56665 11.7688 3.8635 11.1721 2.29425 10.2562L2.74719 15.0875C2.83056 15.8619 3.00316 16.4089 3.41874 16.7886C3.8407 17.1741 4.63935 17.5 6.25031 17.5H12.917C14.5279 17.5 15.3266 17.1741 15.7485 16.7886C16.1641 16.4089 16.3367 15.8619 16.4201 15.0875L16.8785 10.1974ZM8.54279 10.4173C8.54214 10.4768 8.54212 10.5446 8.54212 10.625V11.4833C8.54212 11.7179 8.54417 11.8905 8.56454 12.0369C8.58413 12.1777 8.61525 12.2462 8.64162 12.2834C8.67102 12.3249 8.81759 12.5 9.58379 12.5C10.3534 12.5 10.4983 12.3232 10.5271 12.2821C10.5536 12.2442 10.5846 12.1746 10.6039 12.0322C10.6239 11.8841 10.6255 11.7108 10.6255 11.475V10.625C10.6255 10.5446 10.6254 10.4768 10.6248 10.4173C10.5653 10.4167 10.4975 10.4167 10.4171 10.4167H8.75046C8.67008 10.4167 8.60227 10.4167 8.54279 10.4173Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>'
+  };   // from atoms/icons (icons.json, verbatim) — this component draws no icon of its own
+  var LINE = ' You’ll get an email and app notification the moment they respond.';
+  var SENT = { details: 'The recruiter now has your updated details.' + LINE, answers: 'The recruiter now has your answers.' + LINE,
+               profile: 'The recruiter now has your profile.' + LINE };
+  var el = null, cur = null;
+  function $(s, r) { return (r || doc).querySelector(s); }
+  function emit(stage) { try { doc.dispatchEvent(new CustomEvent('shine:apply-success', { detail: { stage: stage, job: cur && cur.job } })); } catch (e) {} }
+  function reduced() { return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+
+  function build() {
+    if (el) return;
+    var host = doc.createElement('div'); host.setAttribute('data-apf-host', 'apply-success');
+    host.innerHTML =
+      '<div class="bs apf apf-status-sheet" id="apfDone" data-bs-cta="inline" data-bs-scrim="strong" role="dialog" aria-labelledby="apfDoneH" hidden>' +
+        '<div class="bs-top"><div class="bs-handle" aria-hidden="true"></div><button class="bs-close" type="button" data-bs-close aria-label="Close">' + AT['ic_close-outline'] + '</button></div>' +
+        '<div class="bs-body bs-body--gutter"><div class="apf-status apf-status--done">' +
+          '<span class="apf-confetti" aria-hidden="true" data-apf-confetti></span>' +
+          '<span class="apf-badge" aria-hidden="true"><span class="apf-ring"></span><span class="apf-ring"></span>' + AT['ic_check-outline'] + '</span>' +
+          '<h2 class="apf-status-title" id="apfDoneH">Application submitted!</h2>' +
+          '<p class="apf-status-sub" data-apf-sub></p>' +
+          '<div class="apf-job"><span class="apf-tile" aria-hidden="true">' + AT['ic_job-outline'] + '</span><span class="apf-job-text"><b data-apf-job-role></b><span data-apf-job-co></span></span></div>' +
+        '</div>' +
+        '<div class="bs-bottom"><div class="bs-actions">' +
+          '<button class="btn btn--primary btn--lg btn--block" type="button" data-apf="similar">View similar jobs' + AT['ic_arrow-right-outline'] + '</button>' +
+          '<button class="btn btn--secondary btn--lg btn--block" type="button" data-bs-close>Done</button>' +
+        '</div></div></div>' +
+      '</div>';
+    doc.body.appendChild(host);
+    el = $('#apfDone');
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-apf="similar"]'); if (!b || !cur) return;
+      var c = cur; c.similar = true; global.ShineSheet.close(el, 'api'); emit('similar');
+      if (c.onSimilar) setTimeout(function () { c.onSimilar(c.job); }, 280);
+    });
+    el.addEventListener('shine:sheet-closed', function () {
+      var c = cur; if (!c || c.similar) return;
+      emit('done'); if (c.onDone) try { c.onDone(c.job); } catch (e) { console.error(e); }
+    });
+  }
+  function confetti() {
+    var box = $('[data-apf-confetti]', el); if (!box) return;
+    box.innerHTML = ''; if (reduced()) return;
+    var cs = ['--apf-c1', '--apf-c2', '--apf-c3', '--apf-c4', '--apf-c5', '--apf-c6'];
+    for (var i = 0; i < 18; i++) {
+      var p = doc.createElement('i'), a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 96;
+      p.style.cssText = 'background:var(' + cs[i % cs.length] + ');--tx:' + Math.round(Math.cos(a) * r) + 'px;--ty:' + (Math.round(Math.sin(a) * r) + 46) + 'px;--rot:' + ((Math.random() * 540) | 0) +
+        'deg;animation-duration:' + (0.9 + Math.random() * 0.6).toFixed(2) + 's;animation-delay:' + (0.15 + Math.random() * 0.12).toFixed(2) + 's' + (i % 4 === 0 ? ';border-radius:50%' : '');
+      box.appendChild(p);
+    }
+  }
+
+  function open(o) {
+    o = o || {};
+    var Sh = global.ShineSheet; if (!Sh) { console.error('apply-success.js: load bottom-sheet.js first'); return false; }
+    build();
+    cur = { job: o.job || {}, onSimilar: o.onSimilar, onDone: o.onDone, similar: false };
+    $('[data-apf-job-role]', el).textContent = cur.job.role || 'This role';
+    $('[data-apf-job-co]', el).textContent = cur.job.company || '';
+    $('[data-apf-sub]', el).textContent = o.message || SENT[o.sent] || SENT.details;
+    /* one sheet hands over to the next in the same frame — the old one slides away as this one rises, so the dim never
+       drops between them (ShineSheet closes whatever is stacked above a sheet it closes, so close first) */
+    if (o.from && Sh.isOpen(o.from)) Sh.close(o.from, 'api');
+    Sh.open(el, { trigger: o.trigger || null });
+    confetti(); emit('open');
+    return true;
+  }
+  function close() { if (el && global.ShineSheet && global.ShineSheet.isOpen(el)) global.ShineSheet.close(el, 'api'); }
+  function isOpen() { return !!(el && global.ShineSheet && global.ShineSheet.isOpen(el)); }
+
+  global.ShineApplySuccess = { version: '1.0.0', open: open, close: close, isOpen: isOpen, sheet: function () { build(); return el; } };
+})(window);
+</script>
+<!-- ▲ COMPONENT · apply-success -->
+<!-- ▼ COMPONENT · apply-flow v2.1.0 · verbatim copy of App-components/apply-flow/apply-flow.js — do not edit here -->
+<script data-component="apply-flow">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · APPLY FLOW  (app component · App-login)                 v2.1.0 — ShineApply, the ROUTER
+   Pair with apply-flow.css (the apply family's base). One call for every logged-in Apply — JSRP, JD, Similar Jobs,
+   My Jobs, Docket, any card: a page passes the job and the person's state; the router picks the way, sends the
+   application and ends on the success sheet. v2.0.0 (user 2026-12-02) — three ways an Apply can go:
+
+     Apply ─┬─ 1 · profile NOT up to date (questions or not) ──▶ PU MODAL (the questions are skipped — less drop-off)
+            │                                                    → Complete my application → send → SUCCESS
+            ├─ 2 · profile up to date + the recruiter's questions ─▶ QUESTIONS (full-screen) → Submit answers → send → SUCCESS
+            └─ 3 · profile up to date, no questions ───────────────▶ send (the Apply button shows it's busy) → SUCCESS
+     a send that fails ─▶ ERROR SHEET "Application unsuccessful due to unknown error" · [Apply again] → send → SUCCESS
+
+   v2.1.0 (user 2026-12-03: "this modal appears above a different screen instead of above the PU modal"): the result rises
+   OVER THE SHEET IT CAME FROM. The PU modal / the questions stay open under the error and the success sheet (each a bottom
+   sheet stacked on the full-screen, its own strong scrim) — never the page behind them:
+     error   × · swipe · Back → back on the PU modal / the questions, everything still filled in (not a cancel);
+             Apply again → the error goes and the success sheet rises over the same PU modal / questions in one frame
+     success Done · × · View similar jobs → the success sheet and the PU modal / questions under it leave together
+   Way 3 (no sheet to come from) is as before: the result sheets rise over the page.
+
+   The sheets are their own components now, each able to open on its own:
+     Modals/pu-modal          ShinePUModal          the PU (profile update) form + the resume preview
+     Modals/apply-questions   ShineApplyQuestions   "The recruiter needs a few answers."
+     Modals/apply-success     ShineApplySuccess     "Application submitted!"
+   This file keeps the routing, the sending and the ERROR SHEET (#apfFail).
+   Load AFTER: buttons · badges · chips · card-container · field-base · normal-field · multi-input · combo-box ·
+   inline-dropdown · bottom-sheet, then pu-modal · apply-questions · apply-success (CSS and scripts; apply-flow.css first
+   of the four stylesheets — it holds their tokens).
+
+   ShineApply.open(options)
+     options = {
+       job:            { id, role, company, questions: [ … ] },   // questions = the recruiter's questionnaire (ShineApplyQuestions)
+       profileUpdated: true | false,                              // are the five recruiter details current? (the PU rule:
+                                                                  // false when any was last updated > 90 days ago)
+                                                                  // left out → false: the PU modal (as v1 — safe default)
+       last:           { resume, experience, salary, notice, lastWorkingDay, location },   // the profile's details:
+                                                                  // salary / location
+                                                                  // fill those questions ("From your profile")
+       lastUpdated:    '90 days',                                 // the PU modal's "You last updated these details …"
+       preview:        html | function (fileName) {},             // the resume document (PU modal's preview)
+       submit:         function (application) { return Promise }, // sends it; reject → the error sheet. Without it (demo):
+       failFirst:      true | false,                              // the FIRST send fails, "Apply again" succeeds — default
+                                                                  // true on the PU way (as pu-modal4), false on the others
+       trigger:        el,                                        // the Apply button: focus returns here; way 3 shows it busy
+       onApplied:      function (application, job) {},            // after the success sheet opens
+       onSimilar:      function (job) {},                         // "View similar jobs"
+       onClose:        function (reason, job) {}                  // left without applying: 'cancel' (closed the PU modal or
+                                                                  // the questions) · 'failed' (closed the error sheet)
+     }
+     application = the PU modal's data on way 1 ({ resume, fresher, experience, salary, notice, lastWorkingDay, location }),
+                   plus { route: 'update' | 'questions' | 'direct', answers: { … } | null, questionsSkipped: true | false }
+   ShineApply.route(options) → 'update' | 'questions' | 'direct'   (which way open() would go — nothing opens)
+   ShineApply.close() · ShineApply.isOpen() · ShineApply.notice · ShineApply.cities · ShineApply.version
+   Event 'shine:apply' on document — detail { stage: 'open' | 'submit' | 'failed' | 'applied' | 'similar' | 'cancel', route, job, data }
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+  if (global.ShineApply) return;
+  var doc = global.document;
+  var AT = {
+    'ic_close-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_close-outline" viewBox="0 0 20 20" fill="none"><path d="M16.2528 3.00257L16.3599 3.01371L16.3814 3.01543L16.4028 3.02228L16.5056 3.05313L16.5253 3.05999L16.5433 3.06942L16.6582 3.12941L16.6753 3.14398L16.7584 3.21254L16.7747 3.22625L16.7884 3.24253L16.857 3.32566L16.8716 3.3428L16.9316 3.45764L16.941 3.47564L16.947 3.49535L16.9787 3.59819L16.9855 3.61876L16.9873 3.64104L16.9984 3.74816L17.0001 3.76959L16.9984 3.79101L16.9873 3.89814L16.9855 3.92042L16.9787 3.94099L16.947 4.04383L16.941 4.06354L16.9316 4.08154L16.8716 4.19638L16.857 4.21352L16.7884 4.29665L16.7816 4.30522L11.0859 10L16.7816 15.6956L16.7884 15.7042L16.857 15.7873L16.8716 15.8045L16.9316 15.9193L16.941 15.9373L16.947 15.957L16.9787 16.0599L16.9855 16.0804L16.9873 16.1027L16.9984 16.2098L17.0001 16.2313L16.9984 16.2527L16.9873 16.3598L16.9855 16.3812L16.9787 16.4027L16.947 16.5055L16.941 16.5252L16.9316 16.5432L16.8716 16.6581L16.857 16.6752L16.7884 16.7583L16.7747 16.7746L16.7584 16.7883L16.6753 16.8569L16.6582 16.8714L16.5433 16.9314L16.5253 16.9409L16.5056 16.9469L16.4028 16.9786L16.3814 16.9854L16.3599 16.9871L16.2528 16.9983L16.2314 17L16.21 16.9983L16.1028 16.9871L16.0806 16.9854L16.06 16.9786L15.9571 16.9469L15.9374 16.9409L15.9194 16.9314L15.8046 16.8714L15.7875 16.8569L15.7043 16.7883L15.6958 16.7815L10.0001 11.0858L4.30534 16.7815L4.29676 16.7883L4.21364 16.8569L4.1965 16.8714L4.08166 16.9314L4.06366 16.9409L4.04395 16.9469L3.94111 16.9786L3.92054 16.9854L3.89826 16.9871L3.79113 16.9983L3.76971 17L3.74828 16.9983L3.64116 16.9871L3.61888 16.9854L3.59831 16.9786L3.49547 16.9469L3.47576 16.9409L3.45776 16.9314L3.34292 16.8714L3.32578 16.8569L3.24265 16.7883L3.22637 16.7746L3.21266 16.7583L3.1441 16.6752L3.12953 16.6581L3.06954 16.5432L3.06011 16.5252L3.05325 16.5055L3.0224 16.4027L3.01555 16.3812L3.01383 16.3598L3.00269 16.2527L3.00098 16.2313L3.00269 16.2098L3.01383 16.1027L3.01555 16.0804L3.0224 16.0599L3.05325 15.957L3.06011 15.9373L3.06954 15.9193L3.12953 15.8045L3.1441 15.7873L3.21266 15.7042L3.21951 15.6956L3.22637 15.6879L8.91344 10L3.21866 4.30522L3.21266 4.29665L3.1441 4.21352L3.12953 4.19638L3.06954 4.08154L3.06011 4.06354L3.05325 4.04383L3.0224 3.94099L3.01555 3.92042L3.01383 3.89814L3.00269 3.79101L3.00098 3.76959L3.00269 3.74816L3.01383 3.64104L3.01555 3.61876L3.0224 3.59819L3.05325 3.49535L3.06011 3.47564L3.06954 3.45764L3.12953 3.3428L3.1441 3.32566L3.21266 3.24253L3.22637 3.22625L3.24265 3.21254L3.32578 3.14398L3.34292 3.12941L3.45776 3.06942L3.47576 3.05999L3.49547 3.05313L3.59831 3.02228L3.61888 3.01543L3.64116 3.01371L3.74828 3.00257L3.76971 3L3.79113 3.00257L3.89826 3.01371L3.92054 3.01543L3.94111 3.02228L4.04395 3.05313L4.06366 3.05999L4.08166 3.06942L4.1965 3.12941L4.21364 3.14398L4.29676 3.21254L4.30534 3.21854L10.0001 8.91332L15.688 3.22625L15.6958 3.21939L15.7043 3.21254L15.7875 3.14398L15.8046 3.12941L15.9194 3.06942L15.9374 3.05999L15.9571 3.05313L16.06 3.02228L16.0806 3.01543L16.1028 3.01371L16.21 3.00257L16.2314 3L16.2528 3.00257Z" fill="currentColor"/></svg>'
+  };   // from atoms/icons (icons.json, verbatim) — this component draws no icon of its own
+  var BUSY_MS = 700;
+  var cur = null, fail = null;
+  function $(s, r) { return (r || doc).querySelector(s); }
+  function emit(stage, data) { try { doc.dispatchEvent(new CustomEvent('shine:apply', { detail: { stage: stage, route: cur && cur.route, job: cur && cur.job, data: data || null } })); } catch (e) {} }
+  function PU() { return global.ShinePUModal; }
+  function QS() { return global.ShineApplyQuestions; }
+  function OK() { return global.ShineApplySuccess; }
+
+  /* ── which way ──────────────────────────────────────────────────── */
+  function route(o) {
+    o = o || {};
+    var qs = (o.job && o.job.questions) || [];
+    if (o.profileUpdated !== true) return 'update';      // out of date → the PU modal; its questions are skipped (user 2026-12-02)
+    return qs.length ? 'questions' : 'direct';
+  }
+
+  /* ── the error sheet (the result screen, failed) ────────────────── */
+  function buildFail() {
+    if (fail) return;
+    var host = doc.createElement('div'); host.setAttribute('data-apf-host', 'apply-flow');
+    host.innerHTML =
+      '<div class="bs apf apf-status-sheet" id="apfFail" data-bs-cta="inline" data-bs-scrim="strong" role="alertdialog" aria-labelledby="apfFailH" hidden>' +
+        '<div class="bs-top"><div class="bs-handle" aria-hidden="true"></div><button class="bs-close" type="button" data-bs-close aria-label="Close">' + AT['ic_close-outline'] + '</button></div>' +
+        '<div class="bs-body bs-body--gutter"><div class="apf-status apf-status--fail">' +
+          '<span class="apf-badge" aria-hidden="true"><span class="apf-ring"></span><span class="apf-ring"></span>' + AT['ic_close-outline'] + '</span>' +
+          '<h2 class="apf-status-title" id="apfFailH">Application unsuccessful due to unknown error</h2>' +
+          '<p class="apf-status-sub">Something went wrong on our end. Please try again.</p>' +
+        '</div>' +
+        '<div class="bs-bottom"><div class="bs-actions"><button class="btn btn--primary btn--lg btn--block" type="button" data-apf="retry">Apply again</button></div></div></div>' +
+      '</div>';
+    doc.body.appendChild(host);
+    fail = $('#apfFail');
+    fail.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-apf="retry"]'); if (!b || !cur) return;
+      send(cur.payload, { sheet: fail, busy: function (on) { busy(b, on); }, close: function () { cur.leaving = true; global.ShineSheet.close(fail, 'api'); } });
+    });
+    fail.addEventListener('shine:sheet-closed', function () {               // the error screen dismissed: not applied
+      if (!cur) return;
       if (cur.leaving) { cur.leaving = false; return; }
-      emit('cancel'); var c = cur; if (c.onClose) c.onClose('cancel', c.job);
+      if (cur.base && global.ShineSheet.isOpen(cur.base)) return;          // v2.1.0: back on the PU modal / questions — still applying
+      emit('cancel'); var c = cur; if (c.onClose) c.onClose('failed', c.job);
     });
-    S.fail.addEventListener('shine:sheet-closed', function () {               // the error screen dismissed: not applied
-      if (!cur || cur.sending || global.ShineSheet.isOpen(S.done)) return;
-      emit('cancel'); var c = cur; if (c.onClose) c.onClose('cancel', c.job);
-    });
+  }
+
+  /* ── sending ────────────────────────────────────────────────────── */
+  function busy(btn, on) {                                // the buttons atom's loading state
+    if (!btn || !btn.classList || !btn.classList.contains('btn')) return;
+    if (on) { btn.setAttribute('aria-busy', 'true'); btn.disabled = true; if (!$('.btn-spinner', btn)) btn.insertAdjacentHTML('afterbegin', '<span class="btn-spinner" aria-hidden="true"></span>'); }
+    else { btn.removeAttribute('aria-busy'); var sp = $('.btn-spinner', btn); if (sp) sp.remove(); btn.disabled = false; }
+  }
+  function send(payload, ctl) {
+    if (!cur || cur.sending) return;
+    var c = cur, job = c.job, n = ++c.attempt;
+    c.payload = payload; c.sending = true; ctl.busy(true); emit('submit', payload);
+    var run = c.submit ? function () { return Promise.resolve().then(function () { return c.submit(payload); }); }
+                       : function () { return new Promise(function (res, rej) { setTimeout(function () { (c.failFirst && n === 1) ? rej(new Error('demo')) : res(); }, BUSY_MS); }); };
+    run().then(function () { sent(true); }, function () { sent(false); });
+    function sent(ok) {
+      if (cur !== c) return;
+      c.sending = false; ctl.busy(false);
+      if (ctl.sheet && ctl.sheet !== fail) { c.base = ctl.sheet; c.baseClose = ctl.close; }   // the sheet it came from stays under the result
+      var over = c.base && global.ShineSheet.isOpen(c.base);
+      if (ok) {
+        if (ctl.sheet === fail || !over) ctl.close();       // the error goes (or, with nothing under it, the sheet it came from) —
+        OK().open({ job: job, sent: c.route === 'update' ? 'details' : c.route === 'questions' ? 'answers' : 'profile', trigger: c.trigger,
+          onSimilar: function (j) { emit('similar'); if (c.onSimilar) c.onSimilar(j); } });   // … the success sheet rises in the same frame
+        if (over) leaveTogether(c);
+        emit('applied', payload);
+        if (c.onApplied) try { c.onApplied(payload, job); } catch (e) { console.error(e); }
+      } else {
+        buildFail(); global.ShineSheet.open(fail, { trigger: c.trigger }); emit('failed', payload);   // over the PU modal / questions
+      }
+    }
+  }
+  /* v2.1.0 — the success sheet over the PU modal / questions: whichever way it is closed, the sheet under it closes with it
+     (as 'sent', so not a cancel). Next tick: ShineSheet is still taking the success sheet off its stack in this one. */
+  function leaveTogether(c) {
+    var s = OK().sheet && OK().sheet(); if (!s) return;
+    function go() { s.removeEventListener('shine:sheet-close', go); setTimeout(function () { if (c.baseClose && c.base && global.ShineSheet.isOpen(c.base)) c.baseClose(); }, 0); }
+    s.addEventListener('shine:sheet-close', go);
+  }
+  function application(route, data, answers) {
+    var a = {}, k; data = data || {};
+    for (k in data) a[k] = data[k];
+    a.route = route; a.answers = answers || null; a.questionsSkipped = route === 'update' && !!(cur.job.questions && cur.job.questions.length);
+    return a;
   }
 
   /* ── API ────────────────────────────────────────────────────────── */
   function open(o) {
     o = o || {};
     if (!global.ShineSheet) { console.error('apply-flow.js: load bottom-sheet.js first'); return false; }
-    build();
-    cur = { job: o.job || {}, last: o.last || {}, lastUpdated: o.lastUpdated || '', preview: o.preview || null, submit: typeof o.submit === 'function' ? o.submit : null,
-            trigger: o.trigger || null, onApplied: o.onApplied, onSimilar: o.onSimilar, onClose: o.onClose, attempt: 0, sending: false, leaving: false, data: null };
-    reset();
-    global.ShineSheet.open(S.form, { trigger: cur.trigger });
+    if (!PU() || !QS() || !OK()) { console.error('apply-flow.js: load pu-modal.js, apply-questions.js and apply-success.js first'); return false; }
+    if (cur && cur.sending) return false;
+    var way = route(o);
+    cur = { route: way, job: o.job || {}, last: o.last || {}, submit: typeof o.submit === 'function' ? o.submit : null,
+            failFirst: typeof o.failFirst === 'boolean' ? o.failFirst : way === 'update', trigger: o.trigger || null,
+            onApplied: o.onApplied, onSimilar: o.onSimilar, onClose: o.onClose, attempt: 0, sending: false, leaving: false, payload: null,
+            base: null, baseClose: null };
+    var c = cur;
+    function cancelled(reason) { if (cur !== c) return; emit('cancel'); if (c.onClose) c.onClose(reason || 'cancel', c.job); }
+    if (way === 'update') {
+      PU().open({ job: c.job, last: c.last, lastUpdated: o.lastUpdated || '', preview: o.preview || null, trigger: c.trigger, onClose: cancelled,
+        onSubmit: function (data, ctl) { send(application('update', data, null), ctl); } });
+    } else if (way === 'questions') {
+      QS().open({ job: c.job, questions: c.job.questions, last: c.last, cities: PU().cities, trigger: c.trigger, onClose: cancelled,
+        onSubmit: function (answers, ctl) { send(application('questions', null, answers), ctl); } });
+    } else {
+      var btn = c.trigger;                                // straight on: the Apply button says it's sending, then the success sheet
+      send(application('direct', null, null), { sheet: null, busy: function (on) { busy(btn, on); }, close: function () {} });
+    }
     emit('open');
     return true;
   }
-  function close() { if (global.ShineSheet && built) [S.done, S.fail, S.preview, S.form].forEach(function (s) { if (global.ShineSheet.isOpen(s)) global.ShineSheet.close(s, 'api'); }); }
-  function isOpen() { return !!(built && global.ShineSheet && [S.form, S.fail, S.done].some(function (s) { return global.ShineSheet.isOpen(s); })); }
+  function close() {
+    if (PU()) PU().close();
+    if (QS()) QS().close();
+    if (OK()) OK().close();
+    if (fail && global.ShineSheet.isOpen(fail)) global.ShineSheet.close(fail, 'api');
+  }
+  function isOpen() {
+    return !!((PU() && PU().isOpen()) || (QS() && QS().isOpen()) || (OK() && OK().isOpen()) || (fail && global.ShineSheet && global.ShineSheet.isOpen(fail)));
+  }
 
-  global.ShineApply = { version: '1.2.5', open: open, close: close, isOpen: isOpen, notice: NOTICE.slice(), cities: CITIES.slice() };
+  var api = { version: '2.1.0', open: open, route: route, close: close, isOpen: isOpen };
+  ['notice', 'cities'].forEach(function (k) {                // the PU modal's lists (whichever script loaded first)
+    Object.defineProperty(api, k, { enumerable: true, get: function () { return PU() ? PU()[k].slice() : []; } });
+  });
+  global.ShineApply = api;
 })(window);
 </script>
 <!-- ▲ COMPONENT · apply-flow -->
