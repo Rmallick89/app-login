@@ -3464,10 +3464,15 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 @media (prefers-reduced-motion: reduce) { .shs-link { transition: none; } }
 </style>
 <!-- ▲ PAGE · share-sheet -->
-<!-- ▼ COMPONENT · hamburger-menu v1.0.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.css — do not edit here -->
+<!-- ▼ COMPONENT · hamburger-menu v1.4.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.css — do not edit here -->
 <style data-component="hamburger-menu">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.0.0
+   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.4.0
+   v1.4.0 (user 2026-12-09) · View profile in the app's black (the buttons atom's Primary: surface.inverse.base), a little wider (sides 22 → 30)
+   v1.3.0 (user 2026-12-09) · profile block: sits lower (top 20 → 32), photo 25 % smaller (72 → 54), View profile pill wider (side padding 12 → 22)
+   v1.2.0 (user 2026-12-09) · more room between the options: rows 52 → 60 (12 above / below), 52 on screens up to 680 tall
+   v1.1.0 (user 2026-12-09) · a soft separator between the options (the onboarding sheets' line — combo box v4.6.0) ·
+            smaller text from the profile to the options · more room between the profile and the first card (16 → 24)
    The logged-in app's menu, opened by the top app bar's ☰ (its `shine:menu` event).
    Built from the user's pick (2026-12-09): sample 8 "Frosted glass", refined — a frosted panel floating
    8 below the status bar · × at 12/12 · the profile centred (photo, name, role, "View profile →") ·
@@ -3513,8 +3518,13 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
   --hm-surface-brand-intense: var(--hm-p-brand-500);
   --hm-surface-brand-intense-hover: var(--hm-p-brand-600);
   --hm-surface-brand-intense-pressed: var(--hm-p-brand-700);
+  --hm-surface-inverse-base: var(--hm-p-cn-black);             /* the app's black — buttons atom Primary (v1.4.0) */
+  --hm-surface-inverse-state-hover: var(--hm-p-cn-700);
+  --hm-surface-inverse-state-pressed: var(--hm-p-cn-600);
+  --hm-content-on-inverse: var(--hm-p-white);                   /* content.on-fill-dark.base (light) · content.inverse.base (dark) */
   --hm-surface-neutral-glass: var(--hm-p-white-glass);          /* PROPOSED surface.neutral.glass */
   --hm-stroke-neutral-glass: var(--hm-p-white-glass-edge);      /* PROPOSED stroke.neutral.glass  */
+  --hm-stroke-neutral-base: var(--hm-p-cn-200);                 /* the soft separator's line (v1.1.0) */
   --hm-stroke-neutral-focus: var(--hm-p-brand-500);
 
   /* ELEVATION — §2.5 (light α) */
@@ -3527,24 +3537,25 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
   --hm-weight-medium: 500; --hm-weight-semibold: 600; --hm-weight-bold: 700;
   --hm-heading-md-size: 18px; --hm-heading-md-lh: 22px; --hm-heading-md-ls: -0.2px;   /* Heading / md — the name      */
   --hm-heading-sm-size: 16px; --hm-heading-sm-lh: 20px;                                /* Heading / sm — 2xl initials  */
-  --hm-label-lg-size: 14px;   --hm-label-lg-lh: 14px;                                  /* Label / lg — xl initials, "View profile" */
+  --hm-label-lg-size: 14px;   --hm-label-lg-lh: 14px;                                  /* Label / lg — xl initials          */
+  --hm-label-md-size: 12px;   --hm-label-md-lh: 12px;                                  /* Label / md — "View profile" (v1.1.0) */
   --hm-body-lg-size: 16px;    --hm-body-lg-lh: 24px;                                   /* Body / lg — the options      */
   --hm-body-md-size: 14px;    --hm-body-md-lh: 20px;                                   /* Body / md — the role         */
   --hm-body-sm-size: 12px;    --hm-body-sm-lh: 18px;                                   /* Body / sm — the version      */
 
   /* SPACING — §2.3 (mobile) */
-  --hm-spacing-inset-xs: 4px; --hm-spacing-inset-sm: 6px; --hm-spacing-inset-md: 8px; --hm-spacing-inset-lg: 12px; --hm-spacing-inset-xl: 16px;
+  --hm-spacing-inset-xs: 4px; --hm-spacing-inset-sm: 6px; --hm-spacing-inset-md: 8px; --hm-spacing-inset-lg: 12px; --hm-spacing-inset-xl: 16px; --hm-spacing-inset-xxl: 22px;
   --hm-spacing-inline-sm: 4px; --hm-spacing-inline-lg: 12px;
-  --hm-spacing-stack-xxs: 4px; --hm-spacing-stack-xs: 8px; --hm-spacing-stack-md: 12px; --hm-spacing-stack-xl: 20px;
+  --hm-spacing-stack-xxs: 4px; --hm-spacing-stack-xs: 8px; --hm-spacing-stack-md: 12px; --hm-spacing-stack-xl: 20px; --hm-spacing-stack-xxl: 24px; --hm-spacing-section-lg: 32px;
 
   /* SIZE — §2.4 */
   --hm-radius-2xl: 24px;       /* size.radius.2xl — the white cards ("floating elements") */
   --hm-radius-3xl: 32px;       /* size.radius.3xl — the panel ("large overlays"; the bottom sheet's corners too) */
   --hm-radius-full: 1024px;
   --hm-stroke-thin: 1px; --hm-stroke-thick: 2px;
-  --hm-icon-sm: 14px; --hm-icon-md: 16px; --hm-icon-lg: 20px;
+  --hm-icon-xs: 12px; --hm-icon-sm: 14px; --hm-icon-md: 16px; --hm-icon-lg: 20px;
   --hm-control-sm: 40px;       /* size.control.sm (proposed in A.02) — the close disc / minimum hit area */
-  --hm-avatar-2xl: 72px; --hm-avatar-xl: 56px;   /* A.08 Avatar 2xl ("profile dashboard header") · xl on short screens */
+  --hm-avatar-md: 54px;        /* v1.3.0 — the user's "25 % smaller" than A.08 2xl 72 (DS exception; nearest DS size xl 56) */
   --hm-blur-glass: 28px;       /* PROPOSED effect.blur.glass — the frosted panel */
   --hm-saturate-glass: 1.6;    /* PROPOSED effect.saturate.glass                 */
 
@@ -3560,9 +3571,12 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
   --hm-pad-bottom: var(--hm-spacing-inset-xl);     /* version → panel bottom: 16                          */
   --hm-close-offset: var(--hm-spacing-inset-lg);   /* × from the panel's top-left: 12/12 (unchanged — user) */
   --hm-card-gap: var(--hm-spacing-stack-md);       /* between the two cards: 12                           */
+  --hm-row-py: var(--hm-spacing-inset-lg);         /* above / below an option: 12 → rows 60 (v1.2.0, was 8 — user)  */
+  --hm-me-gap: var(--hm-spacing-stack-xxl);        /* profile → the first card: 24 (v1.1.0, was 16 — user)  */
   --hm-card-pad: var(--hm-spacing-inset-xs);       /* card → rows: 4                                      */
   --hm-row-radius: calc(var(--hm-radius-2xl) - var(--hm-card-pad));   /* 20 — concentric with the card      */
-  --hm-avatar: var(--hm-avatar-2xl);
+  --hm-avatar: var(--hm-avatar-md);
+  --hm-me-top: var(--hm-spacing-section-lg);      /* panel top → photo area: 32 (v1.3.0, was 20 — user: "a bit down") */
   --hm-max-w: 414px;                               /* the panel never grows past a large phone (430 − 2·8)  */
   --hm-z: 100;                                     /* the bottom sheet's base layer (--bs-z): scrim · strip · panel */
   --hm-safe-top: env(safe-area-inset-top, 0px);
@@ -3574,14 +3588,18 @@ html.in-app .hm { --hm-safe-top: 0px; --hm-safe-bottom: 0px; }
 @media (min-width: 768px) {
   .hm {
     --hm-heading-md-size: 20px; --hm-heading-md-lh: 24px;
-    --hm-spacing-inset-xs: 6px; --hm-spacing-inset-sm: 8px; --hm-spacing-inset-md: 10px; --hm-spacing-inset-lg: 14px; --hm-spacing-inset-xl: 20px;
+    --hm-spacing-inset-xs: 6px; --hm-spacing-inset-sm: 8px; --hm-spacing-inset-md: 10px; --hm-spacing-inset-lg: 14px; --hm-spacing-inset-xl: 20px; --hm-spacing-inset-xxl: 32px;
     --hm-spacing-inline-sm: 6px; --hm-spacing-inline-lg: 16px;
-    --hm-spacing-stack-xxs: 6px; --hm-spacing-stack-xs: 10px; --hm-spacing-stack-md: 16px; --hm-spacing-stack-xl: 32px;
+    --hm-spacing-stack-xxs: 6px; --hm-spacing-stack-xs: 10px; --hm-spacing-stack-md: 16px; --hm-spacing-stack-xl: 32px; --hm-spacing-stack-xxl: 28px; --hm-spacing-section-lg: 48px;
   }
 }
 
 /* dark mode — DS dark mappings; only when an ancestor sets data-theme="dark" */
 [data-theme="dark"] .hm {
+  --hm-surface-inverse-base: var(--hm-p-wn-100);
+  --hm-surface-inverse-state-hover: var(--hm-p-cn-100);
+  --hm-surface-inverse-state-pressed: var(--hm-p-cn-200);
+  --hm-content-on-inverse: var(--hm-p-cn-black);
   --hm-content-neutral-base: var(--hm-p-cn-50);
   --hm-content-neutral-muted: var(--hm-p-cn-300);
   --hm-content-neutral-faded: var(--hm-p-cn-400);
@@ -3592,6 +3610,7 @@ html.in-app .hm { --hm-safe-top: 0px; --hm-safe-bottom: 0px; }
   --hm-surface-neutral-state-pressed: var(--hm-p-cn-600);
   --hm-surface-neutral-glass: var(--hm-p-cn-900-glass);
   --hm-stroke-neutral-glass: rgba(255,255,255,.08);
+  --hm-stroke-neutral-base: var(--hm-p-cn-700);                 /* the separator in dark — combo box's dark line */
   --hm-stroke-neutral-focus: var(--hm-p-brand-300);
   --hm-elevation-neutral-raised: 0 1px 3px rgba(var(--hm-p-shadow),.40), 0 1px 2px rgba(var(--hm-p-shadow),.25);
   --hm-elevation-neutral-modal: 0 24px 60px -12px rgba(var(--hm-p-shadow),.65), 0 6px 16px -6px rgba(var(--hm-p-shadow),.40);
@@ -3642,30 +3661,30 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
 /* ── 2 · Profile — photo · name · role · "View profile →" (one button → the Me tab) ── */
 .hm-me {
   display: flex; flex-direction: column; align-items: center; width: 100%;
-  padding: var(--hm-spacing-stack-xl) var(--hm-spacing-inset-xl) var(--hm-spacing-inset-xl);
+  padding: var(--hm-me-top) var(--hm-spacing-inset-xl) var(--hm-me-gap);
   border-radius: var(--hm-radius-2xl); text-align: center;
 }
 .hm-av {
   display: grid; place-items: center; width: var(--hm-avatar); height: var(--hm-avatar); margin-bottom: var(--hm-spacing-stack-xs);
   border-radius: var(--hm-radius-full); overflow: hidden;
   background: var(--hm-surface-brand-intense); color: var(--hm-content-on-fill-dark-base);   /* brand fill — the app's profile-photo exception (top app bar v2.2.0) */
-  font: var(--hm-weight-bold) var(--hm-heading-sm-size)/var(--hm-heading-sm-lh) var(--hm-typeface-brand); text-transform: uppercase;
+  font: var(--hm-weight-bold) var(--hm-label-lg-size)/var(--hm-label-lg-lh) var(--hm-typeface-brand); text-transform: uppercase;   /* initials Label / lg 14 — A.08's font for this size (v1.3.0) */
   box-shadow: 0 0 0 var(--hm-stroke-thick) var(--hm-surface-neutral-raised), var(--hm-elevation-neutral-raised);   /* A.08 ring: stroke.thick */
 }
 .hm-av img { width: 100%; height: 100%; object-fit: cover; }
-.hm-name { max-width: 100%; font: var(--hm-weight-bold) var(--hm-heading-md-size)/var(--hm-heading-md-lh) var(--hm-typeface-brand); letter-spacing: var(--hm-heading-md-ls); overflow-wrap: anywhere; }
-.hm-role { max-width: 100%; margin-top: var(--hm-spacing-stack-xxs); font: var(--hm-weight-medium) var(--hm-body-md-size)/var(--hm-body-md-lh) var(--hm-typeface-brand); color: var(--hm-content-neutral-muted); }
+.hm-name { max-width: 100%; font: var(--hm-weight-bold) var(--hm-heading-sm-size)/var(--hm-heading-sm-lh) var(--hm-typeface-brand);   /* Heading / sm 16 (v1.1.0, was Heading / md 18) */ overflow-wrap: anywhere; }
+.hm-role { max-width: 100%; margin-top: var(--hm-spacing-stack-xxs); font: var(--hm-weight-medium) var(--hm-body-sm-size)/var(--hm-body-sm-lh) var(--hm-typeface-brand);   /* Body / sm 12 (v1.1.0, was Body / md 14) */ color: var(--hm-content-neutral-muted); }
 .hm-role:empty { display: none; }
 .hm-view {
   display: inline-flex; align-items: center; gap: var(--hm-spacing-inline-sm); margin-top: var(--hm-spacing-stack-md);
-  padding: var(--hm-spacing-inset-md) var(--hm-spacing-inset-lg); border-radius: var(--hm-radius-full);
-  background: var(--hm-surface-brand-intense); color: var(--hm-content-on-fill-dark-base);
-  font: var(--hm-weight-semibold) var(--hm-label-lg-size)/var(--hm-label-lg-lh) var(--hm-typeface-brand);
+  padding: var(--hm-spacing-inset-md) calc(var(--hm-spacing-inset-xxl) + var(--hm-spacing-inset-md)); border-radius: var(--hm-radius-full);   /* sides 22 + 8 = 30 (v1.4.0; v1.3.0 22; v1.0 12 — user: wider) */
+  background: var(--hm-surface-inverse-base); color: var(--hm-content-on-inverse);   /* the app's black (v1.4.0, was brand blue — user) */
+  font: var(--hm-weight-semibold) var(--hm-label-md-size)/var(--hm-label-md-lh) var(--hm-typeface-brand);   /* Label / md 12 (v1.1.0, was Label / lg 14) */
   transition: background-color 120ms ease;
 }
-.hm-view svg { width: var(--hm-icon-sm); height: var(--hm-icon-sm); }
-.hm-me:active .hm-view { background: var(--hm-surface-brand-intense-pressed); }
-@media (hover: hover) { .hm-me:hover .hm-view { background: var(--hm-surface-brand-intense-hover); } }
+.hm-view svg { width: var(--hm-icon-xs); height: var(--hm-icon-xs); }   /* size.icon.xs — pairs with 12 */
+.hm-me:active .hm-view { background: var(--hm-surface-inverse-state-pressed); }
+@media (hover: hover) { .hm-me:hover .hm-view { background: var(--hm-surface-inverse-state-hover); } }
 
 /* ── 3 · Options — two white cards ─────────────────────────────────── */
 .hm-card {
@@ -3675,11 +3694,22 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
 .hm-card + .hm-card { margin-top: var(--hm-card-gap); }
 .hm-row {
   display: flex; align-items: center; gap: var(--hm-spacing-inline-lg); width: 100%;
-  padding: var(--hm-spacing-inset-md) var(--hm-spacing-inset-lg); border-radius: var(--hm-row-radius);
-  font: var(--hm-weight-semibold) var(--hm-body-lg-size)/var(--hm-body-lg-lh) var(--hm-typeface-brand);
+  padding: var(--hm-row-py) var(--hm-spacing-inset-lg); border-radius: var(--hm-row-radius);
+  font: var(--hm-weight-semibold) var(--hm-body-md-size)/var(--hm-body-md-lh) var(--hm-typeface-brand);   /* Body / md 14 (v1.1.0, was Body / lg 16) */
   transition: background-color 120ms ease;
 }
+/* v1.1.0 · the separator between two options — the onboarding sheets' soft line (combo box v4.6.0 `data-combo-divided`,
+   App-logout › App signup: Notice period, Employment type, Grading system …): 1 px stroke.neutral.base, fading out at both
+   ends, 4 % in from each side of the row */
+.hm-card > li { position: relative; }
+.hm-card > li + li::before {
+  content: ""; position: absolute; top: 0; left: 4%; right: 4%; height: var(--hm-stroke-thin); pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--hm-stroke-neutral-base) 18%, var(--hm-stroke-neutral-base) 82%, transparent);
+}
 .hm-row:active { background: var(--hm-surface-neutral-state-pressed); }
+/* a pressed (or hovered) row's grey reaches its edges — the lines on either side step aside, as in the sheet's lists */
+.hm-card > li:has(> .hm-row:active)::before, .hm-card > li:has(> .hm-row:active) + li::before { opacity: 0; }
+@media (hover: hover) { .hm-card > li:has(> .hm-row:hover)::before, .hm-card > li:has(> .hm-row:hover) + li::before { opacity: 0; } }
 @media (hover: hover) { .hm-row:hover { background: var(--hm-surface-neutral-state-hover); } }
 .hm-ico {
   display: grid; place-items: center; flex: none; border-radius: var(--hm-radius-full);
@@ -3693,13 +3723,15 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
 /* ── 4 · App version ───────────────────────────────────────────────── */
 .hm-ver { margin: var(--hm-spacing-stack-md) 0 0; text-align: center; font: var(--hm-weight-medium) var(--hm-body-sm-size)/var(--hm-body-sm-lh) var(--hm-typeface-brand); color: var(--hm-content-neutral-muted); }
 
+/* phones up to 680 tall (iPhone SE 2/3 as an app, an iPhone in Safari): rows keep 52 so the menu still fits without scrolling */
+@media (max-height: 680px) { .hm { --hm-row-py: var(--hm-spacing-inset-md); } }
+
 /* short phones (≤ 640 tall): A.08 xl photo, tighter rows — everything still fits without scrolling */
 @media (max-height: 640px) {
-  .hm { --hm-avatar: var(--hm-avatar-xl); }
-  .hm-av { font-size: var(--hm-label-lg-size); line-height: var(--hm-label-lg-lh); }
-  .hm-me { padding-top: var(--hm-spacing-inset-lg); padding-bottom: var(--hm-spacing-inset-lg); }
+  .hm { --hm-me-top: var(--hm-spacing-stack-xl); }
+  .hm-me { padding-bottom: var(--hm-spacing-stack-xl); }
   .hm-view { margin-top: var(--hm-spacing-stack-xs); }
-  .hm-row { padding-top: var(--hm-spacing-inset-sm); padding-bottom: var(--hm-spacing-inset-sm); }
+  .hm { --hm-row-py: var(--hm-spacing-inset-sm); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5869,10 +5901,10 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
 })(window);
 </script>
 <!-- ▲ COMPONENT · nav-card -->
-<!-- ▼ COMPONENT · hamburger-menu v1.0.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.js — do not edit here -->
+<!-- ▼ COMPONENT · hamburger-menu v1.4.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.js — do not edit here -->
 <script data-component="hamburger-menu">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.0.0
+   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.4.0
    Pair with hamburger-menu.css — and load the bottom-sheet component's CSS first: the menu uses ITS scrim
    (`.bs-scrim`) and status-bar strip (`.bs-statusbar`), so the page dims exactly as under a bottom sheet.
    Zero dependencies (ShineSheet / ShineTopBar are not needed, only bottom-sheet.css). No build step.
@@ -5925,7 +5957,7 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
   'use strict';
   if (global.ShineHamburgerMenu) return;
   var doc = global.document;
-  var VERSION = '1.0.0';
+  var VERSION = '1.4.0';
 
   /* icons — verbatim from the icons atom (App-components/atoms/icons/icons.json).
      Alerts · Company · Settings use stand-ins until a bell, a building and a gear are added to the atom. */
