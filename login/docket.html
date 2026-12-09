@@ -3632,6 +3632,149 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
 }
 </style>
 <!-- ▲ COMPONENT · hamburger-menu -->
+<!-- ▼ COMPONENT · web-view v1.0.0 · verbatim copy of App-components/Modals/web-view/web-view.css — do not edit here -->
+<style data-component="web-view">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · IN-APP WEB VIEW  (app component · App-login · Modals)      v1.0.0
+   Opens a web page inside the app (like Instagram's in-app browser) — the user's pick, 2026-12-09: sample 3 "App screen",
+   refined: it slides in from the right like any app screen · the bar: ← back (36 Muted pill, 16 icon) · the page title
+   (Body / md bold 14) with the site under it (Body / sm 12) · ⋮ → the bottom sheet with Copy link · Share · Open in
+   browser · a 2 px loading line right under the bar, left → right, gone once the page is on screen.
+   First use: the hamburger menu's Jobseeker Services and Courses → https://learning.shine.com/.
+
+   • Pair with web-view.js (ShineWebView) — it builds the markup into <body>; nothing to paste.
+   • Needs the bottom-sheet component (bottom-sheet.css + .js) for the ⋮ actions sheet — load it first.
+   • Token layer `--wv-*` mirrors design-system/DESIGN-SYSTEM.md; rules use semantic tokens only.
+   • Closed = [hidden]. Inside the Android app (html.in-app) the top safe area is ignored, as in the bottom sheet.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Token layer ───────────────────────────────────────────────────── */
+.wv, .wv-sheet {
+  /* PRIMITIVES — DESIGN-SYSTEM.md §1 (backing values only) */
+  --wv-p-white: #FFFFFF; --wv-p-wn-100: #FAF9F6;
+  --wv-p-cn-50: #F7F9FB; --wv-p-cn-100: #EEF1F5; --wv-p-cn-200: #E4E7EC; --wv-p-cn-300: #C8CED7; --wv-p-cn-400: #98A2B3;
+  --wv-p-cn-500: #667085; --wv-p-cn-600: #4A5260; --wv-p-cn-700: #344054; --wv-p-cn-800: #232A38; --wv-p-cn-900: #161B22; --wv-p-cn-black: #0D1117;
+  --wv-p-brand-300: #7EA3FF; --wv-p-brand-500: #1A56FF;
+  --wv-p-shadow: 13,17,23;
+
+  /* COLOUR — §2.2 (light) */
+  --wv-content-neutral-base: var(--wv-p-cn-black);
+  --wv-content-neutral-muted: var(--wv-p-cn-700);
+  --wv-content-neutral-faded: var(--wv-p-cn-500);
+  --wv-surface-neutral-base: var(--wv-p-wn-100);          /* the bar — the app's page surface, like the top app bar */
+  --wv-surface-neutral-raised: var(--wv-p-white);         /* the page area                                       */
+  --wv-surface-neutral-muted: var(--wv-p-cn-100);         /* the Muted icon pill (buttons atom)                   */
+  --wv-surface-neutral-state-pressed: var(--wv-p-cn-200);
+  --wv-surface-brand-intense: var(--wv-p-brand-500);      /* the loading line                                    */
+  --wv-stroke-neutral-base: var(--wv-p-cn-200);           /* the soft separator in the actions sheet             */
+  --wv-stroke-neutral-muted: var(--wv-p-cn-100);          /* the bar's bottom hairline                           */
+  --wv-stroke-neutral-focus: var(--wv-p-brand-500);
+  --wv-elevation-drawer: -16px 0 40px -8px rgba(var(--wv-p-shadow),.18), -4px 0 12px -2px rgba(var(--wv-p-shadow),.08);   /* elevation.neutral.drawer (edge while it slides) */
+
+  /* TYPOGRAPHY — §2.1 (mobile) */
+  --wv-typeface-brand: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --wv-weight-medium: 500; --wv-weight-semibold: 600; --wv-weight-bold: 700;
+  --wv-body-md-size: 14px; --wv-body-md-lh: 20px;      /* Body / md — the title (bold) · the sheet's actions (semibold) */
+  --wv-body-sm-size: 12px; --wv-body-sm-lh: 16px;      /* Body / sm — the site (line-height tightened to 16 in the bar) */
+
+  /* SPACING — §2.3 (mobile) */
+  --wv-spacing-inset-xs: 4px; --wv-spacing-inset-md: 8px; --wv-spacing-inset-xl: 16px;
+  --wv-spacing-inline-sm: 4px; --wv-spacing-inline-md: 8px; --wv-spacing-inline-lg: 12px;
+
+  /* SIZE — §2.4 */
+  --wv-radius-full: 1024px;
+  --wv-stroke-thin: 1px; --wv-stroke-thick: 2px;
+  --wv-icon-xs: 12px; --wv-icon-md: 16px; --wv-icon-lg: 20px;
+  --wv-pill: 36px;               /* the back / ⋮ pill (user 2026-12-09: 40 → 36) — 48 touch area kept */
+  --wv-bar-h: 56px;              /* the bar under the status bar                                       */
+  --wv-progress-h: 2px;          /* the loading line — "very thin" (user)                              */
+  --wv-row-h: 56px;              /* an action row in the sheet                                         */
+
+  /* motion — the sheet's easing; slide in 300 · out 260; loading line creeps to 90 % over 8 s */
+  --wv-ease: cubic-bezier(.32,.72,0,1);
+  --wv-dur-in: 300ms; --wv-dur-out: 260ms;
+
+  --wv-z: 110;                   /* above the hamburger menu (102) and every page bar; the actions sheet sits at 120 */
+  --wv-safe-top: env(safe-area-inset-top, 0px);
+}
+html.in-app .wv { --wv-safe-top: 0px; }
+[data-theme="dark"] .wv, [data-theme="dark"] .wv-sheet {
+  --wv-content-neutral-base: var(--wv-p-cn-50);
+  --wv-content-neutral-muted: var(--wv-p-cn-300);
+  --wv-content-neutral-faded: var(--wv-p-cn-400);
+  --wv-surface-neutral-base: var(--wv-p-cn-black);
+  --wv-surface-neutral-raised: var(--wv-p-cn-800);
+  --wv-surface-neutral-muted: var(--wv-p-cn-900);
+  --wv-surface-neutral-state-pressed: var(--wv-p-cn-600);
+  --wv-stroke-neutral-base: var(--wv-p-cn-700);
+  --wv-stroke-neutral-muted: var(--wv-p-cn-700);
+  --wv-stroke-neutral-focus: var(--wv-p-brand-300);
+}
+html.wv-lock, html.wv-lock body { overflow: hidden !important; }
+
+/* ── The screen ────────────────────────────────────────────────────── */
+.wv {
+  position: fixed; inset: 0; z-index: var(--wv-z); display: flex; flex-direction: column;
+  background: var(--wv-surface-neutral-base); color: var(--wv-content-neutral-base);
+  font-family: var(--wv-typeface-brand); -webkit-font-smoothing: antialiased; text-align: left;
+  transform: translate3d(100%, 0, 0); transition: transform var(--wv-dur-out) var(--wv-ease), box-shadow var(--wv-dur-out) ease;
+  outline: none;
+}
+.wv[hidden] { display: none !important; }
+.wv.is-open { transform: none; transition-duration: var(--wv-dur-in); box-shadow: var(--wv-elevation-drawer); }
+.wv *, .wv *::before, .wv *::after { box-sizing: border-box; }
+:where(.wv) button { font: inherit; color: inherit; background: none; border: 0; margin: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:where(.wv) svg { display: block; flex: none; }
+.wv :focus-visible { outline: var(--wv-stroke-thick) solid var(--wv-stroke-neutral-focus); outline-offset: 2px; }
+
+/* 1 · the bar — ← · title + site · ⋮ */
+.wv-bar {
+  display: flex; align-items: center; gap: var(--wv-spacing-inline-lg);
+  min-height: calc(var(--wv-bar-h) + var(--wv-safe-top));
+  padding: calc(var(--wv-spacing-inset-md) + var(--wv-safe-top)) var(--wv-spacing-inset-xl) var(--wv-spacing-inset-md);
+  background: var(--wv-surface-neutral-base); box-shadow: inset 0 calc(-1 * var(--wv-stroke-thin)) 0 var(--wv-stroke-neutral-muted);
+}
+.wv-btn {                                                  /* the buttons atom's Muted icon pill, one size down (user) */
+  position: relative; display: grid; place-items: center; flex: none; width: var(--wv-pill); height: var(--wv-pill);
+  border-radius: var(--wv-radius-full); background: var(--wv-surface-neutral-muted); color: var(--wv-content-neutral-base);
+}
+.wv-btn::after { content: ""; position: absolute; inset: calc((var(--wv-pill) - 48px) / 2); border-radius: inherit; }   /* 48 touch area */
+.wv-btn svg { width: var(--wv-icon-md); height: var(--wv-icon-md); }
+.wv-btn:active { background: var(--wv-surface-neutral-state-pressed); }
+.wv-head { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.wv-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--wv-weight-bold) var(--wv-body-md-size)/var(--wv-body-md-lh) var(--wv-typeface-brand); }
+.wv-site { display: inline-flex; align-items: center; gap: var(--wv-spacing-inline-sm); min-width: 0; font: var(--wv-weight-medium) var(--wv-body-sm-size)/var(--wv-body-sm-lh) var(--wv-typeface-brand); color: var(--wv-content-neutral-faded); }
+.wv-site svg { width: var(--wv-icon-xs); height: var(--wv-icon-xs); }
+.wv-site span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 2 · the page — the loading line sits on its top edge, right under the bar (no gap) */
+.wv-page { position: relative; flex: 1; min-height: 0; background: var(--wv-surface-neutral-raised); }
+.wv-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--wv-surface-neutral-raised); opacity: 0; transition: opacity 200ms ease; }
+.wv.is-loaded .wv-frame { opacity: 1; }
+.wv-progress { position: absolute; z-index: 2; top: 0; left: 0; right: 0; height: var(--wv-progress-h); pointer-events: none; }
+.wv-progress i { display: block; width: 0; height: 100%; border-radius: 0 var(--wv-progress-h) var(--wv-progress-h) 0; background: var(--wv-surface-brand-intense); opacity: 0; }
+.wv.is-loading .wv-progress i { width: 90%; opacity: 1; transition: width 8s cubic-bezier(.08,.6,.2,1), opacity 1ms; }       /* creeps — never looks stuck */
+.wv.is-loaded .wv-progress i { width: 100%; opacity: 0; transition: width 220ms ease-out, opacity 200ms ease 260ms; }          /* completes, then fades */
+/* review only (setup({ placeholder: true })): a neutral skeleton instead of the live site */
+.wv-skel { position: absolute; inset: 0; display: none; flex-direction: column; gap: 14px; padding: 20px; overflow: hidden; background: var(--wv-surface-neutral-raised); }
+.wv.is-placeholder .wv-skel { display: flex; }
+.wv.is-placeholder .wv-frame { display: none; }
+.wv-skel i { display: block; border-radius: 12px; background: linear-gradient(90deg, var(--wv-p-cn-100) 0%, var(--wv-p-cn-50) 50%, var(--wv-p-cn-100) 100%); background-size: 200% 100%; animation: wvShim 1.4s linear infinite; }
+@keyframes wvShim { to { background-position: -200% 0; } }
+
+/* 3 · the ⋮ sheet (bottom-sheet component · title bar · Medium) — rows with the onboarding sheets' soft separator */
+.bs.wv-sheet, .bs-scrim:has(+ .wv-sheet) { --bs-z: 120; }   /* above the web view */
+.wv-acts { display: flex; flex-direction: column; margin: 0; padding: 0 0 var(--wv-spacing-inset-md); list-style: none; }
+.wv-act { position: relative; display: flex; align-items: center; gap: var(--wv-spacing-inline-lg); width: 100%; min-height: var(--wv-row-h);
+  margin: 0; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent;
+  font: var(--wv-weight-semibold) var(--wv-body-md-size)/var(--wv-body-md-lh) var(--wv-typeface-brand); color: var(--wv-content-neutral-base); }
+.wv-act svg { display: block; flex: none; width: var(--wv-icon-lg); height: var(--wv-icon-lg); color: var(--wv-content-neutral-muted); }
+.wv-acts > li + li .wv-act::before { content: ""; position: absolute; top: 0; left: 4%; right: 4%; height: var(--wv-stroke-thin); pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--wv-stroke-neutral-base) 18%, var(--wv-stroke-neutral-base) 82%, transparent); }
+
+@media (prefers-reduced-motion: reduce) { .wv, .wv * { transition-duration: 1ms !important; animation: none !important; } }
+</style>
+<!-- ▲ COMPONENT · web-view -->
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shine Login"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-startup-image" href="icons/launch-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js")})</script>
 </head>
 <body>
@@ -5570,6 +5713,212 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
 })(window);
 </script>
 <!-- ▲ COMPONENT · nav-card -->
+<!-- ▼ COMPONENT · web-view v1.0.0 · verbatim copy of App-components/Modals/web-view/web-view.js — do not edit here -->
+<script data-component="web-view">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · IN-APP WEB VIEW  (app component · App-login · Modals)      v1.0.0
+   Pair with web-view.css. Needs the bottom-sheet component (bottom-sheet.css + bottom-sheet.js — ShineSheet) for the
+   ⋮ actions sheet. No other dependencies; ShineNotify (notify component) is used for "Link copied" when present.
+
+   ▶ BEFORE USING: read README.md in this folder.
+
+   No markup to paste — the script builds the screen and its actions sheet into <body> the first time it opens:
+
+     ┌ .wv-bar ───────────────────────────────────────────┐
+     │ (←)  Jobseeker Services                       (⋮)  │  ← closes · ⋮ → bottom sheet: Copy link · Share · Open in browser
+     │      ⊕ learning.shine.com                          │
+     ├━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┤  the loading line (2 px) while the page loads
+     │ .wv-page — the site (an iframe in the prototype;   │
+     │            the app's native web view in production)│
+     └────────────────────────────────────────────────────┘
+
+     ShineWebView.open({ title: 'Courses', url: 'https://learning.shine.com/', trigger: el })
+     ShineWebView.close()  ·  .isOpen()  ·  .back() — Android Back: closes it if open → true (handled)
+     ShineWebView.setup({ placeholder: true })   review only — a neutral skeleton instead of the live site
+
+   Events (on document): shine:webview-open (cancelable, { url, title }) · shine:webview-loaded ({ url }) ·
+   shine:webview-close ({ reason }: back | escape | api) · shine:webview-closed.
+
+   Behaviour: slides in from the right (300 ms, the sheet's easing) like any app screen · role="dialog" + aria-modal,
+   focus on ←, Tab stays inside, focus returns to what opened it · Escape closes (an open actions sheet first) · page
+   scroll locked · the loading line creeps to 90 % while the page loads, completes and fades once it is on screen
+   (20 s safety stop) · reduced motion respected · closed = [hidden], the page is unloaded.
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+  if (global.ShineWebView) return;
+  var doc = global.document;
+  var VERSION = '1.0.0';
+
+  /* icons — verbatim from the icons atom (App-components/atoms/icons/icons.json). No lock / reload icon in the atom yet. */
+  var IC = {
+    'ic_arrow-left-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_arrow-left-outline" viewBox="0 0 20 20" fill="none"><path d="M8.28818 4C8.06711 4 7.85504 4.08781 7.69869 4.24414L2.24414 9.69869C2.16676 9.77603 2.1058 9.86783 2.06392 9.96857C2.02209 10.0696 2 10.1786 2 10.2882C2.00002 10.3976 2.0213 10.506 2.06303 10.6069C2.1049 10.7077 2.16655 10.8002 2.24414 10.8777L7.69869 16.3322C7.85507 16.4885 8.06724 16.5763 8.28818 16.5763C8.50916 16.5763 8.7213 16.4885 8.87766 16.3322C9.03392 16.176 9.12171 15.9637 9.1218 15.7427C9.1218 15.5217 9.03387 15.3095 8.87766 15.1532L4.84624 11.1218H16.1664C16.3873 11.1218 16.5997 11.0337 16.7559 10.8777C16.9121 10.7214 17 10.5091 17 10.2882C17 10.0672 16.9121 9.85496 16.7559 9.69869C16.5996 9.54246 16.3873 9.45455 16.1664 9.45455H4.84535L8.87766 5.42312C9.03398 5.26679 9.1218 5.05473 9.1218 4.83363C9.1218 4.61252 9.03399 4.40046 8.87766 4.24414C8.72133 4.08782 8.50929 4 8.28818 4Z" fill="currentColor"/></svg>',
+    'ic_option-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_option-outline" viewBox="0 0 20 20" fill="none"><path d="M11.8889 10.5C11.8889 10.8846 11.7748 11.2605 11.5612 11.5803C11.3475 11.9 11.0439 12.1493 10.6886 12.2964C10.3333 12.4436 9.94229 12.4821 9.5651 12.4071C9.18792 12.3321 8.84145 12.1469 8.56952 11.8749C8.29758 11.603 8.11239 11.2565 8.03736 10.8793C7.96234 10.5022 8.00084 10.1112 8.14801 9.75589C8.29518 9.40059 8.54441 9.09691 8.86417 8.88325C9.18393 8.6696 9.55987 8.55556 9.94445 8.55556C10.4601 8.55556 10.9547 8.76042 11.3194 9.12507C11.684 9.48972 11.8889 9.9843 11.8889 10.5ZM9.94445 6.88889C10.329 6.88889 10.705 6.77485 11.0247 6.56119C11.3445 6.34753 11.5937 6.04385 11.7409 5.68855C11.888 5.33325 11.9266 4.94229 11.8515 4.5651C11.7765 4.18792 11.5913 3.84145 11.3194 3.56952C11.0474 3.29758 10.701 3.11239 10.3238 3.03736C9.9466 2.96234 9.55564 3.00084 9.20034 3.14801C8.84504 3.29518 8.54136 3.54441 8.3277 3.86417C8.11404 4.18393 8 4.55987 8 4.94445C8 5.46014 8.20486 5.95472 8.56952 6.31937C8.93417 6.68403 9.42875 6.88889 9.94445 6.88889ZM9.94445 14.1111C9.55987 14.1111 9.18393 14.2252 8.86417 14.4388C8.54441 14.6525 8.29518 14.9561 8.14801 15.3114C8.00084 15.6667 7.96234 16.0577 8.03736 16.4349C8.11239 16.8121 8.29758 17.1585 8.56952 17.4305C8.84145 17.7024 9.18792 17.8876 9.5651 17.9626C9.94229 18.0377 10.3333 17.9992 10.6886 17.852C11.0439 17.7048 11.3475 17.4556 11.5612 17.1358C11.7748 16.8161 11.8889 16.4401 11.8889 16.0556C11.8889 15.5399 11.684 15.0453 11.3194 14.6806C10.9547 14.316 10.4601 14.1111 9.94445 14.1111Z" fill="currentColor"/></svg>',
+    'ic_globe-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_globe-outline" viewBox="0 0 20 20" fill="none"><path d="M10 2C8.41775 2 6.87103 2.46919 5.55544 3.34824C4.23985 4.22729 3.21447 5.47672 2.60897 6.93853C2.00347 8.40034 1.84504 10.0089 2.15372 11.5607C2.4624 13.1126 3.22433 14.538 4.34315 15.6569C5.46197 16.7757 6.88743 17.5376 8.43928 17.8463C9.99113 18.155 11.5997 17.9965 13.0615 17.391C14.5233 16.7855 15.7727 15.7602 16.6518 14.4446C17.5308 13.129 18 11.5822 18 10C17.9976 7.87902 17.1539 5.8456 15.6542 4.34584C14.1544 2.84608 12.121 2.00244 10 2ZM16.74 9.38461H13.6762C13.5385 6.57615 12.4569 4.59 11.57 3.41538C12.9471 3.74609 14.1862 4.49951 15.1135 5.57001C16.0408 6.64051 16.6091 7.97439 16.74 9.38461ZM7.55616 10.6154H12.4438C12.2662 13.8162 10.7338 15.7777 10 16.5385C9.26539 15.7769 7.73385 13.8154 7.55616 10.6154ZM7.55616 9.38461C7.73385 6.18385 9.26616 4.22231 10 3.46154C10.7346 4.22538 12.2662 6.18692 12.4438 9.38461H7.55616ZM8.43 3.41538C7.54308 4.59 6.46154 6.57615 6.32385 9.38461H3.25923C3.39015 7.97439 3.95916 6.64051 4.88647 5.57001C5.81377 4.49951 7.05287 3.74609 8.43 3.41538ZM3.25923 10.6154H6.32385C6.46385 13.4238 7.54308 15.41 8.43 16.5846C7.05287 16.2539 5.81377 15.5005 4.88647 14.43C3.95916 13.3595 3.39015 12.0256 3.25923 10.6154ZM11.5669 16.5846C12.4538 15.41 13.5331 13.4238 13.6731 10.6154H16.7377C16.607 12.0252 16.0384 13.3588 15.1117 14.4292C14.185 15.4997 12.9466 16.2534 11.57 16.5846H11.5669Z" fill="currentColor"/></svg>',
+    'ic_close-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_close-outline" viewBox="0 0 20 20" fill="none"><path d="M16.2528 3.00257L16.3599 3.01371L16.3814 3.01543L16.4028 3.02228L16.5056 3.05313L16.5253 3.05999L16.5433 3.06942L16.6582 3.12941L16.6753 3.14398L16.7584 3.21254L16.7747 3.22625L16.7884 3.24253L16.857 3.32566L16.8716 3.3428L16.9316 3.45764L16.941 3.47564L16.947 3.49535L16.9787 3.59819L16.9855 3.61876L16.9873 3.64104L16.9984 3.74816L17.0001 3.76959L16.9984 3.79101L16.9873 3.89814L16.9855 3.92042L16.9787 3.94099L16.947 4.04383L16.941 4.06354L16.9316 4.08154L16.8716 4.19638L16.857 4.21352L16.7884 4.29665L16.7816 4.30522L11.0859 10L16.7816 15.6956L16.7884 15.7042L16.857 15.7873L16.8716 15.8045L16.9316 15.9193L16.941 15.9373L16.947 15.957L16.9787 16.0599L16.9855 16.0804L16.9873 16.1027L16.9984 16.2098L17.0001 16.2313L16.9984 16.2527L16.9873 16.3598L16.9855 16.3812L16.9787 16.4027L16.947 16.5055L16.941 16.5252L16.9316 16.5432L16.8716 16.6581L16.857 16.6752L16.7884 16.7583L16.7747 16.7746L16.7584 16.7883L16.6753 16.8569L16.6582 16.8714L16.5433 16.9314L16.5253 16.9409L16.5056 16.9469L16.4028 16.9786L16.3814 16.9854L16.3599 16.9871L16.2528 16.9983L16.2314 17L16.21 16.9983L16.1028 16.9871L16.0806 16.9854L16.06 16.9786L15.9571 16.9469L15.9374 16.9409L15.9194 16.9314L15.8046 16.8714L15.7875 16.8569L15.7043 16.7883L15.6958 16.7815L10.0001 11.0858L4.30534 16.7815L4.29676 16.7883L4.21364 16.8569L4.1965 16.8714L4.08166 16.9314L4.06366 16.9409L4.04395 16.9469L3.94111 16.9786L3.92054 16.9854L3.89826 16.9871L3.79113 16.9983L3.76971 17L3.74828 16.9983L3.64116 16.9871L3.61888 16.9854L3.59831 16.9786L3.49547 16.9469L3.47576 16.9409L3.45776 16.9314L3.34292 16.8714L3.32578 16.8569L3.24265 16.7883L3.22637 16.7746L3.21266 16.7583L3.1441 16.6752L3.12953 16.6581L3.06954 16.5432L3.06011 16.5252L3.05325 16.5055L3.0224 16.4027L3.01555 16.3812L3.01383 16.3598L3.00269 16.2527L3.00098 16.2313L3.00269 16.2098L3.01383 16.1027L3.01555 16.0804L3.0224 16.0599L3.05325 15.957L3.06011 15.9373L3.06954 15.9193L3.12953 15.8045L3.1441 15.7873L3.21266 15.7042L3.21951 15.6956L3.22637 15.6879L8.91344 10L3.21866 4.30522L3.21266 4.29665L3.1441 4.21352L3.12953 4.19638L3.06954 4.08154L3.06011 4.06354L3.05325 4.04383L3.0224 3.94099L3.01555 3.92042L3.01383 3.89814L3.00269 3.79101L3.00098 3.76959L3.00269 3.74816L3.01383 3.64104L3.01555 3.61876L3.0224 3.59819L3.05325 3.49535L3.06011 3.47564L3.06954 3.45764L3.12953 3.3428L3.1441 3.32566L3.21266 3.24253L3.22637 3.22625L3.24265 3.21254L3.32578 3.14398L3.34292 3.12941L3.45776 3.06942L3.47576 3.05999L3.49547 3.05313L3.59831 3.02228L3.61888 3.01543L3.64116 3.01371L3.74828 3.00257L3.76971 3L3.79113 3.00257L3.89826 3.01371L3.92054 3.01543L3.94111 3.02228L4.04395 3.05313L4.06366 3.05999L4.08166 3.06942L4.1965 3.12941L4.21364 3.14398L4.29676 3.21254L4.30534 3.21854L10.0001 8.91332L15.688 3.22625L15.6958 3.21939L15.7043 3.21254L15.7875 3.14398L15.8046 3.12941L15.9194 3.06942L15.9374 3.05999L15.9571 3.05313L16.06 3.02228L16.0806 3.01543L16.1028 3.01371L16.21 3.00257L16.2314 3L16.2528 3.00257Z" fill="currentColor"/></svg>',
+    'ic_copy-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_copy-outline" viewBox="0 0 20 20" fill="none"><path d="M15.8484 3C16.0277 3 16.1999 3.07106 16.3267 3.19787C16.4535 3.32469 16.5246 3.49688 16.5246 3.67623V14.0041C16.5246 14.1834 16.4535 14.3556 16.3267 14.4825C16.1999 14.6093 16.0277 14.6803 15.8484 14.6803H13.2049V17.3238C13.2049 17.5031 13.1339 17.6753 13.007 17.8021C12.8802 17.9289 12.708 18 12.5287 18H3.67623C3.49688 18 3.32469 17.9289 3.19787 17.8021C3.07106 17.6753 3 17.5031 3 17.3238V6.9959C3 6.81655 3.07106 6.64436 3.19787 6.51755C3.32469 6.39073 3.49688 6.31967 3.67623 6.31967H6.31967V3.67623C6.31967 3.49688 6.39073 3.32469 6.51755 3.19787C6.64436 3.07106 6.81655 3 6.9959 3H15.8484ZM4.35246 16.6475H11.8525V7.67213H4.35246V16.6475ZM7.67213 6.31967H12.5287C12.708 6.31967 12.8802 6.39073 13.007 6.51755C13.1339 6.64436 13.2049 6.81655 13.2049 6.9959V13.3279H15.1721V4.35246H7.67213V6.31967Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>',
+    'ic_share-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_share-outline" viewBox="0 0 20 20" fill="none"><path d="M11.9747 3.25511C12.5783 2.97559 13.2625 2.92397 13.9014 3.10913C14.5404 3.29443 15.0911 3.70483 15.4516 4.26411C15.8119 4.82329 15.9579 5.49365 15.8628 6.15201C15.7675 6.81046 15.4382 7.41298 14.9342 7.84725C14.4301 8.28153 13.7851 8.51889 13.1198 8.51561C12.4546 8.51225 11.813 8.26843 11.3133 7.82938L11.2408 7.76582L8.39358 9.59413L8.42138 9.68649C8.58068 10.2116 8.58077 10.7722 8.42138 11.2973L8.39358 11.3897L11.1604 13.1654L11.2418 13.218L11.3133 13.1534C11.8181 12.7066 12.4695 12.4612 13.1436 12.4622C13.7261 12.4623 14.2943 12.6453 14.7664 12.9866C15.2384 13.3279 15.5908 13.8099 15.7734 14.363C15.9559 14.9161 15.9593 15.5131 15.7833 16.0682C15.6072 16.6233 15.26 17.1089 14.7922 17.4556C14.3243 17.8023 13.7587 17.9929 13.1764 17.9998C12.5942 18.0067 12.0246 17.8297 11.5487 17.4943C11.0726 17.1587 10.714 16.6807 10.5248 16.1298C10.3358 15.579 10.3257 14.9827 10.495 14.4256L10.5228 14.3332L10.4414 14.2816L7.756 12.5526L7.67457 12.501L7.60306 12.5645C7.20359 12.9175 6.71002 13.1482 6.18292 13.2279C5.65589 13.3076 5.11662 13.2334 4.63069 13.0144C4.14476 12.7953 3.73222 12.4402 3.44293 11.9925C3.1537 11.5448 3.00006 11.0229 3 10.4899C3 9.95697 3.15379 9.43503 3.44293 8.98734C3.73218 8.53966 4.14481 8.18454 4.63069 7.96543C5.11665 7.74636 5.65585 7.67223 6.18292 7.75191C6.71004 7.83165 7.20358 8.06227 7.60306 8.41531L7.67457 8.47887L7.75501 8.42623L10.5228 6.65254L10.495 6.56018C10.3014 5.92362 10.3444 5.23787 10.6162 4.63057C10.888 4.02336 11.3711 3.5348 11.9747 3.25511ZM13.6968 13.8973C13.4331 13.788 13.1425 13.7592 12.8626 13.8148C12.5826 13.8705 12.3255 14.0083 12.1237 14.2101C11.9219 14.4119 11.7842 14.6691 11.7284 14.949C11.6728 15.229 11.7016 15.5195 11.8109 15.7832C11.9201 16.0468 12.1049 16.2721 12.3422 16.4307C12.5794 16.5892 12.8583 16.6739 13.1436 16.674C13.5263 16.674 13.8939 16.5224 14.1645 16.2519C14.4352 15.9813 14.5875 15.6137 14.5876 15.231C14.5876 14.9455 14.5029 14.666 14.3443 14.4286C14.1857 14.1914 13.9603 14.0065 13.6968 13.8973ZM6.32493 9.15816C6.06124 9.04893 5.77066 9.0201 5.49072 9.07573C5.21082 9.13141 4.95369 9.26924 4.75184 9.47099C4.55006 9.67279 4.41232 9.92998 4.35659 10.2099C4.30093 10.4898 4.32885 10.7804 4.43802 11.0441C4.54728 11.3078 4.73299 11.533 4.97033 11.6916C5.20761 11.8501 5.48641 11.9348 5.77177 11.9349C6.15446 11.9349 6.522 11.7833 6.79268 11.5128C7.06333 11.2422 7.21567 10.8746 7.21575 10.4919C7.21575 10.2064 7.13102 9.92684 6.97244 9.68947C6.81391 9.45228 6.58847 9.26741 6.32493 9.15816ZM13.1436 4.3088C12.761 4.30891 12.3943 4.46138 12.1237 4.73187C11.853 5.00258 11.7006 5.36996 11.7006 5.75278C11.7007 6.03811 11.7855 6.31696 11.9439 6.55422C12.1025 6.79155 12.3277 6.97728 12.5914 7.08653C12.8552 7.19577 13.1457 7.22365 13.4257 7.16796C13.7055 7.11229 13.9627 6.97537 14.1645 6.7737C14.3664 6.57185 14.5041 6.31381 14.5598 6.03383C14.6154 5.75406 14.5865 5.46418 14.4774 5.20062C14.3681 4.93687 14.1834 4.71073 13.9461 4.55212C13.7087 4.39354 13.4291 4.3088 13.1436 4.3088Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>',
+    'ic_arrow-up-right-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_arrow-up-right-outline" viewBox="0 0 20 20" fill="none"><path d="M17 3.77775V13.8886C17 14.0948 16.9181 14.2927 16.7722 14.4385C16.6264 14.5844 16.4285 14.6663 16.2222 14.6663C16.016 14.6663 15.8181 14.5844 15.6723 14.4385C15.5264 14.2927 15.4445 14.0948 15.4445 13.8886V5.65506L4.32845 16.7721C4.18251 16.918 3.98458 17 3.77819 17C3.57179 17 3.37386 16.918 3.22793 16.7721C3.08199 16.6261 3 16.4282 3 16.2218C3 16.0154 3.08199 15.8175 3.22793 15.6716L14.3449 4.55551H6.11145C5.90518 4.55551 5.70735 4.47356 5.56149 4.32771C5.41564 4.18185 5.33369 3.98403 5.33369 3.77775C5.33369 3.57148 5.41564 3.37366 5.56149 3.2278C5.70735 3.08194 5.90518 3 6.11145 3H16.2222C16.4285 3 16.6264 3.08194 16.7722 3.2278C16.9181 3.37366 17 3.57148 17 3.77775Z" fill="currentColor"/></svg>'
+  };
+
+  var cfg = { placeholder: false, timeout: 20000 };
+  var el = null, sheet = null, frame = null, st = { open: false, url: '', title: '', trigger: null, timer: 0, hideT: 0 };
+  var FOCUSABLE = 'a[href],button:not([disabled]),iframe,[tabindex]:not([tabindex="-1"])';
+  var reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function emit(name, detail, cancelable) {
+    var ev;
+    try { ev = new CustomEvent(name, { bubbles: true, cancelable: !!cancelable, detail: detail || {} }); }
+    catch (e) { ev = doc.createEvent('CustomEvent'); ev.initCustomEvent(name, true, !!cancelable, detail || {}); }
+    return doc.dispatchEvent(ev);
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function host(u) { try { return new URL(u, global.location.href).host.replace(/^www\./, ''); } catch (e) { return u; } }
+  function ms(node) {
+    if (reduced && reduced.matches) return 0;
+    var d = getComputedStyle(node).transitionDuration.split(',')[0];
+    return (parseFloat(d) || 0) * (d.indexOf('ms') > -1 ? 1 : 1000);
+  }
+
+  /* ── markup ─────────────────────────────────────────────────────── */
+  function build() {
+    if (el) return;
+    el = doc.createElement('div');
+    el.className = 'wv'; el.id = 'shineWebView'; el.hidden = true;
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'shineWebViewTitle'); el.setAttribute('tabindex', '-1');
+    el.innerHTML =
+      '<header class="wv-bar">' +
+        '<button class="wv-btn" type="button" data-wv-back aria-label="Back">' + IC['ic_arrow-left-outline'] + '</button>' +
+        '<div class="wv-head"><span class="wv-title" id="shineWebViewTitle"></span><span class="wv-site">' + IC['ic_globe-outline'] + '<span></span></span></div>' +
+        '<button class="wv-btn" type="button" data-wv-more aria-label="More options" aria-haspopup="dialog">' + IC['ic_option-outline'] + '</button>' +
+      '</header>' +
+      '<div class="wv-page"><div class="wv-progress" aria-hidden="true"><i></i></div>' +
+        '<iframe class="wv-frame" title="Web page" referrerpolicy="no-referrer-when-downgrade"></iframe>' +
+        '<div class="wv-skel" aria-hidden="true"><i style="height:28px;width:46%"></i><i style="height:180px"></i><i style="height:18px;width:80%"></i><i style="height:18px;width:62%"></i><i style="height:120px"></i><i style="height:120px"></i></div>' +
+      '</div>';
+    frame = el.querySelector('.wv-frame');
+    doc.body.appendChild(el);
+    // the ⋮ sheet — the bottom-sheet component: title bar · Medium · close · no bottom section
+    sheet = doc.createElement('div');
+    sheet.className = 'bs wv-sheet bs--pad-bottom'; sheet.id = 'shineWebViewSheet'; sheet.hidden = true;
+    sheet.innerHTML =
+      '<div class="bs-top"><div class="bs-handle"></div><div class="bs-head bs-head--md"><div class="bs-heading"><h2 class="bs-title"></h2></div>' +
+        '<button class="bs-close" type="button" data-bs-close aria-label="Close">' + IC['ic_close-outline'] + '</button></div></div>' +
+      '<div class="bs-body bs-body--gutter"><ul class="wv-acts">' +
+        '<li><button class="wv-act" type="button" data-wv-act="copy">' + IC['ic_copy-outline'] + '<span>Copy link</span></button></li>' +
+        '<li><button class="wv-act" type="button" data-wv-act="share">' + IC['ic_share-outline'] + '<span>Share</span></button></li>' +
+        '<li><a class="wv-act" target="_blank" rel="noopener" data-wv-act="ext">' + IC['ic_arrow-up-right-outline'] + '<span>Open in browser</span></a></li>' +
+      '</ul></div>';
+    doc.body.appendChild(sheet);
+    if (global.ShineSheet && ShineSheet.init) ShineSheet.init(doc.body);
+    el.addEventListener('click', onClick);
+    sheet.addEventListener('click', onAct);
+  }
+
+  /* ── loading ────────────────────────────────────────────────────── */
+  function load() {
+    clearTimeout(st.timer);
+    el.classList.toggle('is-placeholder', !!cfg.placeholder);
+    el.classList.remove('is-loaded'); el.classList.add('is-loading');
+    frame.onload = null; frame.removeAttribute('src');
+    void el.offsetWidth;                                   // restart the loading line from the left
+    setTimeout(function () {
+      if (!st.open) return;
+      if (!cfg.placeholder) { frame.onload = function () { if (frame.getAttribute('src') === st.url) done(); }; frame.src = st.url; }
+      st.timer = setTimeout(done, cfg.placeholder ? 900 : cfg.timeout);   // never spin for ever
+    }, 40);
+  }
+  function done() {
+    clearTimeout(st.timer);
+    if (!el.classList.contains('is-loading')) return;
+    el.classList.remove('is-loading'); el.classList.add('is-loaded');
+    emit('shine:webview-loaded', { url: st.url });
+  }
+
+  /* ── open / close ───────────────────────────────────────────────── */
+  function open(o) {
+    o = o || {};
+    if (!o.url) return false;
+    build();
+    if (!emit('shine:webview-open', { url: o.url, title: o.title || '' }, true)) return false;
+    var again = st.open;
+    st.url = o.url; st.title = o.title || host(o.url);
+    el.querySelector('.wv-title').textContent = st.title;
+    el.querySelector('.wv-site > span').textContent = host(o.url);
+    frame.setAttribute('title', st.title);
+    sheet.querySelector('.bs-title').textContent = host(o.url);
+    sheet.querySelector('[data-wv-act="ext"]').setAttribute('href', o.url);
+    if (!again) {
+      st.open = true; st.trigger = o.trigger || (doc.activeElement !== doc.body ? doc.activeElement : null);
+      clearTimeout(st.hideT);
+      doc.documentElement.classList.add('wv-lock');
+      el.hidden = false; void el.offsetHeight; el.classList.add('is-open');
+      setTimeout(function () { var b = el.querySelector('[data-wv-back]'); try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }, 60);
+    }
+    load();
+    return true;
+  }
+  function close(reason) {
+    if (!st.open) return false;
+    reason = reason || 'api';
+    if (global.ShineSheet && ShineSheet.isOpen(sheet)) ShineSheet.close(sheet, 'parent');
+    emit('shine:webview-close', { reason: reason });
+    st.open = false; clearTimeout(st.timer);
+    el.classList.remove('is-open');
+    doc.documentElement.classList.remove('wv-lock');
+    var trig = st.trigger; st.trigger = null;
+    if (trig && doc.contains(trig) && trig.focus) { try { trig.focus({ preventScroll: true }); } catch (e) { trig.focus(); } }
+    st.hideT = setTimeout(function () {
+      if (st.open) return;
+      el.hidden = true; frame.onload = null; frame.removeAttribute('src'); el.classList.remove('is-loading', 'is-loaded');
+      emit('shine:webview-closed', { reason: reason });
+    }, ms(el) + 20);
+    return true;
+  }
+  function back() {
+    if (!st.open) return false;
+    if (global.ShineSheet && ShineSheet.isOpen(sheet)) { ShineSheet.close(sheet, 'back'); return true; }
+    return close('back');
+  }
+
+  /* ── actions ────────────────────────────────────────────────────── */
+  function copy(msg) {
+    var say = function () { if (global.ShineNotify) ShineNotify.toast(msg || 'Link copied', { tone: 'success' }); };
+    try { navigator.clipboard.writeText(st.url).then(say, say); } catch (e) { say(); }
+  }
+  function onClick(e) {
+    if (e.target.closest('[data-wv-back]')) { close('back'); return; }
+    if (e.target.closest('[data-wv-more]') && global.ShineSheet) ShineSheet.open(sheet, { trigger: e.target.closest('[data-wv-more]') });
+  }
+  function onAct(e) {
+    var a = e.target.closest('[data-wv-act]'); if (!a) return;
+    var k = a.getAttribute('data-wv-act');
+    if (global.ShineSheet) ShineSheet.close(sheet, 'api');
+    if (k === 'copy') copy();
+    else if (k === 'share') { if (navigator.share) navigator.share({ title: st.title, url: st.url }).catch(function () {}); else copy('Link copied — share it anywhere'); }
+    // ext: the link itself opens the system browser
+  }
+
+  /* keyboard — Escape closes (an open actions sheet closes first, by the sheet's own Escape); Tab stays inside */
+  doc.addEventListener('keydown', function (e) {
+    if (!st.open || (global.ShineSheet && ShineSheet.top())) return;
+    if (e.key === 'Escape') { if (!e.defaultPrevented) { e.preventDefault(); close('escape'); } return; }
+    if (e.key !== 'Tab') return;
+    var f = Array.prototype.filter.call(el.querySelectorAll(FOCUSABLE), function (n) { return n.offsetParent !== null; });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1], a = doc.activeElement;
+    if (e.shiftKey && (a === first || a === el)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+    else if (!el.contains(a)) { e.preventDefault(); first.focus(); }
+  });
+
+  function setup(o) { o = o || {}; if ('placeholder' in o) cfg.placeholder = !!o.placeholder; if (o.timeout) cfg.timeout = +o.timeout; }
+  function isOpen() { return st.open; }
+
+  global.ShineWebView = { setup: setup, open: open, close: close, isOpen: isOpen, back: back, version: VERSION };
+})(window);
+</script>
+<!-- ▲ COMPONENT · web-view -->
 <!-- ▼ COMPONENT · hamburger-menu v1.5.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.js — do not edit here -->
 <script data-component="hamburger-menu">
 /* ═══════════════════════════════════════════════════════════════════════
@@ -6236,6 +6585,9 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
     user: { name: 'Rakesh Mallick', role: 'Product Designer' },   // the signed-in person (the Profile page's demo data)
     version: '2.28',                                                // app-login build (app-preview README)
     onSelect: function (key, item) {
+      if (key === 'services' || key === 'courses') {                       // the in-app web view (web-view component, 2026-12-09)
+        setTimeout(function () { ShineWebView.open({ title: item.label, url: 'https://learning.shine.com/' }); }, 180); return;
+      }
       if (key === 'profile') { var me = document.querySelector('.stb-tab[data-tab="me"]'); if (me) { me.click(); return; } }
       say('Opens ' + item.label);
     }
