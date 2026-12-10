@@ -4684,10 +4684,10 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
 }
 </style>
 <!-- ▲ COMPONENT · hamburger-menu -->
-<!-- ▼ COMPONENT · web-view v1.2.0 · verbatim copy of App-components/Modals/web-view/web-view.css — do not edit here -->
+<!-- ▼ COMPONENT · web-view v1.2.0 · verbatim copy of App-flows/web-view/web-view.css — do not edit here -->
 <style data-component="web-view">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · IN-APP WEB VIEW  (app component · App-login · Modals)      v1.2.0
+   SHINE · IN-APP WEB VIEW  (app flow · App-flows)      v1.2.0
    v1.2.0 (user 2026-12-09) · the ⋮ sheet: an options list in the app's list-sheet look — Copy link · Open in browser
    Opens a web page inside the app (like Instagram's in-app browser) — the user's pick, 2026-12-09: sample 3 "App screen",
    refined: it slides in from the right like any app screen · the bar: ← back (36 Muted pill, 16 icon) · the page title
@@ -5393,17 +5393,17 @@ legend.field-label--hidden { float: none; width: 1px; }
 .field--textarea .field-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 </style>
 <!-- ▲ COMPONENT · textarea-field -->
-<!-- ▼ COMPONENT · apply-flow v2.0.0 · verbatim copy of App-components/apply-flow/apply-flow.css — do not edit here -->
+<!-- ▼ COMPONENT · apply-flow v2.0.0 · verbatim copy of App-flows/job-apply/apply-flow/apply-flow.css — do not edit here -->
 <style data-component="apply-flow">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · APPLY FLOW  (app component · App-login)                 v2.0.0
+   SHINE · APPLY FLOW  (app flow · App-flows/job-apply)                 v2.0.0
    The apply family's BASE — load it first, before pu-modal.css · apply-questions.css · apply-success.css.
    v2.0.0 (user 2026-12-02: "keep the PU modal & success modal separate so they can be triggered from any page"):
    the one apply component became four —
      apply-flow/                 THE ROUTER (ShineApply) — which way an Apply goes, sending, the error screen   ← this file
-     Modals/pu-modal/            the PU (profile update) modal — "Make sure the recruiter gets your updated details"
-     Modals/apply-questions/     the recruiter's questions — full-screen "The recruiter needs a few answers."
-     Modals/apply-success/       the success sheet — "Application submitted!"
+     App-flows/job-apply/pu-modal/            the PU (profile update) modal — "Make sure the recruiter gets your updated details"
+     App-flows/job-apply/apply-questions/     the recruiter's questions — full-screen "The recruiter needs a few answers."
+     App-flows/job-apply/apply-success/       the success sheet — "Application submitted!"
    This file holds what they share: the .apf token layer (every apply sheet carries .apf), the file / job tile and the
    result screen (the badge, its ripple, the title) the error sheet and the success sheet are drawn with, and the
    error sheet itself:
@@ -5483,7 +5483,7 @@ legend.field-label--hidden { float: none; width: 1px; }
 }
 .apf-tile svg { width: var(--apf-icon-lg); height: var(--apf-icon-lg); }
 
-/* ── RESULT SCREEN · the error sheet (here) and the success sheet (Modals/apply-success) ── */
+/* ── RESULT SCREEN · the error sheet (here) and the success sheet (App-flows/job-apply/apply-success) ── */
 .apf-status { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: var(--apf-gap); text-align: center; font-family: var(--apf-font); }   /* 20: room for the badge's ripple inside the scrolling body */
 .apf-badge {
   position: relative; display: grid; place-items: center; width: var(--apf-badge); height: var(--apf-badge);
@@ -5512,10 +5512,10 @@ legend.field-label--hidden { float: none; width: 1px; }
 }
 </style>
 <!-- ▲ COMPONENT · apply-flow -->
-<!-- ▼ COMPONENT · apply-success v1.0.0 · verbatim copy of App-components/Modals/apply-success/apply-success.css — do not edit here -->
+<!-- ▼ COMPONENT · apply-success v1.0.0 · verbatim copy of App-flows/job-apply/apply-success/apply-success.css — do not edit here -->
 <style data-component="apply-success">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · APPLY SUCCESS  (app component · Modals · App-login)     v1.0.0
+   SHINE · APPLY SUCCESS  (app flow · App-flows/job-apply)     v1.0.0
    "Application submitted!" — the sheet every way of applying ends on (after the PU modal, after the recruiter's
    questions, or straight from Apply). Lifted out of apply-flow v1.2.5 (user 2026-12-02: keep it separate so any page
    can open it); same look and copy. Load AFTER apply-flow.css (the .apf tokens and the result screen) and: buttons ·
@@ -5553,10 +5553,132 @@ legend.field-label--hidden { float: none; width: 1px; }
 @media (prefers-reduced-motion: reduce) { .apf-confetti { display: none; } }
 </style>
 <!-- ▲ COMPONENT · apply-success -->
-<!-- ▼ COMPONENT · report-issue v1.0.0 · verbatim copy of App-components/Modals/report-issue/report-issue.css — do not edit here -->
+<!-- ▼ COMPONENT · file-upload v1.0.0 · verbatim copy of App-components/atoms/input-fields/file-upload/file-upload.css — do not edit here -->
+<style data-component="file-upload">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · INPUT FIELDS · FILE UPLOAD  (app component · App-login · atoms/input-fields/file-upload/)   v1.0.0
+   Picking files to send — a resume, screenshots. Two looks, one family (same tile, tint, dashed edge, type):
+     1 SINGLE  one file (the resume in the PU modal)
+         [⇪ │ Upload your resume                ]   .upload-drop — the drop zone, empty
+         [   │ PDF or DOCX · up to 5 MB           ]
+         [PDF│ Rakesh_CV.pdf · 182 KB   (👁)(⇪)   ]   .upload-file — the chosen file + its actions (buttons atom)
+     2 LIST    up to N files (screenshots in Report an Issue)
+         [▣ │ shot.png · 1.2 MB              (⋮) ]   .upload-row — a file: thumbnail · name · size · one action
+         [▣ │ shot.png · Uploading · 48% ▬▬──  (×) ]   .upload-track / .upload-fill — the upload
+         [＋│ Add another screenshot (2 more)      ]   .upload-row.upload-add — the same row, dashed brand
+         [   │ JPG or PNG · up to 5 MB each         ]
+   Moved out of the PU modal (.apf-drop · .apf-file · .apf-tile) and Report an Issue (.ri-row …) on 2026-12-09 (user:
+   flows are built from App-components only) — the same sizes, colours and states. Load AFTER field-base.css (the
+   label and the message are field-base's) and buttons.css (the actions). CSS only: the flow picks, checks and uploads.
+   Rules: the file type is TEXT in the tile ("PDF"), never a drawn icon; a list row shows the real thumbnail.
+   Semantic tokens only — light and dark.  ▶ BEFORE CHANGING IT: read README.md here.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.upload-drop, .upload-file, .upload-list {
+  /* COLOUR — DESIGN-SYSTEM.md §2.2 (light) */
+  --upl-ink: #0D1117;                        /* content.neutral.base */
+  --upl-muted: #344054;                      /* content.neutral.muted — the file-type text */
+  --upl-faded: #667085;                      /* content.neutral.faded — rules, size, meta */
+  --upl-brand: #0B3FCC;                      /* content.neutral.brand — the upload arrow, "Add …" */
+  --upl-raised: #FFFFFF;                     /* surface.neutral.raised — file row, tiles */
+  --upl-muted-bg: #EEF1F5;                   /* surface.neutral.muted — the file-type tile, the track */
+  --upl-brand-subtle: #EBF0FF;               /* surface.brand.brand-subtle — the drop zone / Add row */
+  --upl-selected: #EBF0FF;                   /* surface.neutral-state.selected — pressed */
+  --upl-progress: #027A48;                   /* surface.status.positive-intense — the upload fill */
+  --upl-stroke: #E4E7EC;                     /* stroke.neutral.base — edges */
+  --upl-stroke-muted: #EEF1F5;               /* stroke.neutral.muted — the thumbnail's edge */
+  --upl-stroke-brand: #1A56FF;               /* stroke.brand — the dashed edge */
+  --upl-focus: #1A56FF;                      /* stroke.neutral.focus */
+  --upl-ring: 0 0 0 4px rgba(26, 86, 255, .10);   /* elevation.focus.default */
+  /* SIZE · SPACE · TYPE */
+  --upl-tile: 40px;                          /* size.control.sm — the tile / thumbnail */
+  --upl-icon: 20px;                          /* size.icon.lg */
+  --upl-gap: 12px;                           /* spacing.inline.lg */
+  --upl-inset: 12px;                         /* spacing.inset.lg — the single look */
+  --upl-inset-row: 16px;                     /* spacing.inset.xl — the list rows (user 2026-12-09: a bit more inset) */
+  --upl-stack: 8px;                          /* spacing.inline.md — between list rows, between actions */
+  --upl-radius-md: 8px;                      /* size.radius.md — tiles */
+  --upl-radius-lg: 12px;                     /* size.radius.lg — rows, the drop zone */
+  --upl-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;   /* typeface.family.brand */
+}
+.upload-drop, .upload-drop *, .upload-file, .upload-file *, .upload-list, .upload-list * { box-sizing: border-box; }
+.upload-drop svg, .upload-file svg, .upload-list svg { display: block; flex: none; }
+.upload-file[hidden], .upload-drop[hidden], .upload-list [hidden] { display: none !important; }
+
+/* the tile — a 40 square: the upload arrow (drop zone) · the file type (file row) */
+.upload-tile {
+  flex: none; display: grid; place-items: center; width: var(--upl-tile); height: var(--upl-tile);
+  border-radius: var(--upl-radius-md); background: var(--upl-raised); box-shadow: inset 0 0 0 1px var(--upl-stroke);
+  color: var(--upl-brand);
+}
+.upload-tile svg { width: var(--upl-icon); height: var(--upl-icon); }
+
+/* ── 1 · SINGLE ─────────────────────────────────────────────────────────── */
+/* the drop zone, empty */
+.upload-drop {
+  display: flex; align-items: center; gap: var(--upl-gap); width: 100%; margin: 0;
+  padding: var(--upl-inset); border: 1.5px dashed var(--upl-stroke-brand); border-radius: var(--upl-radius-lg);   /* size.stroke.default */
+  background: var(--upl-brand-subtle); color: var(--upl-ink); text-align: left; cursor: pointer;
+  font-family: var(--upl-font); -webkit-tap-highlight-color: transparent; transition: background-color 140ms ease;
+}
+.upload-drop:active { background: var(--upl-selected); }
+.upload-drop:focus { outline: none; }
+.upload-drop:focus-visible { box-shadow: var(--upl-ring); }
+.upload-drop-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }                        /* spacing.stack.3xs */
+.upload-drop-text b { font: 700 14px/20px var(--upl-font); }                                                /* Label / lg bold */
+.upload-drop-text span { font: 500 12px/18px var(--upl-font); color: var(--upl-faded); }                   /* Body / sm */
+/* the chosen file */
+.upload-file {
+  display: flex; align-items: center; gap: var(--upl-gap); min-width: 0;
+  padding: var(--upl-stack) var(--upl-stack) var(--upl-stack) var(--upl-inset);
+  border-radius: var(--upl-radius-lg); background: var(--upl-raised); box-shadow: inset 0 0 0 1px var(--upl-stroke);
+}
+.upload-file .upload-tile { background: var(--upl-muted-bg); box-shadow: none; color: var(--upl-muted); font: 700 10px/10px var(--upl-font); letter-spacing: .5px; }   /* the file type: Label / sm bold — text, never a drawn icon */
+.upload-file-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.upload-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--upl-font); }   /* Label / lg semibold */
+.upload-file-meta { font: 500 12px/18px var(--upl-font); color: var(--upl-faded); }                         /* Body / sm */
+.upload-file-acts { display: flex; gap: var(--upl-stack); flex: none; }
+
+/* ── 2 · LIST — one row look for a file and for "Add": 72 tall · 16 inset · 40 lead · 12 gaps · 8 apart ── */
+.upload-list { display: flex; flex-direction: column; gap: var(--upl-stack); }
+.upload-list:empty { display: none; }
+.upload-row {
+  display: flex; align-items: center; gap: var(--upl-gap); width: 100%; min-height: 72px; margin: 0; padding: var(--upl-inset-row);
+  border: 0; border-radius: var(--upl-radius-lg); background: var(--upl-raised); box-shadow: inset 0 0 0 1px var(--upl-stroke);
+  color: var(--upl-ink); text-align: left; font-family: var(--upl-font);
+}
+.upload-row .btn { flex: none; }
+.upload-thumb { display: block; flex: none; width: var(--upl-tile); height: var(--upl-tile); border-radius: var(--upl-radius-md); object-fit: cover; object-position: top; box-shadow: 0 0 0 1px var(--upl-stroke-muted); }
+.upload-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.upload-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--upl-font); }   /* Label / lg semibold */
+.upload-meta { font: 500 12px/18px var(--upl-font); color: var(--upl-faded); font-variant-numeric: tabular-nums; }       /* Body / sm */
+/* the upload — a 4 track under the name (surface.neutral.muted → surface.status.positive-intense) */
+.upload-track { display: block; height: 4px; margin-top: 4px; border-radius: 1024px; background: var(--upl-muted-bg); overflow: hidden; }
+.upload-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--upl-progress); transition: width 120ms linear; }
+/* "Add" — the same row with the drop zone's tint and dashed brand edge */
+.upload-add { box-shadow: none; outline: 1.5px dashed var(--upl-stroke-brand); outline-offset: -1.5px; background: var(--upl-brand-subtle); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.upload-add:active { background: var(--upl-selected); }
+.upload-add:focus-visible { outline-style: solid; outline-width: 2px; outline-color: var(--upl-focus); box-shadow: var(--upl-ring); }
+.upload-add .upload-name { color: var(--upl-brand); white-space: normal; }                  /* may take a 2nd line on a narrow phone, never cut */
+.upload-qty { font-weight: 500; white-space: nowrap; }                                       /* "(Up to 3)" · "(2 more)" — same colour, medium */
+.upload-plus { flex: none; display: grid; place-items: center; width: var(--upl-tile); height: var(--upl-tile); border-radius: var(--upl-radius-md); background: var(--upl-raised); color: var(--upl-brand); box-shadow: inset 0 0 0 1px var(--upl-stroke); }
+.upload-plus svg { width: var(--upl-icon); height: var(--upl-icon); }
+
+/* the same tokens, dark column of §2.2 */
+[data-theme="dark"] .upload-drop, [data-theme="dark"] .upload-file, [data-theme="dark"] .upload-list {
+  --upl-ink: #F7F9FB; --upl-muted: #C8CED7; --upl-faded: #98A2B3; --upl-brand: #7EA3FF;
+  --upl-raised: #0D1117; --upl-muted-bg: #232A38; --upl-brand-subtle: #06184F; --upl-selected: #082478;
+  --upl-progress: #34D77F; --upl-stroke: #344054; --upl-stroke-muted: #232A38; --upl-stroke-brand: #7EA3FF;
+  --upl-focus: #7EA3FF; --upl-ring: 0 0 0 4px rgba(126, 163, 255, .24);
+}
+@media (prefers-reduced-motion: reduce) { .upload-drop, .upload-fill { transition: none; } }
+</style>
+<!-- ▲ COMPONENT · file-upload -->
+<!-- ▼ COMPONENT · report-issue v1.1.0 · verbatim copy of App-flows/report-issue/report-issue.css — do not edit here -->
 <style data-component="report-issue">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · REPORT AN ISSUE  (app component · Modals · App-login)                    v1.0.0
+   SHINE · REPORT AN ISSUE  (app flow · App-flows · App-login)                       v1.1.0
+   v1.1.0 (user 2026-12-09): moved to App-flows; the screenshots list is the file upload atom (list look) — same look.
    The hamburger menu's "Report an Issue" page (user 2026-12-09). Pair with report-issue.js (ShineReportIssue) — it builds
    the markup into <body>; nothing to paste. Read README.md before changing it.
 
@@ -5568,13 +5690,13 @@ legend.field-label--hidden { float: none; width: 1px; }
      │ Description     [ Tell us what happened              0/240 ]     │  textarea field · Small · 240
      │                                             32                    │
      │ Screenshots [Optional]                                            │  badges atom · Small · neutral
-     │   [▣ │ shot.png · 1.2 MB                              (⋮) ]       │  .ri-row — 72 · 16 inset · 40 lead · 12 gaps
-     │   [＋│ Add another screenshot (2 more)                    ]       │  .ri-row.ri-add — the same row, dashed brand
+     │   [▣ │ shot.png · 1.2 MB                              (⋮) ]       │  file upload atom · list look (.upload-row)
+     │   [＋│ Add another screenshot (2 more)                    ]       │  .upload-row.upload-add — the same row, dashed brand
      │       JPG or PNG · up to 5 MB each                                │
      ├───────────────────────────────────────────────────────────────────┤
      │ [            Submit report            ]                           │  buttons atom · Primary · lg · block
      └───────────────────────────────────────────────────────────────────┘
-   Load AFTER: buttons · badges · chips · field-base · textarea-field · top-app-bar · bottom-sheet · web-view
+   Load AFTER: buttons · badges · chips · field-base · textarea-field · file-upload · top-app-bar · bottom-sheet · web-view
    (the options rows) · apply-flow (the .apf tokens + the result screen) · apply-success (the result row).
    Tokens: the apply family's --apf-* (semantic, light + dark) — this file adds only layout.
    ═══════════════════════════════════════════════════════════════════════ */
@@ -5605,30 +5727,7 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
 .ri .ri-label { display: flex; align-items: center; gap: var(--apf-inline-md); }
 .ri .ri-label .badge { flex: none; }
 
-/* ── the screenshots — ONE row look for a file and for "Add": 72 tall · 16 inset · 40 lead · 12 gaps · 8 apart ── */
-.ri .ri-list { display: flex; flex-direction: column; gap: var(--apf-inline-md); }
-.ri .ri-list:empty { display: none; }
-.ri .ri-row {
-  display: flex; align-items: center; gap: var(--apf-inline-lg); width: 100%; min-height: 72px; margin: 0; padding: var(--apf-inset);
-  border: 0; border-radius: var(--apf-radius-lg); background: var(--apf-raised); box-shadow: inset 0 0 0 1px var(--apf-stroke);
-  color: var(--apf-ink); text-align: left; font-family: var(--apf-font);
-}
-.ri .ri-row .btn { flex: none; }
-.ri .ri-thumb { display: block; flex: none; width: 40px; height: 40px; border-radius: var(--apf-radius-md); object-fit: cover; object-position: top; box-shadow: 0 0 0 1px var(--apf-stroke-muted); }
-.ri .ri-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ri .ri-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--apf-font); }       /* Label / lg semibold */
-.ri .ri-meta { font: 500 12px/18px var(--apf-font); color: var(--apf-faded); font-variant-numeric: tabular-nums; }           /* Body / sm */
-/* the upload — a 4 track under the name (the questions' meter: surface.neutral.muted → surface.status.positive-intense) */
-.ri .ri-track { display: block; height: 4px; margin-top: 4px; border-radius: 1024px; background: var(--apf-muted-bg); overflow: hidden; }
-.ri .ri-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--apf-pos-intense); transition: width 120ms linear; }
-/* "Add" — the same row: the upload drop zone's tint and dashed brand edge */
-.ri .ri-add { box-shadow: none; outline: 1.5px dashed var(--apf-stroke-brand); outline-offset: -1.5px; background: var(--apf-brand-subtle); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.ri .ri-add:active { background: var(--apf-selected); }
-.ri .ri-add:focus-visible { outline-style: solid; outline-width: 2px; outline-color: var(--apf-focus); box-shadow: var(--apf-ring); }
-.ri .ri-add .ri-name { color: var(--apf-brand); white-space: normal; }                    /* may take a 2nd line on a narrow phone, never cut */
-.ri .ri-qty { font-weight: 500; white-space: nowrap; }                                      /* "(Up to 3)" · "(2 more)" — same colour, medium */
-.ri .ri-plus { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--apf-radius-md); background: var(--apf-raised); color: var(--apf-brand); box-shadow: inset 0 0 0 1px var(--apf-stroke); }
-.ri .ri-plus svg { display: block; width: 20px; height: 20px; }
+/* the screenshots — the file upload atom, list look (atoms/input-fields/file-upload) — nothing here */
 
 /* ── the sheets over the page (110): 120, as the web view's ⋮ sheet ── */
 .bs.ri-opts, .bs-scrim:has(+ .ri-opts), .bs.ri-view, .bs-scrim:has(+ .ri-view), .bs.ri-done, .bs-scrim:has(+ .ri-done) { --bs-z: 120; }
@@ -5637,7 +5736,7 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
   display: block; width: 100%; height: auto; max-height: 56vh; object-fit: contain;
   border-radius: var(--apf-radius-lg); background: var(--apf-muted-bg); box-shadow: inset 0 0 0 1px var(--apf-stroke-muted);
 }
-@media (prefers-reduced-motion: reduce) { .ri-page, .ri .ri-fill, .ri-foot::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ri-page, .ri-foot::before { transition: none; } }
 </style>
 <!-- ▲ COMPONENT · report-issue -->
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shine Login"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-startup-image" href="icons/launch-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js")})</script>
@@ -7636,10 +7735,10 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
 })(window);
 </script>
 <!-- ▲ COMPONENT · bottom-sheet -->
-<!-- ▼ COMPONENT · web-view v1.2.0 · verbatim copy of App-components/Modals/web-view/web-view.js — do not edit here -->
+<!-- ▼ COMPONENT · web-view v1.2.0 · verbatim copy of App-flows/web-view/web-view.js — do not edit here -->
 <script data-component="web-view">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · IN-APP WEB VIEW  (app component · App-login · Modals)      v1.2.0
+   SHINE · IN-APP WEB VIEW  (app flow · App-flows)      v1.2.0
    v1.2.0 (user 2026-12-09) · the ⋮ sheet is an options list again (v1.1.0's share sheet undone — "earlier one was better"),
           now in the app's list-sheet look (the Sort sheet / combo-box list rows) and with two options only: Copy link ·
           Open in browser (Share removed)
@@ -8217,10 +8316,12 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
 })(window.ShineField);
 </script>
 <!-- ▲ COMPONENT · textarea-field -->
-<!-- ▼ COMPONENT · report-issue v1.0.0 · verbatim copy of App-components/Modals/report-issue/report-issue.js — do not edit here -->
+<!-- ▼ COMPONENT · report-issue v1.1.0 · verbatim copy of App-flows/report-issue/report-issue.js — do not edit here -->
 <script data-component="report-issue">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · REPORT AN ISSUE  (app component · Modals · App-login)                    v1.0.0
+   SHINE · REPORT AN ISSUE  (app flow · App-flows · App-login)                       v1.1.0
+   v1.1.0 (user 2026-12-09): a flow, built only from App-components — moved to App-flows; the screenshots list is the file
+   upload atom (atoms/input-fields/file-upload, list look). Same look and behaviour.
    The hamburger menu's "Report an Issue" — a PAGE that slides in over the tab (user 2026-12-09: sample 2 + screenshots
    look 2 "Rows", refined). Pair with report-issue.css. Read README.md before changing it.
 
@@ -8237,13 +8338,13 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
      OPTS  #riOpts  ⋮ → View screenshot · Replace · Remove (the app's options list sheet)
      VIEW  #riView  the screenshot (eyebrow "Screenshot 1 of 2" · the name)
      DONE  #riDone  ✓ Report sent! · the type + a reference number · [Done] → back to the screen it came from
-   Needs (load first): buttons · badges · chips (css + js) · field-base (css + js) · textarea-field (css + js) ·
+   Needs (load first): buttons · badges · chips (css + js) · field-base (css + js) · textarea-field (css + js) · file-upload (css) ·
    top-app-bar (css + js) · bottom-sheet (css + js) · web-view.css (the options rows) · apply-flow.css (tokens + result
    screen) · apply-success.css (the result row). Pages with fields carry the iOS no-zoom snippet.
    ═══════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
-  var doc = global.document, VERSION = '1.0.0';
+  var doc = global.document, VERSION = '1.1.0';
   var AT = {
     "ic_arrow-left-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_arrow-left-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M8.28818 4C8.06711 4 7.85504 4.08781 7.69869 4.24414L2.24414 9.69869C2.16676 9.77603 2.1058 9.86783 2.06392 9.96857C2.02209 10.0696 2 10.1786 2 10.2882C2.00002 10.3976 2.0213 10.506 2.06303 10.6069C2.1049 10.7077 2.16655 10.8002 2.24414 10.8777L7.69869 16.3322C7.85507 16.4885 8.06724 16.5763 8.28818 16.5763C8.50916 16.5763 8.7213 16.4885 8.87766 16.3322C9.03392 16.176 9.12171 15.9637 9.1218 15.7427C9.1218 15.5217 9.03387 15.3095 8.87766 15.1532L4.84624 11.1218H16.1664C16.3873 11.1218 16.5997 11.0337 16.7559 10.8777C16.9121 10.7214 17 10.5091 17 10.2882C17 10.0672 16.9121 9.85496 16.7559 9.69869C16.5996 9.54246 16.3873 9.45455 16.1664 9.45455H4.84535L8.87766 5.42312C9.03398 5.26679 9.1218 5.05473 9.1218 4.83363C9.1218 4.61252 9.03399 4.40046 8.87766 4.24414C8.72133 4.08782 8.50929 4 8.28818 4Z\" fill=\"currentColor\"/></svg>",
     "ic_close-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_close-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M16.2528 3.00257L16.3599 3.01371L16.3814 3.01543L16.4028 3.02228L16.5056 3.05313L16.5253 3.05999L16.5433 3.06942L16.6582 3.12941L16.6753 3.14398L16.7584 3.21254L16.7747 3.22625L16.7884 3.24253L16.857 3.32566L16.8716 3.3428L16.9316 3.45764L16.941 3.47564L16.947 3.49535L16.9787 3.59819L16.9855 3.61876L16.9873 3.64104L16.9984 3.74816L17.0001 3.76959L16.9984 3.79101L16.9873 3.89814L16.9855 3.92042L16.9787 3.94099L16.947 4.04383L16.941 4.06354L16.9316 4.08154L16.8716 4.19638L16.857 4.21352L16.7884 4.29665L16.7816 4.30522L11.0859 10L16.7816 15.6956L16.7884 15.7042L16.857 15.7873L16.8716 15.8045L16.9316 15.9193L16.941 15.9373L16.947 15.957L16.9787 16.0599L16.9855 16.0804L16.9873 16.1027L16.9984 16.2098L17.0001 16.2313L16.9984 16.2527L16.9873 16.3598L16.9855 16.3812L16.9787 16.4027L16.947 16.5055L16.941 16.5252L16.9316 16.5432L16.8716 16.6581L16.857 16.6752L16.7884 16.7583L16.7747 16.7746L16.7584 16.7883L16.6753 16.8569L16.6582 16.8714L16.5433 16.9314L16.5253 16.9409L16.5056 16.9469L16.4028 16.9786L16.3814 16.9854L16.3599 16.9871L16.2528 16.9983L16.2314 17L16.21 16.9983L16.1028 16.9871L16.0806 16.9854L16.06 16.9786L15.9571 16.9469L15.9374 16.9409L15.9194 16.9314L15.8046 16.8714L15.7875 16.8569L15.7043 16.7883L15.6958 16.7815L10.0001 11.0858L4.30534 16.7815L4.29676 16.7883L4.21364 16.8569L4.1965 16.8714L4.08166 16.9314L4.06366 16.9409L4.04395 16.9469L3.94111 16.9786L3.92054 16.9854L3.89826 16.9871L3.79113 16.9983L3.76971 17L3.74828 16.9983L3.64116 16.9871L3.61888 16.9854L3.59831 16.9786L3.49547 16.9469L3.47576 16.9409L3.45776 16.9314L3.34292 16.8714L3.32578 16.8569L3.24265 16.7883L3.22637 16.7746L3.21266 16.7583L3.1441 16.6752L3.12953 16.6581L3.06954 16.5432L3.06011 16.5252L3.05325 16.5055L3.0224 16.4027L3.01555 16.3812L3.01383 16.3598L3.00269 16.2527L3.00098 16.2313L3.00269 16.2098L3.01383 16.1027L3.01555 16.0804L3.0224 16.0599L3.05325 15.957L3.06011 15.9373L3.06954 15.9193L3.12953 15.8045L3.1441 15.7873L3.21266 15.7042L3.21951 15.6956L3.22637 15.6879L8.91344 10L3.21866 4.30522L3.21266 4.29665L3.1441 4.21352L3.12953 4.19638L3.06954 4.08154L3.06011 4.06354L3.05325 4.04383L3.0224 3.94099L3.01555 3.92042L3.01383 3.89814L3.00269 3.79101L3.00098 3.76959L3.00269 3.74816L3.01383 3.64104L3.01555 3.61876L3.0224 3.59819L3.05325 3.49535L3.06011 3.47564L3.06954 3.45764L3.12953 3.3428L3.1441 3.32566L3.21266 3.24253L3.22637 3.22625L3.24265 3.21254L3.32578 3.14398L3.34292 3.12941L3.45776 3.06942L3.47576 3.05999L3.49547 3.05313L3.59831 3.02228L3.61888 3.01543L3.64116 3.01371L3.74828 3.00257L3.76971 3L3.79113 3.00257L3.89826 3.01371L3.92054 3.01543L3.94111 3.02228L4.04395 3.05313L4.06366 3.05999L4.08166 3.06942L4.1965 3.12941L4.21364 3.14398L4.29676 3.21254L4.30534 3.21854L10.0001 8.91332L15.688 3.22625L15.6958 3.21939L15.7043 3.21254L15.7875 3.14398L15.8046 3.12941L15.9194 3.06942L15.9374 3.05999L15.9571 3.05313L16.06 3.02228L16.0806 3.01543L16.1028 3.01371L16.21 3.00257L16.2314 3L16.2528 3.00257Z\" fill=\"currentColor\"/></svg>",
@@ -8298,7 +8399,7 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
           /* 3 · screenshots — optional, up to 3 */
           '<div class="field field--sm" role="group" aria-labelledby="riShotL" data-ri-item="shot">' +
             '<span class="field-label ri-label" id="riShotL">Screenshots<span class="badge badge--neutral badge--sm">Optional</span></span>' +
-            '<div class="ri-list" data-ri-list></div><p class="field-message" hidden></p>' +
+            '<div class="upload-list" data-ri-list></div><p class="field-message" hidden></p>' +
             '<input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple hidden data-ri-input></div>' +
         '</div></div>' +
         '<div class="ri-foot"><button class="btn btn--primary btn--lg btn--block" type="button" data-ri="submit">Submit report</button></div>' +
@@ -8366,17 +8467,17 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
   function render() {
     var left = SHOTS - files.length, h = '';
     files.forEach(function (it) {
-      h += '<div class="ri-row' + (it.done ? '' : ' is-up') + '" data-ri-id="' + it.id + '"><img class="ri-thumb" src="' + it.url + '" alt="">' +
-        '<span class="ri-text"><span class="ri-name">' + esc(it.file.name) + '</span>' +
-          '<span class="ri-meta">' + (it.done ? kb(it.file.size) : 'Uploading · <span data-ri-pct>' + (it.p || 0) + '</span>%') + '</span>' +
-          (it.done ? '' : '<span class="ri-track" aria-hidden="true"><span class="ri-fill" data-ri-fill style="width:' + (it.p || 0) + '%"></span></span>') + '</span>' +
+      h += '<div class="upload-row' + (it.done ? '' : ' is-up') + '" data-ri-id="' + it.id + '"><img class="upload-thumb" src="' + it.url + '" alt="">' +
+        '<span class="upload-text"><span class="upload-name">' + esc(it.file.name) + '</span>' +
+          '<span class="upload-meta">' + (it.done ? kb(it.file.size) : 'Uploading · <span data-ri-pct>' + (it.p || 0) + '</span>%') + '</span>' +
+          (it.done ? '' : '<span class="upload-track" aria-hidden="true"><span class="upload-fill" data-ri-fill style="width:' + (it.p || 0) + '%"></span></span>') + '</span>' +
         (it.done ? '<button class="' + MORE + '" type="button" data-ri="opts" aria-label="Options for screenshot ' + nth(it) + '" aria-haspopup="dialog">' + AT['ic_option-outline'] + '</button>'
                  : '<button class="' + MORE + '" type="button" data-ri="remove" aria-label="Cancel upload">' + AT['ic_close-outline'] + '</button>') + '</div>';
     });
-    if (left > 0) h += '<button class="ri-row ri-add" type="button" data-ri="add"><span class="ri-plus" aria-hidden="true">' + AT['ic_plus-outline'] + '</span>' +
-      '<span class="ri-text"><span class="ri-name">' + (files.length ? 'Add another screenshot' : 'Add screenshots') +
-        ' <span class="ri-qty">(' + (files.length ? left + ' more' : 'Up to 3') + ')</span></span>' +
-      '<span class="ri-meta">' + RULES + '</span></span></button>';
+    if (left > 0) h += '<button class="upload-row upload-add" type="button" data-ri="add"><span class="upload-plus" aria-hidden="true">' + AT['ic_plus-outline'] + '</span>' +
+      '<span class="upload-text"><span class="upload-name">' + (files.length ? 'Add another screenshot' : 'Add screenshots') +
+        ' <span class="upload-qty">(' + (files.length ? left + ' more' : 'Up to 3') + ')</span></span>' +
+      '<span class="upload-meta">' + RULES + '</span></span></button>';
     S.list.innerHTML = h; edge();
   }
   function tick(it) {

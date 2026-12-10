@@ -3057,17 +3057,17 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 }
 </style>
 <!-- ▲ COMPONENT · bottom-sheet -->
-<!-- ▼ COMPONENT · apply-flow v2.1.0 · verbatim copy of App-components/apply-flow/apply-flow.css — do not edit here -->
+<!-- ▼ COMPONENT · apply-flow v2.1.0 · verbatim copy of App-flows/job-apply/apply-flow/apply-flow.css — do not edit here -->
 <style data-component="apply-flow">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · APPLY FLOW  (app component · App-login)                 v2.0.0
+   SHINE · APPLY FLOW  (app flow · App-flows/job-apply)                 v2.0.0
    The apply family's BASE — load it first, before pu-modal.css · apply-questions.css · apply-success.css.
    v2.0.0 (user 2026-12-02: "keep the PU modal & success modal separate so they can be triggered from any page"):
    the one apply component became four —
      apply-flow/                 THE ROUTER (ShineApply) — which way an Apply goes, sending, the error screen   ← this file
-     Modals/pu-modal/            the PU (profile update) modal — "Make sure the recruiter gets your updated details"
-     Modals/apply-questions/     the recruiter's questions — full-screen "The recruiter needs a few answers."
-     Modals/apply-success/       the success sheet — "Application submitted!"
+     App-flows/job-apply/pu-modal/            the PU (profile update) modal — "Make sure the recruiter gets your updated details"
+     App-flows/job-apply/apply-questions/     the recruiter's questions — full-screen "The recruiter needs a few answers."
+     App-flows/job-apply/apply-success/       the success sheet — "Application submitted!"
    This file holds what they share: the .apf token layer (every apply sheet carries .apf), the file / job tile and the
    result screen (the badge, its ripple, the title) the error sheet and the success sheet are drawn with, and the
    error sheet itself:
@@ -3147,7 +3147,7 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 }
 .apf-tile svg { width: var(--apf-icon-lg); height: var(--apf-icon-lg); }
 
-/* ── RESULT SCREEN · the error sheet (here) and the success sheet (Modals/apply-success) ── */
+/* ── RESULT SCREEN · the error sheet (here) and the success sheet (App-flows/job-apply/apply-success) ── */
 .apf-status { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: var(--apf-gap); text-align: center; font-family: var(--apf-font); }   /* 20: room for the badge's ripple inside the scrolling body */
 .apf-badge {
   position: relative; display: grid; place-items: center; width: var(--apf-badge); height: var(--apf-badge);
@@ -3176,17 +3176,206 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 }
 </style>
 <!-- ▲ COMPONENT · apply-flow -->
-<!-- ▼ COMPONENT · pu-modal v1.2.1 · verbatim copy of App-components/Modals/pu-modal/pu-modal.css — do not edit here -->
+<!-- ▼ COMPONENT · switch v1.0.0 · verbatim copy of App-components/atoms/switch/switch.css — do not edit here -->
+<style data-component="switch">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · SWITCH  (app component · App-login · atoms/)                                      v1.0.0
+   An on / off choice that applies at once — "I'm a fresher". A native checkbox (role="switch") under a 36 × 20 track
+   with a 16 knob. Moved out of the PU modal (its .apf-switch, 2026-12-02) on 2026-12-09 so every flow takes it from
+   here (user: flows are built from App-components only) — the same size, colours and motion.
+   No design-system spec yet: ⚠️ proposed size.toggle.track 36 × 20 · size.toggle.knob 16.
+
+     <label class="switch"><span class="switch-text">I’m a fresher</span>
+       <input type="checkbox" role="switch">
+       <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></label>
+
+   Classes   .switch (the label — 40 tall touch area) · .switch-text · .switch-track · .switch-knob
+   States    off · on (:checked) · keyboard focus (ring on the track) · disabled (input disabled)
+   Semantic tokens only — light and dark. CSS only: the page / flow reads input.checked (change event).
+   ▶ BEFORE CHANGING IT: read README.md here.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.switch {
+  /* COLOUR — DESIGN-SYSTEM.md §2.2 (light) */
+  --sw-text: #344054;                        /* content.neutral.muted — the label */
+  --sw-off: #E4E7EC;                         /* stroke.neutral.base — the track, off */
+  --sw-on: #1A56FF;                          /* surface.brand.brand-intense — the track, on */
+  --sw-knob: #FFFFFF;                        /* content.on-fill-dark.base — the knob */
+  --sw-knob-shadow: 0 1px 3px rgba(13, 17, 23, .28);   /* elevation.neutral.raised (tightened for a 16 knob) */
+  --sw-ring: 0 0 0 4px rgba(26, 86, 255, .10);         /* elevation.focus.default */
+  --sw-dis: rgba(13, 17, 23, .36);           /* content.neutral.disabled */
+  /* SIZE · SPACE · TYPE · MOTION */
+  --sw-gap: 8px;                             /* spacing.inline.md — text ↔ track */
+  --sw-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;   /* typeface.family.brand */
+  --sw-ease: cubic-bezier(.32, .72, 0, 1);   /* motion.sheet */
+
+  position: relative; display: inline-flex; align-items: center; gap: var(--sw-gap);
+  cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+}
+.switch, .switch *, .switch *::before, .switch *::after { box-sizing: border-box; }
+.switch::after { content: ""; position: absolute; inset: -10px -8px; }                       /* 40 tall touch area */
+.switch-text { font: 600 12px/18px var(--sw-font); color: var(--sw-text); white-space: nowrap; }   /* Body / sm semibold */
+.switch input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.switch-track {
+  position: relative; flex: none; width: 36px; height: 20px; border-radius: 1024px;          /* ⚠️ proposed size.toggle.track */
+  background: var(--sw-off); transition: background-color 200ms ease;
+}
+.switch-knob {
+  position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 1024px; /* ⚠️ proposed size.toggle.knob */
+  background: var(--sw-knob); box-shadow: var(--sw-knob-shadow); transition: transform 200ms var(--sw-ease);
+}
+.switch input:checked ~ .switch-track { background: var(--sw-on); }
+.switch input:checked ~ .switch-track .switch-knob { transform: translateX(16px); }
+.switch input:focus-visible ~ .switch-track { box-shadow: var(--sw-ring); }
+.switch:has(input:disabled) { cursor: not-allowed; }
+.switch:has(input:disabled) .switch-text { color: var(--sw-dis); }
+.switch input:disabled ~ .switch-track { opacity: .5; }
+
+/* the same tokens, dark column of §2.2 */
+[data-theme="dark"] .switch {
+  --sw-text: #C8CED7;                        /* content.neutral.muted */
+  --sw-off: #344054;                         /* stroke.neutral.base */
+  --sw-on: #1A56FF;                          /* surface.brand.brand-intense */
+  --sw-ring: 0 0 0 4px rgba(126, 163, 255, .24);   /* elevation.focus.default (dark) */
+  --sw-dis: rgba(255, 255, 255, .36);        /* content.neutral.disabled */
+}
+@media (prefers-reduced-motion: reduce) { .switch-knob, .switch-track { transition: none; } }
+</style>
+<!-- ▲ COMPONENT · switch -->
+<!-- ▼ COMPONENT · file-upload v1.0.0 · verbatim copy of App-components/atoms/input-fields/file-upload/file-upload.css — do not edit here -->
+<style data-component="file-upload">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · INPUT FIELDS · FILE UPLOAD  (app component · App-login · atoms/input-fields/file-upload/)   v1.0.0
+   Picking files to send — a resume, screenshots. Two looks, one family (same tile, tint, dashed edge, type):
+     1 SINGLE  one file (the resume in the PU modal)
+         [⇪ │ Upload your resume                ]   .upload-drop — the drop zone, empty
+         [   │ PDF or DOCX · up to 5 MB           ]
+         [PDF│ Rakesh_CV.pdf · 182 KB   (👁)(⇪)   ]   .upload-file — the chosen file + its actions (buttons atom)
+     2 LIST    up to N files (screenshots in Report an Issue)
+         [▣ │ shot.png · 1.2 MB              (⋮) ]   .upload-row — a file: thumbnail · name · size · one action
+         [▣ │ shot.png · Uploading · 48% ▬▬──  (×) ]   .upload-track / .upload-fill — the upload
+         [＋│ Add another screenshot (2 more)      ]   .upload-row.upload-add — the same row, dashed brand
+         [   │ JPG or PNG · up to 5 MB each         ]
+   Moved out of the PU modal (.apf-drop · .apf-file · .apf-tile) and Report an Issue (.ri-row …) on 2026-12-09 (user:
+   flows are built from App-components only) — the same sizes, colours and states. Load AFTER field-base.css (the
+   label and the message are field-base's) and buttons.css (the actions). CSS only: the flow picks, checks and uploads.
+   Rules: the file type is TEXT in the tile ("PDF"), never a drawn icon; a list row shows the real thumbnail.
+   Semantic tokens only — light and dark.  ▶ BEFORE CHANGING IT: read README.md here.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.upload-drop, .upload-file, .upload-list {
+  /* COLOUR — DESIGN-SYSTEM.md §2.2 (light) */
+  --upl-ink: #0D1117;                        /* content.neutral.base */
+  --upl-muted: #344054;                      /* content.neutral.muted — the file-type text */
+  --upl-faded: #667085;                      /* content.neutral.faded — rules, size, meta */
+  --upl-brand: #0B3FCC;                      /* content.neutral.brand — the upload arrow, "Add …" */
+  --upl-raised: #FFFFFF;                     /* surface.neutral.raised — file row, tiles */
+  --upl-muted-bg: #EEF1F5;                   /* surface.neutral.muted — the file-type tile, the track */
+  --upl-brand-subtle: #EBF0FF;               /* surface.brand.brand-subtle — the drop zone / Add row */
+  --upl-selected: #EBF0FF;                   /* surface.neutral-state.selected — pressed */
+  --upl-progress: #027A48;                   /* surface.status.positive-intense — the upload fill */
+  --upl-stroke: #E4E7EC;                     /* stroke.neutral.base — edges */
+  --upl-stroke-muted: #EEF1F5;               /* stroke.neutral.muted — the thumbnail's edge */
+  --upl-stroke-brand: #1A56FF;               /* stroke.brand — the dashed edge */
+  --upl-focus: #1A56FF;                      /* stroke.neutral.focus */
+  --upl-ring: 0 0 0 4px rgba(26, 86, 255, .10);   /* elevation.focus.default */
+  /* SIZE · SPACE · TYPE */
+  --upl-tile: 40px;                          /* size.control.sm — the tile / thumbnail */
+  --upl-icon: 20px;                          /* size.icon.lg */
+  --upl-gap: 12px;                           /* spacing.inline.lg */
+  --upl-inset: 12px;                         /* spacing.inset.lg — the single look */
+  --upl-inset-row: 16px;                     /* spacing.inset.xl — the list rows (user 2026-12-09: a bit more inset) */
+  --upl-stack: 8px;                          /* spacing.inline.md — between list rows, between actions */
+  --upl-radius-md: 8px;                      /* size.radius.md — tiles */
+  --upl-radius-lg: 12px;                     /* size.radius.lg — rows, the drop zone */
+  --upl-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;   /* typeface.family.brand */
+}
+.upload-drop, .upload-drop *, .upload-file, .upload-file *, .upload-list, .upload-list * { box-sizing: border-box; }
+.upload-drop svg, .upload-file svg, .upload-list svg { display: block; flex: none; }
+.upload-file[hidden], .upload-drop[hidden], .upload-list [hidden] { display: none !important; }
+
+/* the tile — a 40 square: the upload arrow (drop zone) · the file type (file row) */
+.upload-tile {
+  flex: none; display: grid; place-items: center; width: var(--upl-tile); height: var(--upl-tile);
+  border-radius: var(--upl-radius-md); background: var(--upl-raised); box-shadow: inset 0 0 0 1px var(--upl-stroke);
+  color: var(--upl-brand);
+}
+.upload-tile svg { width: var(--upl-icon); height: var(--upl-icon); }
+
+/* ── 1 · SINGLE ─────────────────────────────────────────────────────────── */
+/* the drop zone, empty */
+.upload-drop {
+  display: flex; align-items: center; gap: var(--upl-gap); width: 100%; margin: 0;
+  padding: var(--upl-inset); border: 1.5px dashed var(--upl-stroke-brand); border-radius: var(--upl-radius-lg);   /* size.stroke.default */
+  background: var(--upl-brand-subtle); color: var(--upl-ink); text-align: left; cursor: pointer;
+  font-family: var(--upl-font); -webkit-tap-highlight-color: transparent; transition: background-color 140ms ease;
+}
+.upload-drop:active { background: var(--upl-selected); }
+.upload-drop:focus { outline: none; }
+.upload-drop:focus-visible { box-shadow: var(--upl-ring); }
+.upload-drop-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }                        /* spacing.stack.3xs */
+.upload-drop-text b { font: 700 14px/20px var(--upl-font); }                                                /* Label / lg bold */
+.upload-drop-text span { font: 500 12px/18px var(--upl-font); color: var(--upl-faded); }                   /* Body / sm */
+/* the chosen file */
+.upload-file {
+  display: flex; align-items: center; gap: var(--upl-gap); min-width: 0;
+  padding: var(--upl-stack) var(--upl-stack) var(--upl-stack) var(--upl-inset);
+  border-radius: var(--upl-radius-lg); background: var(--upl-raised); box-shadow: inset 0 0 0 1px var(--upl-stroke);
+}
+.upload-file .upload-tile { background: var(--upl-muted-bg); box-shadow: none; color: var(--upl-muted); font: 700 10px/10px var(--upl-font); letter-spacing: .5px; }   /* the file type: Label / sm bold — text, never a drawn icon */
+.upload-file-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.upload-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--upl-font); }   /* Label / lg semibold */
+.upload-file-meta { font: 500 12px/18px var(--upl-font); color: var(--upl-faded); }                         /* Body / sm */
+.upload-file-acts { display: flex; gap: var(--upl-stack); flex: none; }
+
+/* ── 2 · LIST — one row look for a file and for "Add": 72 tall · 16 inset · 40 lead · 12 gaps · 8 apart ── */
+.upload-list { display: flex; flex-direction: column; gap: var(--upl-stack); }
+.upload-list:empty { display: none; }
+.upload-row {
+  display: flex; align-items: center; gap: var(--upl-gap); width: 100%; min-height: 72px; margin: 0; padding: var(--upl-inset-row);
+  border: 0; border-radius: var(--upl-radius-lg); background: var(--upl-raised); box-shadow: inset 0 0 0 1px var(--upl-stroke);
+  color: var(--upl-ink); text-align: left; font-family: var(--upl-font);
+}
+.upload-row .btn { flex: none; }
+.upload-thumb { display: block; flex: none; width: var(--upl-tile); height: var(--upl-tile); border-radius: var(--upl-radius-md); object-fit: cover; object-position: top; box-shadow: 0 0 0 1px var(--upl-stroke-muted); }
+.upload-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.upload-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--upl-font); }   /* Label / lg semibold */
+.upload-meta { font: 500 12px/18px var(--upl-font); color: var(--upl-faded); font-variant-numeric: tabular-nums; }       /* Body / sm */
+/* the upload — a 4 track under the name (surface.neutral.muted → surface.status.positive-intense) */
+.upload-track { display: block; height: 4px; margin-top: 4px; border-radius: 1024px; background: var(--upl-muted-bg); overflow: hidden; }
+.upload-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--upl-progress); transition: width 120ms linear; }
+/* "Add" — the same row with the drop zone's tint and dashed brand edge */
+.upload-add { box-shadow: none; outline: 1.5px dashed var(--upl-stroke-brand); outline-offset: -1.5px; background: var(--upl-brand-subtle); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.upload-add:active { background: var(--upl-selected); }
+.upload-add:focus-visible { outline-style: solid; outline-width: 2px; outline-color: var(--upl-focus); box-shadow: var(--upl-ring); }
+.upload-add .upload-name { color: var(--upl-brand); white-space: normal; }                  /* may take a 2nd line on a narrow phone, never cut */
+.upload-qty { font-weight: 500; white-space: nowrap; }                                       /* "(Up to 3)" · "(2 more)" — same colour, medium */
+.upload-plus { flex: none; display: grid; place-items: center; width: var(--upl-tile); height: var(--upl-tile); border-radius: var(--upl-radius-md); background: var(--upl-raised); color: var(--upl-brand); box-shadow: inset 0 0 0 1px var(--upl-stroke); }
+.upload-plus svg { width: var(--upl-icon); height: var(--upl-icon); }
+
+/* the same tokens, dark column of §2.2 */
+[data-theme="dark"] .upload-drop, [data-theme="dark"] .upload-file, [data-theme="dark"] .upload-list {
+  --upl-ink: #F7F9FB; --upl-muted: #C8CED7; --upl-faded: #98A2B3; --upl-brand: #7EA3FF;
+  --upl-raised: #0D1117; --upl-muted-bg: #232A38; --upl-brand-subtle: #06184F; --upl-selected: #082478;
+  --upl-progress: #34D77F; --upl-stroke: #344054; --upl-stroke-muted: #232A38; --upl-stroke-brand: #7EA3FF;
+  --upl-focus: #7EA3FF; --upl-ring: 0 0 0 4px rgba(126, 163, 255, .24);
+}
+@media (prefers-reduced-motion: reduce) { .upload-drop, .upload-fill { transition: none; } }
+</style>
+<!-- ▲ COMPONENT · file-upload -->
+<!-- ▼ COMPONENT · pu-modal v1.3.0 · verbatim copy of App-flows/job-apply/pu-modal/pu-modal.css — do not edit here -->
 <style data-component="pu-modal">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · PU MODAL  (app component · Modals · App-login)          v1.2.1
+   SHINE · PU MODAL  (app flow · App-flows/job-apply · App-login)   v1.3.0
+   v1.3.0 (user 2026-12-09): moved to App-flows — built only from App-components: the resume upload is the file upload atom
+   (.upload-drop · .upload-file), "I'm a fresher" the switch atom (.switch). Same look; only their placement stays here.
    v1.2.1 (user 2026-12-02): more room between the fields — 32 (spacing.section.lg), was 20.
    v1.2.0 (user 2026-12-02): no "Use last" chips · Notice period = the resume sign-up's box + the notice sheet (#apfNotice).
    v1.1.0 (user 2026-12-02): full-screen (.bs--full) · display · Large · the fields on the sheet, no warm panel.
    PU = Profile Update. The apply-time sheet that refreshes the five details a recruiter needs when the person's profile
    is out of date. Lifted out of apply-flow v1.2.5 (user 2026-12-02: keep it separate so any page can open it); same
    look, copy and behaviour. Load AFTER apply-flow.css (the apply family's .apf tokens) and: buttons · badges · chips
-   (css + js) · field-base · normal-field · multi-input · combo-box · inline-dropdown · bottom-sheet.
+   (css + js) · field-base · normal-field · multi-input · combo-box · inline-dropdown · bottom-sheet · file-upload · switch.
 
      ┌─ FORM  .bs.bs--full.apf#apfForm (full-screen · display · Large · sticky bottom) ────────────┐
      │  [● UPDATE & APPLY]  Make sure the recruiter gets your updated details                        │
@@ -3198,8 +3387,7 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
      │  ✓ Shared only with the recruiter. Always secure.                 bs-trust                   │
      └────────────────────────────────────────────────────────────────────────────────────┘
      RESUME PREVIEW  .bs.apf#apfPreview — display · Medium · no bottom; the page supplies the document (.apf-cv)
-   What has no app component yet lives here (each a candidate atom): .apf-switch (toggle — no DS spec yet),
-   .apf-drop / .apf-file (resume upload).
+   Everything it draws is an App-components piece; this file only places them (v1.3.0).
    ▶ BEFORE CHANGING IT: read README.md here. Semantic tokens only — light and dark.
    ═══════════════════════════════════════════════════════════════════════ */
 
@@ -3219,51 +3407,10 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 }
 .apf-item { position: relative; display: flex; flex-direction: column; min-width: 0; }
 
-/* ── RESUME · upload drop zone (empty) ─────────────────────────────── */
-.apf-drop {
-  display: flex; align-items: center; gap: var(--apf-inline-lg); width: 100%; margin: 0;
-  padding: var(--apf-inset-lg); border: 1.5px dashed var(--apf-stroke-brand); border-radius: var(--apf-radius-lg);   /* size.stroke.default */
-  background: var(--apf-brand-subtle); color: var(--apf-ink); text-align: left; cursor: pointer;
-  font-family: var(--apf-font); -webkit-tap-highlight-color: transparent; transition: background-color 140ms ease;
-}
-.apf-drop:active { background: var(--apf-selected); }
-.apf-drop:focus { outline: none; }
-.apf-drop:focus-visible { box-shadow: var(--apf-ring); }
-.apf-drop-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }                              /* spacing.stack.3xs */
-.apf-drop-text b { font: 700 14px/20px var(--apf-font); }                                                       /* Label / lg bold */
-.apf-drop-text span { font: 500 12px/18px var(--apf-font); color: var(--apf-faded); }                         /* Body / sm */
+/* ── RESUME · the file upload atom, single look (atoms/input-fields/file-upload: .upload-drop · .upload-file) — nothing here ── */
 
-/* ── RESUME · the chosen file ─────────────────────────────────────── */
-.apf-file {
-  display: flex; align-items: center; gap: var(--apf-inline-lg); min-width: 0;
-  padding: var(--apf-inline-md) var(--apf-inline-md) var(--apf-inline-md) var(--apf-inset-lg);
-  border-radius: var(--apf-radius-lg); background: var(--apf-raised); box-shadow: inset 0 0 0 1px var(--apf-stroke);
-}
-.apf-file .apf-tile { background: var(--apf-muted-bg); box-shadow: none; color: var(--apf-muted); font: 700 10px/10px var(--apf-font); letter-spacing: .5px; }   /* the file type: Label / sm bold — text, never a drawn icon */
-.apf-file-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
-.apf-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--apf-font); }   /* Label / lg semibold */
-.apf-file-meta { font: 500 12px/18px var(--apf-font); color: var(--apf-faded); }                             /* Body / sm */
-.apf-file-acts { display: flex; gap: var(--apf-inline-md); flex: none; }
-
-/* ── EXPERIENCE · "I'm a fresher" switch on the label's line (toggle — no DS spec yet) ── */
-.apf-switch {
-  position: absolute; top: -1px; right: 0; display: inline-flex; align-items: center; gap: var(--apf-inline-md);
-  cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
-}
-.apf-switch::after { content: ""; position: absolute; inset: -10px -8px; }                                     /* 40 tall touch area */
-.apf-switch-text { font: 600 12px/18px var(--apf-font); color: var(--apf-muted); white-space: nowrap; }       /* Body / sm semibold */
-.apf-switch input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
-.apf-switch-track {
-  position: relative; flex: none; width: 36px; height: 20px; border-radius: 1024px;                          /* ⚠️ proposed size.toggle.* */
-  background: var(--apf-stroke); transition: background-color 200ms ease;
-}
-.apf-switch-knob {
-  position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 1024px;
-  background: var(--apf-on-dark); box-shadow: var(--apf-knob-shadow); transition: transform 200ms var(--apf-ease);
-}
-.apf-switch input:checked ~ .apf-switch-track { background: var(--apf-brand-intense); }
-.apf-switch input:checked ~ .apf-switch-track .apf-switch-knob { transform: translateX(16px); }
-.apf-switch input:focus-visible ~ .apf-switch-track { box-shadow: var(--apf-ring); }
+/* ── EXPERIENCE · "I'm a fresher" — the switch atom (atoms/switch), on the label's line ── */
+.apf-exp .switch { position: absolute; top: -1px; right: 0; }
 .apf-exp .field-label { padding-right: 132px; }                                                                /* keep the label clear of the switch */
 
 /* ── NOTICE PERIOD (v1.2.0) · the resume sign-up's field: one box (combo box · sheet look, "Select notice period" ⌄) that opens
@@ -3274,7 +3421,6 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 /* the submit button's arrow (buttons atom: an icon after the label) */
 .apf [data-apf="submit"] svg { width: var(--apf-icon-md); height: var(--apf-icon-md); }
 
-@media (prefers-reduced-motion: reduce) { .apf-switch-knob, .apf-switch-track { transition: none; } }
 
 /* ── RESUME PREVIEW · the document the page supplies ──────────────── */
 .apf-cv { padding: 20px; border-radius: var(--apf-radius-lg); background: var(--apf-raised); box-shadow: inset 0 0 0 1px var(--apf-stroke-muted); font-family: var(--apf-font); color: var(--apf-ink); }
@@ -3291,10 +3437,10 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 .apf-cv-empty { margin: 0; font: 500 14px/20px var(--apf-font); color: var(--apf-muted); }
 </style>
 <!-- ▲ COMPONENT · pu-modal -->
-<!-- ▼ COMPONENT · apply-questions v1.0.0 · verbatim copy of App-components/Modals/apply-questions/apply-questions.css — do not edit here -->
+<!-- ▼ COMPONENT · apply-questions v1.0.0 · verbatim copy of App-flows/job-apply/apply-questions/apply-questions.css — do not edit here -->
 <style data-component="apply-questions">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · APPLY QUESTIONS  (app component · Modals · App-login)   v1.0.0
+   SHINE · APPLY QUESTIONS  (app flow · App-flows/job-apply)   v1.0.0
    The recruiter's questions, asked while applying — FULL-SCREEN (bottom-sheet .bs--full: fades through, × top-right,
    sticky bottom) so it opens over any page (JSRP, JD, Similar Jobs …) and Back / × leaves the person on the same job.
    The design is the logged-out apply flow's questionnaire (App-logout/Job Apply flow · sample 3 "cards + counter",
@@ -3355,10 +3501,10 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 @media (prefers-reduced-motion: reduce) { .aq-fill, .aq-area { transition: none; } }
 </style>
 <!-- ▲ COMPONENT · apply-questions -->
-<!-- ▼ COMPONENT · apply-success v1.0.0 · verbatim copy of App-components/Modals/apply-success/apply-success.css — do not edit here -->
+<!-- ▼ COMPONENT · apply-success v1.0.0 · verbatim copy of App-flows/job-apply/apply-success/apply-success.css — do not edit here -->
 <style data-component="apply-success">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · APPLY SUCCESS  (app component · Modals · App-login)     v1.0.0
+   SHINE · APPLY SUCCESS  (app flow · App-flows/job-apply)     v1.0.0
    "Application submitted!" — the sheet every way of applying ends on (after the PU modal, after the recruiter's
    questions, or straight from Apply). Lifted out of apply-flow v1.2.5 (user 2026-12-02: keep it separate so any page
    can open it); same look and copy. Load AFTER apply-flow.css (the .apf tokens and the result screen) and: buttons ·
@@ -6736,10 +6882,13 @@ button { font-family: inherit; }
 })(window.ShineField);
 </script>
 <!-- ▲ COMPONENT · combo-box -->
-<!-- ▼ COMPONENT · pu-modal v1.2.1 · verbatim copy of App-components/Modals/pu-modal/pu-modal.js — do not edit here -->
+<!-- ▼ COMPONENT · pu-modal v1.3.0 · verbatim copy of App-flows/job-apply/pu-modal/pu-modal.js — do not edit here -->
 <script data-component="pu-modal">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · PU MODAL  (app component · Modals · App-login)          v1.2.1 — ShinePUModal
+   SHINE · PU MODAL  (app flow · App-flows/job-apply · App-login)   v1.3.0 — ShinePUModal
+   v1.3.0 (user 2026-12-09): a flow, built only from App-components — moved to App-flows/job-apply; the resume upload is the
+   file upload atom (atoms/input-fields/file-upload: .upload-drop · .upload-file), "I'm a fresher" the switch atom
+   (atoms/switch). Same look, copy and behaviour.
    v1.2.1 (user 2026-12-02): more room between the fields — 32, was 20 (pu-modal.css).
    v1.2.0 (user 2026-12-02): no "Use last" chips — the form shows nothing from the profile; every detail is given fresh.
    Notice period = the resume sign-up's field (App-logout · Almost there): one box "Select notice period" ⌄ that opens the
@@ -6749,7 +6898,7 @@ button { font-family: inherit; }
    through, × in the heading, sticky bottom), display · Large heading, and the fields sit straight on the sheet (no warm panel).
    PU = Profile Update. Pair with pu-modal.css (and apply-flow.css, the apply family's tokens). Load AFTER: buttons.css ·
    the badges atom (the eyebrow) · the chips atom (chips.css + chips.js — ShineChips) · field-base · normal-field ·
-   multi-input · combo-box · inline-dropdown · bottom-sheet (CSS and scripts).
+   multi-input · combo-box · inline-dropdown · bottom-sheet (CSS and scripts) · file-upload (CSS) · switch (CSS).
    Lifted out of apply-flow v1.2.5 (user 2026-12-02: "keep it separate so it can be triggered from any page") — the same
    form, copy and behaviour. It only COLLECTS the five details; whoever opened it sends them (the router, ShineApply, sends
    the application and shows the error or success sheet). A page normally doesn't open it itself: ShineApply.open() does,
@@ -6839,11 +6988,11 @@ button { font-family: inherit; }
           '<div class="apf-item" data-apf-item="resume">' +
             '<div class="field field--sm apf-resume" role="group" aria-labelledby="apfResL" data-bs-anchor="off">' +
               '<span class="field-label" id="apfResL">Resume</span>' +
-              '<button class="apf-drop" type="button" data-apf="upload"><span class="apf-tile" aria-hidden="true">' + AT['ic_upload-outline'] + '</span>' +
-                '<span class="apf-drop-text"><b>Upload your resume</b><span>PDF or DOCX · up to 5 MB</span></span></button>' +
-              '<div class="apf-file" data-apf-file hidden><span class="apf-tile" aria-hidden="true" data-apf-ext>PDF</span>' +
-                '<span class="apf-file-text"><span class="apf-file-name" data-apf-name></span><span class="apf-file-meta" data-apf-meta></span></span>' +
-                '<span class="apf-file-acts">' +
+              '<button class="upload-drop" type="button" data-apf="upload"><span class="upload-tile" aria-hidden="true">' + AT['ic_upload-outline'] + '</span>' +
+                '<span class="upload-drop-text"><b>Upload your resume</b><span>PDF or DOCX · up to 5 MB</span></span></button>' +
+              '<div class="upload-file" data-apf-file hidden><span class="upload-tile" aria-hidden="true" data-apf-ext>PDF</span>' +
+                '<span class="upload-file-text"><span class="upload-file-name" data-apf-name></span><span class="upload-file-meta" data-apf-meta></span></span>' +
+                '<span class="upload-file-acts">' +
                   '<button class="btn btn--secondary btn--sm btn--icon" type="button" data-apf="view" aria-label="View resume">' + AT['ic_eye-outline'] + '</button>' +
                   '<button class="btn btn--secondary btn--sm btn--icon" type="button" data-apf="replace" aria-label="Replace resume">' + AT['ic_upload-outline'] + '</button>' +
                 '</span></div>' +
@@ -6853,8 +7002,8 @@ button { font-family: inherit; }
           /* 2 · experience */
           '<div class="apf-item apf-exp" data-apf-item="experience">' +
             '<fieldset class="field field--sm field-multi" data-field="experience" data-apf-field="experience"><legend class="field-label">Total experience</legend></fieldset>' +
-            '<label class="apf-switch"><span class="apf-switch-text">I’m a fresher</span><input type="checkbox" role="switch" data-apf="fresher">' +
-              '<span class="apf-switch-track" aria-hidden="true"><span class="apf-switch-knob"></span></span></label>' +
+            '<label class="switch"><span class="switch-text">I’m a fresher</span><input type="checkbox" role="switch" data-apf="fresher">' +
+              '<span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></label>' +
           '</div>' +
           /* 3 · salary */
           '<div class="apf-item" data-apf-item="salary">' +
@@ -7113,15 +7262,15 @@ button { font-family: inherit; }
   }
   function isOpen() { return !!(built && global.ShineSheet && global.ShineSheet.isOpen(S.form)); }
 
-  global.ShinePUModal = { version: '1.2.1', open: open, close: close, isOpen: isOpen, notice: NOTICE.slice(), cities: CITIES.slice(),
+  global.ShinePUModal = { version: '1.3.0', open: open, close: close, isOpen: isOpen, notice: NOTICE.slice(), cities: CITIES.slice(),
     busy: function (on) { if (built) busy(S.submit, on); }, sheet: function () { build(); return S.form; } };
 })(window);
 </script>
 <!-- ▲ COMPONENT · pu-modal -->
-<!-- ▼ COMPONENT · apply-questions v1.0.0 · verbatim copy of App-components/Modals/apply-questions/apply-questions.js — do not edit here -->
+<!-- ▼ COMPONENT · apply-questions v1.0.0 · verbatim copy of App-flows/job-apply/apply-questions/apply-questions.js — do not edit here -->
 <script data-component="apply-questions">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · APPLY QUESTIONS  (app component · Modals · App-login)   v1.0.0 — ShineApplyQuestions
+   SHINE · APPLY QUESTIONS  (app flow · App-flows/job-apply)   v1.0.0 — ShineApplyQuestions
    Pair with apply-questions.css (and apply-flow.css, the apply family's tokens). Load AFTER: buttons.css · the badges
    atom · the chips atom (chips.css + chips.js — ShineChips) · card-container.css · field-base · normal-field ·
    combo-box · inline-dropdown · bottom-sheet (CSS and scripts).
@@ -7352,10 +7501,10 @@ button { font-family: inherit; }
 })(window);
 </script>
 <!-- ▲ COMPONENT · apply-questions -->
-<!-- ▼ COMPONENT · apply-success v1.0.0 · verbatim copy of App-components/Modals/apply-success/apply-success.js — do not edit here -->
+<!-- ▼ COMPONENT · apply-success v1.0.0 · verbatim copy of App-flows/job-apply/apply-success/apply-success.js — do not edit here -->
 <script data-component="apply-success">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · APPLY SUCCESS  (app component · Modals · App-login)     v1.0.0 — ShineApplySuccess
+   SHINE · APPLY SUCCESS  (app flow · App-flows/job-apply)     v1.0.0 — ShineApplySuccess
    Pair with apply-success.css (and apply-flow.css, the apply family's tokens + result screen). Load AFTER: buttons.css ·
    bottom-sheet (CSS and script).
    "Application submitted!" — the sheet every apply ends on. Lifted out of apply-flow v1.2.5 (user 2026-12-02: "keep it
@@ -7461,10 +7610,10 @@ button { font-family: inherit; }
 })(window);
 </script>
 <!-- ▲ COMPONENT · apply-success -->
-<!-- ▼ COMPONENT · apply-flow v2.1.0 · verbatim copy of App-components/apply-flow/apply-flow.js — do not edit here -->
+<!-- ▼ COMPONENT · apply-flow v2.1.0 · verbatim copy of App-flows/job-apply/apply-flow/apply-flow.js — do not edit here -->
 <script data-component="apply-flow">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · APPLY FLOW  (app component · App-login)                 v2.1.0 — ShineApply, the ROUTER
+   SHINE · APPLY FLOW  (app flow · App-flows/job-apply)                 v2.1.0 — ShineApply, the ROUTER
    Pair with apply-flow.css (the apply family's base). One call for every logged-in Apply — JSRP, JD, Similar Jobs,
    My Jobs, Docket, any card: a page passes the job and the person's state; the router picks the way, sends the
    application and ends on the success sheet. v2.0.0 (user 2026-12-02) — three ways an Apply can go:
@@ -7484,9 +7633,9 @@ button { font-family: inherit; }
    Way 3 (no sheet to come from) is as before: the result sheets rise over the page.
 
    The sheets are their own components now, each able to open on its own:
-     Modals/pu-modal          ShinePUModal          the PU (profile update) form + the resume preview
-     Modals/apply-questions   ShineApplyQuestions   "The recruiter needs a few answers."
-     Modals/apply-success     ShineApplySuccess     "Application submitted!"
+     App-flows/job-apply/pu-modal          ShinePUModal          the PU (profile update) form + the resume preview
+     App-flows/job-apply/apply-questions   ShineApplyQuestions   "The recruiter needs a few answers."
+     App-flows/job-apply/apply-success     ShineApplySuccess     "Application submitted!"
    This file keeps the routing, the sending and the ERROR SHEET (#apfFail).
    Load AFTER: buttons · badges · chips · card-container · field-base · normal-field · multi-input · combo-box ·
    inline-dropdown · bottom-sheet, then pu-modal · apply-questions · apply-success (CSS and scripts; apply-flow.css first
