@@ -4554,6 +4554,245 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
 @media (prefers-reduced-motion: reduce) { .ri-page, .ri-foot::before { transition: none; } }
 </style>
 <!-- ▲ COMPONENT · report-issue -->
+<!-- ▼ COMPONENT · notify v1.0.1 · verbatim copy of App-components/notify/notify.css — do not edit here -->
+<style data-component="notify">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · NOTIFY  (app component)                              v1.0.1
+   Two floating nudges for every screen of the Shine app:
+
+     Toast   — small dark pill at the BOTTOM. One background (inverse black);
+               the tone shows only in the icon colour (DS A.09 Toast).
+               "Resume uploaded", "Link copied", "Job saved".
+     Alert   — contextual card at the TOP (the "Account not found" look:
+               icon disc · title · text · optional action), coloured by tone.
+               For results that need a moment of attention: server errors,
+               "Couldn't send OTP", "Profile updated", "Session expiring".
+
+   Tones (both): success · warning · error · brand · neutral
+     (DS intents positive · notice · negative · info · neutral)
+
+   • Every class is prefixed `sn-`; the component carries its OWN scoped token
+     layer (values from design-system/DESIGN-SYSTEM.md, light) so it renders
+     the same on any page, whatever token vocabulary the host uses.
+   • Floating Alert is a deliberate extension of DS A.07 (which is inline-only):
+     same anatomy and intent colours, delivered as an overlay that auto-dismisses.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Scoped tokens ─────────────────────────────────────────────────── */
+.sn-layer {
+  /* palette */
+  --sn-black: #0D1117; --sn-white: #FFFFFF;
+  --sn-cn-200: #E4E7EC; --sn-cn-500: #667085; --sn-cn-700: #344054;
+  --sn-green-50: #EAFAF0; --sn-green-300: #5DD4A1; --sn-green-600: #0E9A5A; --sn-green-700: #027A48;
+  --sn-amber-100: #FFF4ED; --sn-amber-400: #FAB663; --sn-amber-600: #D97706; --sn-amber-700: #A35A04;
+  --sn-red-50: #FEF2F2; --sn-red-200: #FECDCA; --sn-red-300: #FCA5A0; --sn-red-600: #B42318;
+  --sn-brand-100: #EBF0FF; --sn-brand-200: #C9DBFF; --sn-brand-300: #7EA3FF; --sn-brand-600: #0B3FCC;
+
+  /* semantic */
+  --sn-content-base: var(--sn-black);
+  --sn-content-muted: var(--sn-cn-700);
+  --sn-content-on-dark: var(--sn-white);
+  --sn-surface-raised: var(--sn-white);
+  --sn-surface-inverse: var(--sn-black);
+  --sn-stroke-base: var(--sn-cn-200);
+
+  /* type · size · space · motion */
+  --sn-font: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --sn-body-md: 14px; --sn-body-md-lh: 20px;
+  --sn-body-sm: 12px; --sn-body-sm-lh: 18px;
+  --sn-w-medium: 500; --sn-w-semibold: 600; --sn-w-bold: 700;
+  --sn-gutter: 24px;                                  /* spacing.layout.sm — screen edge gap = JSRP page gutter (v1.0.1) */
+  --sn-radius-lg: 12px; --sn-radius-full: 1024px;
+  --sn-icon-sm: 14px; --sn-icon-md: 16px;
+  --sn-disc: 32px; --sn-cta-h: 32px;
+  --sn-elev-overlay: 0 16px 36px -10px rgba(13,17,23,.30), 0 4px 10px -2px rgba(13,17,23,.10);
+  --sn-elev-toast: 0 10px 24px rgba(16,24,40,.20);
+  --sn-ease-out: cubic-bezier(.22,1,.36,1);
+  --sn-ease-in: cubic-bezier(.4,0,1,1);
+
+  /* placement — pages can override with ShineNotify.configure({ toastBottom, alertTop }) */
+  --sn-toast-bottom: 32px;
+  --sn-alert-top: 12px;
+  --sn-z: 10000;                                      /* above sheets (100+) and the search modal (9997) */
+}
+
+/* ── Layers (one per kind, created on first use) ───────────────────── */
+.sn-layer {
+  position: fixed; left: 0; right: 0; z-index: var(--sn-z);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 0 var(--sn-gutter); pointer-events: none;
+  font-family: var(--sn-font); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+}
+.sn-layer *, .sn-layer *::before, .sn-layer *::after { box-sizing: border-box; }
+.sn-layer--toast { bottom: calc(var(--sn-toast-bottom) + env(safe-area-inset-bottom, 0px)); }
+.sn-layer--alert { top: calc(var(--sn-alert-top) + env(safe-area-inset-top, 0px)); }
+
+/* ══ Toast — dark pill, tone = icon colour (DS A.09) ══════════════════ */
+.sn-toast {
+  display: inline-flex; align-items: center; gap: 8px; max-width: min(100%, 480px);
+  padding: 12px 20px; border-radius: var(--sn-radius-full);
+  background: var(--sn-surface-inverse); color: var(--sn-content-on-dark);
+  box-shadow: var(--sn-elev-toast);
+  font-size: var(--sn-body-md); line-height: var(--sn-body-md-lh); font-weight: var(--sn-w-semibold);
+  white-space: nowrap;
+  opacity: 0; transform: translateY(12px);
+  transition: opacity 200ms ease, transform 260ms var(--sn-ease-out);
+}
+.sn-toast.is-in { opacity: 1; transform: none; }
+.sn-toast.is-out { opacity: 0; transform: translateY(8px); transition: opacity 180ms ease, transform 200ms var(--sn-ease-in); }
+.sn-toast-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* one line, never wraps */
+.sn-toast-icon { display: inline-flex; flex: none; color: var(--sn-content-on-dark); }
+.sn-toast-icon svg { width: var(--sn-icon-sm); height: var(--sn-icon-sm); }
+.sn-toast[data-tone="success"] .sn-toast-icon { color: var(--sn-green-300); }
+.sn-toast[data-tone="warning"] .sn-toast-icon { color: var(--sn-amber-400); }
+.sn-toast[data-tone="error"]   .sn-toast-icon { color: var(--sn-red-300); }
+.sn-toast[data-tone="brand"]   .sn-toast-icon { color: var(--sn-brand-300); }
+
+/* ══ Alert — contextual card at the top (DS A.07 anatomy, floating) ═══ */
+.sn-alert {
+  --sn-a-bg: var(--sn-surface-raised); --sn-a-stroke: var(--sn-stroke-base);
+  --sn-a-title: var(--sn-content-base); --sn-a-icon: var(--sn-content-muted);
+  position: relative; pointer-events: auto; touch-action: pan-x;
+  display: flex; align-items: center; gap: 12px; width: 100%; max-width: 480px;
+  padding: 12px; border-radius: var(--sn-radius-lg);
+  background: var(--sn-a-bg); border: 1px solid var(--sn-a-stroke);
+  box-shadow: var(--sn-elev-overlay);
+  font-size: var(--sn-body-sm); line-height: var(--sn-body-sm-lh); color: var(--sn-content-muted);
+  opacity: 0; transform: translateY(-16px) scale(.98);
+  transition: opacity 220ms ease, transform 340ms var(--sn-ease-out);
+  cursor: default;
+}
+.sn-alert.is-in { opacity: 1; transform: none; }
+.sn-alert.is-out { opacity: 0; transform: translateY(-12px) scale(.98); transition: opacity 180ms ease, transform 220ms var(--sn-ease-in); }
+.sn-alert.is-dragging { transition: none; }
+.sn-alert[data-tone="success"] { --sn-a-bg: var(--sn-green-50);  --sn-a-stroke: rgba(14,154,90,.28);  --sn-a-title: var(--sn-green-700); --sn-a-icon: var(--sn-green-700); }
+.sn-alert[data-tone="warning"] { --sn-a-bg: var(--sn-amber-100); --sn-a-stroke: rgba(217,119,6,.30);  --sn-a-title: var(--sn-amber-700); --sn-a-icon: var(--sn-amber-700); }
+.sn-alert[data-tone="error"]   { --sn-a-bg: var(--sn-red-50);    --sn-a-stroke: var(--sn-red-200);     --sn-a-title: var(--sn-red-600);   --sn-a-icon: var(--sn-red-600); }
+.sn-alert[data-tone="brand"]   { --sn-a-bg: var(--sn-brand-100); --sn-a-stroke: var(--sn-brand-200);   --sn-a-title: var(--sn-brand-600); --sn-a-icon: var(--sn-brand-600); }
+.sn-alert[data-tone="neutral"] { --sn-a-bg: var(--sn-surface-raised); --sn-a-stroke: var(--sn-stroke-base); --sn-a-title: var(--sn-content-base); --sn-a-icon: var(--sn-content-muted); }
+
+/* icon disc — white, ringed in the tone's stroke, top-aligned with the title */
+.sn-alert-disc {
+  flex: none; align-self: flex-start; width: var(--sn-disc); height: var(--sn-disc);
+  display: grid; place-items: center; border-radius: var(--sn-radius-full);
+  background: var(--sn-surface-raised); border: 1px solid var(--sn-a-stroke); color: var(--sn-a-icon);
+}
+.sn-alert[data-tone="neutral"] .sn-alert-disc { background: #F7F9FB; }
+.sn-alert-disc svg { width: var(--sn-icon-md); height: var(--sn-icon-md); }
+.sn-alert-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sn-alert-title { font-size: var(--sn-body-md); line-height: var(--sn-body-md-lh); font-weight: var(--sn-w-bold); color: var(--sn-a-title); }
+.sn-alert-text { font-weight: var(--sn-w-medium); overflow-wrap: anywhere; }
+.sn-alert-text b, .sn-alert-text strong { color: var(--sn-content-base); font-weight: var(--sn-w-semibold); }
+
+/* action — DS A.02 Button · Secondary, compact 32 px pill */
+.sn-alert-cta {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  height: var(--sn-cta-h); padding: 0 12px; margin: 0; border-radius: var(--sn-radius-full);
+  background: var(--sn-surface-raised); color: var(--sn-content-base); border: 1px solid var(--sn-stroke-base);
+  font: var(--sn-w-bold) var(--sn-body-sm)/var(--sn-body-sm-lh) var(--sn-font); white-space: nowrap;
+  text-decoration: none; cursor: pointer; -webkit-appearance: none; appearance: none;
+  transition: transform 120ms ease, background-color 150ms ease;
+}
+.sn-alert-cta:active { transform: scale(.97); background: #EEF1F5; }
+@media (hover: hover) { .sn-alert-cta:hover { background: #F7F9FB; } }
+.sn-alert-cta:focus-visible { outline: 1.5px solid var(--sn-brand-600); outline-offset: 2px; }
+
+/* time-left hairline along the bottom edge (pauses with the timer) */
+.sn-alert-timer {
+  position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; border-radius: 2px;
+  background: var(--sn-a-stroke); transform-origin: left center; transform: scaleX(0); opacity: .9;
+}
+.sn-alert.is-running .sn-alert-timer { animation: sn-timer var(--sn-dur, 5000ms) linear forwards; }
+.sn-alert.is-paused .sn-alert-timer { animation-play-state: paused; }
+@keyframes sn-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+.sn-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sn-toast, .sn-alert, .sn-toast.is-out, .sn-alert.is-out { transform: none !important; transition: opacity 150ms ease !important; }
+  .sn-alert.is-running .sn-alert-timer { animation: none; }
+}
+</style>
+<!-- ▲ COMPONENT · notify -->
+<!-- ▼ COMPONENT · company v1.1.0 · verbatim copy of App-flows/company/company.css — do not edit here -->
+<style data-component="company">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · COMPANY  (app flow · App-flows · App-login)                          v1.1.0
+   The hamburger menu's "Company" — a PAGE that slides in over the tab (user 2026-12-10: sample 1 · help block
+   "Panel", refined). Pair with company.js (ShineCompany) — it builds the markup into <body>; nothing to paste.
+   Read README.md before changing it.
+
+     ┌ title bar (top-app-bar · title · back) ─────────────────────────┐
+     │ (←)  Company.                                                    │
+     ├──────────────────────────────────────────────────────────────────┤
+     │ [ (i) About Shine · Who we are & what we do                 › ]  │  nav card ×3 · 12 apart
+     │ [ (◌) Privacy Policy · How we use & protect your data       › ]  │
+     │ [ (▭) Terms & Conditions · Rules for using Shine            › ]  │
+     │                                                       32         │
+     │ ┌ panel · surface.neutral.muted · 16 inside · corners 16 ──────┐ │  as wide as the cards above
+     │ │ How can we help?                                             │ │  Heading / md 18
+     │ │ Our team replies within 24–48 working hours.                 │ │  Body / sm
+     │ │ [ ✉ Email us      ] [ ▯ Call me back ]                       │ │  card container tiles · corners 12 · 8 apart
+     │ │ [ ⌕ Read the FAQs · Most of your answers are here        › ] │ │  nav card · corners 12
+     │ └──────────────────────────────────────────────────────────────┘ │
+     └──────────────────────────────────────────────────────────────────┘
+   v1.1.0: the options' pages are out (user) — About · Privacy · Terms · FAQs get their own pages later.
+   Load AFTER: buttons · top-app-bar · card-container · nav-card · notify (css + js where they have one).
+   Tokens: scoped --cmp-* (semantic, light + dark) — this file adds only layout and the panel.
+   ═══════════════════════════════════════════════════════════════════════ */
+.cmp-page {
+  /* COLOUR — DESIGN-SYSTEM.md §2.2 */
+  --cmp-base: #FAF9F6;                 /* surface.neutral.base — the page */
+  --cmp-muted: #EEF1F5;                /* surface.neutral.muted — the help panel, the icon discs */
+  --cmp-ink: #0D1117;                  /* content.neutral.base */
+  --cmp-ink-muted: #344054;            /* content.neutral.muted */
+  --cmp-ink-faded: #667085;            /* content.neutral.faded */
+  --cmp-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;   /* typeface.family.brand */
+  --cmp-drawer: -16px 0 40px -8px rgba(13, 17, 23, .18), -4px 0 12px -2px rgba(13, 17, 23, .08);   /* elevation.neutral.drawer */
+}
+[data-theme="dark"] .cmp-page {
+  --cmp-base: #0D1117; --cmp-muted: #161B22;
+  --cmp-ink: #F7F9FB; --cmp-ink-muted: #D0D5DD; --cmp-ink-faded: #98A2B3;
+}
+
+/* ── the page — an app screen over the tab, from the right (= Report an Issue: 300 in · 260 out · drawer edge) ── */
+html.cmp-lock, html.cmp-lock body { overflow: hidden !important; }
+.cmp-page {
+  position: fixed; inset: 0; z-index: 110; display: flex; flex-direction: column;         /* above the menu (102), as Report an Issue */
+  background: var(--cmp-base); color: var(--cmp-ink); font-family: var(--cmp-font);
+  -webkit-font-smoothing: antialiased; text-align: left; outline: none;
+  transform: translate3d(100%, 0, 0); transition: transform 260ms cubic-bezier(.32, .72, 0, 1), box-shadow 260ms ease;
+}
+.cmp-page[hidden] { display: none !important; }
+.cmp-page.is-open { transform: none; transition-duration: 300ms; box-shadow: var(--cmp-drawer); }
+.cmp-page > .stp { flex: none; }
+.cmp-page * { box-sizing: border-box; }
+.cmp-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: 8px 24px calc(32px + env(safe-area-inset-bottom, 0px)); }                          /* the 24 gutter */
+.cmp-body { display: flex; flex-direction: column; gap: 32px; }                               /* spacing.section.lg */
+.cmp-links { display: flex; flex-direction: column; gap: 12px; }                              /* spacing.stack.md — cards in a group */
+
+/* ── the help panel: heading, reply time and the three cards on one surface (user: "Panel") ── */
+.cmp-panel { padding: 16px; border-radius: 16px; background: var(--cmp-muted); }              /* spacing.inset.xl · size.radius.xl = the cards above */
+@media (max-width: 389px) { .cmp-panel { padding: 16px 12px 12px; } }                         /* narrow phones: the tile titles keep to one line */
+@media (max-width: 374px) { .cmp-panel { padding: 16px 8px 8px; } }
+.cmp-panel-hd { padding: 0 0 16px; }
+.cmp-panel h2 { margin: 0; font: 700 18px/22px var(--cmp-font); letter-spacing: -0.2px; color: var(--cmp-ink); }   /* Heading / md */
+.cmp-panel p { margin: 4px 0 0; font: 500 12px/18px var(--cmp-font); color: var(--cmp-ink-muted); text-wrap: balance; }   /* Body / sm */
+.cmp-panel .card { border-radius: 12px; }                                                     /* size.radius.lg — the cards inside the panel */
+.cmp-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cmp-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; width: 100%; margin: 0;
+  font: inherit; color: var(--cmp-ink); text-align: left; cursor: pointer; }                  /* the card container draws the rest */
+.cmp-disc { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 1024px; background: var(--cmp-muted); color: var(--cmp-ink); }   /* the nav card's disc (A.08 subtle) */
+.cmp-disc svg { display: block; width: 20px; height: 20px; }                                  /* size.icon.lg */
+.cmp-tile b { display: block; font: 700 16px/20px var(--cmp-font); color: var(--cmp-ink); white-space: nowrap; }   /* the card container's text level 2 · Header (Heading / sm) — own values: pages may carry an older container */
+@media (max-width: 359px) { .cmp-tile b { white-space: normal; } }
+.cmp-tile small { display: block; margin-top: 4px; font: 500 12px/18px var(--cmp-font); color: var(--cmp-ink-faded); }   /* level 4 · Subtext 2 (Body / sm · faded) */
+.cmp-faq { margin-top: 8px; }
+
+@media (prefers-reduced-motion: reduce) { .cmp-page { transition: none; } }
+</style>
+<!-- ▲ COMPONENT · company -->
 <!-- ▼ PAGE · job-card shimmer — the JSRP's loading card (App-logout/App JSRP/jsrp-logout.html), same look; page-local until a shared one exists -->
 <style>
 .mj-shimmer {   /* inside the card container (cards/card-container) — it draws the surface, edge, shadow, padding, corners */
@@ -7658,6 +7897,325 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
 })(window);
 </script>
 <!-- ▲ COMPONENT · report-issue -->
+<!-- ▼ COMPONENT · notify v1.0.0 · verbatim copy of App-components/notify/notify.js — do not edit here -->
+<script data-component="notify">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · NOTIFY  (app component)                              v1.0.0
+   Pair with notify.css. Zero dependencies, no build step, no markup to paste.
+
+   Toast — dark pill at the bottom, tone shows in the icon colour
+     ShineNotify.toast('Resume uploaded')                              neutral
+     ShineNotify.toast('Job saved', { tone: 'success' })
+     ShineNotify.toast('Couldn’t copy the link', { tone: 'error' })
+       options: tone, icon (svg string), duration (ms; 0 = stay)
+
+   Alert — contextual card at the top (icon disc · title · text · action)
+     ShineNotify.alert({
+       tone: 'error',                          success · warning · error · brand · neutral
+       title: 'Couldn’t send OTP',
+       text: 'Something went wrong on our side.',   (plain text; `html` instead for <b>…</b>)
+       action: { label: 'Try again', onClick: retry },   or { label, href }
+       icon: '<svg…>',                         optional — replaces the tone icon (e.g. a logo)
+       duration: 6000                          ms; 0 = stays until dismissed
+     })
+
+   Both return a handle { dismiss() }. One toast and one alert at a time:
+   a new one replaces the old. ShineNotify.dismiss('toast' | 'alert' | undefined).
+   ShineNotify.configure({ toastBottom: 84, alertTop: 12 }) — px, e.g. to clear
+   a page's own bottom bar. Fires `shine:notify` on document
+   ({ kind, tone, message }) — the Android shell uses it for haptics.
+
+   Behaviour: alerts slide down, toasts slide up; the timer pauses while the
+   alert is pressed, hovered or focused; swipe an alert up (or tap it, or press
+   Escape) to dismiss; tapping the action runs it and closes the alert.
+   Durations default to the DS rules: toast 3 s (error 5 s); alert 5 s
+   (warning / error 6 s; +2 s when it has an action).
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+  var doc = global.document;
+  var TONES = ['success', 'warning', 'error', 'brand', 'neutral'];
+  var ICONS = {   // filled 24-grid glyphs (DS: filled icon that echoes the intent)
+    success: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.7 7.6-5.5 5.6a1.1 1.1 0 0 1-1.6 0l-2.3-2.3a1.1 1.1 0 1 1 1.6-1.6l1.5 1.5 4.7-4.8a1.1 1.1 0 0 1 1.6 1.6z"/></svg>',
+    warning: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.3 3.4a2 2 0 0 1 3.4 0l8.1 14a2 2 0 0 1-1.7 3H3.9a2 2 0 0 1-1.7-3zM12 8.6c-.6 0-1.1.5-1.1 1.1v3.8a1.1 1.1 0 0 0 2.2 0V9.7c0-.6-.5-1.1-1.1-1.1zm0 9.2a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/></svg>',
+    error:   '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 5.2c.6 0 1.1.5 1.1 1.1v4.6a1.1 1.1 0 0 1-2.2 0V8.3c0-.6.5-1.1 1.1-1.1zm0 9.9a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z"/></svg>',
+    brand:   '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 0 .9.3 1 .8l1.2 4.4c.3 1 1.1 1.8 2.1 2.1l4.4 1.2a1 1 0 0 1 0 2l-4.4 1.2c-1 .3-1.8 1.1-2.1 2.1L13 20.7a1 1 0 0 1-2 0l-1.2-4.4c-.3-1-1.1-1.8-2.1-2.1L3.3 13a1 1 0 0 1 0-2l4.4-1.2c1-.3 1.8-1.1 2.1-2.1L11 3.3c.1-.5.5-.8 1-.8z"/></svg>',
+    neutral: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4.9a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zm1.1 10a1.1 1.1 0 0 1-2.2 0v-4.6a1.1 1.1 0 0 1 2.2 0z"/></svg>'
+  };
+  var TOAST_ICONS = {   // toast: check for success, glyph per tone otherwise (14 px, on the dark pill)
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>',
+    neutral: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>'
+  };
+  var cfg = { toastBottom: null, alertTop: null };
+  var layers = {}, current = {};
+
+  function tone(t) { return TONES.indexOf(t) > -1 ? t : 'neutral'; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function reduced() { return global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function emit(detail) { try { doc.dispatchEvent(new CustomEvent('shine:notify', { detail: detail })); } catch (e) {} }
+
+  function layer(kind) {
+    if (layers[kind] && layers[kind].isConnected) return layers[kind];
+    var l = doc.createElement('div');
+    l.className = 'sn-layer sn-layer--' + kind;
+    // persistent live regions: polite for toasts, the alert sets its own role per tone
+    if (kind === 'toast') { l.setAttribute('role', 'status'); l.setAttribute('aria-live', 'polite'); }
+    applyCfg(l);
+    doc.body.appendChild(l);
+    return (layers[kind] = l);
+  }
+  function applyCfg(l) {
+    if (cfg.toastBottom != null) l.style.setProperty('--sn-toast-bottom', cfg.toastBottom + 'px'); else l.style.removeProperty('--sn-toast-bottom');
+    if (cfg.alertTop != null) l.style.setProperty('--sn-alert-top', cfg.alertTop + 'px'); else l.style.removeProperty('--sn-alert-top');
+  }
+
+  /* shared lifecycle: in → timer (pausable) → out → removed */
+  function lifecycle(kind, el, duration, onClose) {
+    var timer = null, left = duration, started = 0, gone = false;
+    function start() { if (!duration || gone) return; started = Date.now(); timer = setTimeout(close, left); el.classList.remove('is-paused'); }
+    function pause() { if (!timer) return; clearTimeout(timer); timer = null; left -= Date.now() - started; el.classList.add('is-paused'); }
+    function close() {
+      if (gone) return; gone = true; clearTimeout(timer);
+      el.classList.remove('is-in'); el.classList.add('is-out');
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, reduced() ? 160 : 240);
+      if (current[kind] && current[kind].el === el) current[kind] = null;
+      if (onClose) onClose();
+    }
+    el.style.setProperty('--sn-dur', duration + 'ms');
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      el.classList.add('is-in'); if (duration) el.classList.add('is-running'); start();
+    }); });
+    return { start: start, pause: pause, close: close };
+  }
+
+  function replace(kind) { if (current[kind]) current[kind].close(); }
+
+  /* ── Toast ───────────────────────────────────────────────────────── */
+  function toast(message, opts) {
+    if (!doc.body) return { dismiss: function () {} };
+    opts = opts || {};
+    var t = tone(opts.tone || 'neutral');
+    var duration = opts.duration != null ? opts.duration : (t === 'error' ? 5000 : 3000);
+    replace('toast');
+    var el = doc.createElement('div');
+    el.className = 'sn-toast'; el.setAttribute('data-tone', t);
+    var icon = opts.icon != null ? opts.icon : (TOAST_ICONS[t] || ICONS[t]);
+    el.innerHTML = (icon ? '<span class="sn-toast-icon" aria-hidden="true">' + icon + '</span>' : '') + '<span class="sn-toast-text">' + esc(message) + '</span>';
+    var l = layer('toast'); l.appendChild(el);
+    var lc = lifecycle('toast', el, duration);
+    current.toast = { el: el, close: lc.close };
+    emit({ kind: 'toast', tone: t, message: String(message) });
+    return { dismiss: lc.close };
+  }
+
+  /* ── Alert ───────────────────────────────────────────────────────── */
+  function alert(o) {
+    if (!doc.body) return { dismiss: function () {} };
+    o = o || {};
+    var t = tone(o.tone || 'neutral');
+    var duration = o.duration != null ? o.duration : ((t === 'error' || t === 'warning') ? 6000 : 5000) + (o.action ? 2000 : 0);
+    replace('alert');
+    var el = doc.createElement('div');
+    el.className = 'sn-alert'; el.setAttribute('data-tone', t);
+    el.setAttribute('role', t === 'error' || t === 'warning' ? 'alert' : 'status');
+    var a = o.action, cta = '';
+    if (a && a.label) cta = a.href ? '<a class="sn-alert-cta" href="' + esc(a.href) + '">' + esc(a.label) + '</a>'
+                                   : '<button class="sn-alert-cta" type="button">' + esc(a.label) + '</button>';
+    el.innerHTML =
+      '<span class="sn-alert-disc" aria-hidden="true">' + (o.icon || ICONS[t]) + '</span>' +
+      '<div class="sn-alert-body">' +
+        (o.title ? '<span class="sn-alert-title">' + esc(o.title) + '</span>' : '') +
+        (o.html != null ? '<span class="sn-alert-text">' + o.html + '</span>' : (o.text ? '<span class="sn-alert-text">' + esc(o.text) + '</span>' : '')) +
+      '</div>' + cta +
+      (duration ? '<span class="sn-alert-timer" aria-hidden="true"></span>' : '') +
+      '<span class="sn-sr">Swipe up or tap to dismiss.</span>';
+    var l = layer('alert'); l.appendChild(el);
+    var lc = lifecycle('alert', el, duration, o.onClose);
+    current.alert = { el: el, close: lc.close };
+
+    // action
+    var btn = el.querySelector('.sn-alert-cta');
+    if (btn) btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (a.onClick) { if (!a.href) e.preventDefault(); a.onClick(e); }
+      lc.close();
+    });
+    // pause while attended
+    el.addEventListener('mouseenter', lc.pause); el.addEventListener('mouseleave', lc.start);
+    el.addEventListener('focusin', lc.pause); el.addEventListener('focusout', lc.start);
+    // swipe up / tap to dismiss
+    var y0 = null, dy = 0, moved = false;
+    el.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('.sn-alert-cta')) return;
+      y0 = e.clientY; dy = 0; moved = false; lc.pause(); el.classList.add('is-dragging');
+      try { el.setPointerCapture(e.pointerId); } catch (x) {}
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (y0 == null) return;
+      dy = Math.min(0, e.clientY - y0) + Math.max(0, e.clientY - y0) * 0.2;   // up freely, down with resistance
+      if (Math.abs(e.clientY - y0) > 4) moved = true;
+      el.style.transform = 'translateY(' + dy + 'px)'; el.style.opacity = String(Math.max(0.2, 1 + dy / 120));
+    });
+    function release() {
+      if (y0 == null) return;
+      el.classList.remove('is-dragging'); y0 = null;
+      if (dy < -28 || !moved) { el.style.transform = ''; el.style.opacity = ''; lc.close(); return; }
+      el.style.transform = ''; el.style.opacity = ''; lc.start();
+    }
+    el.addEventListener('pointerup', release); el.addEventListener('pointercancel', function () { moved = true; release(); });
+
+    emit({ kind: 'alert', tone: t, message: String(o.title || o.text || '') });
+    return { dismiss: lc.close };
+  }
+
+  function dismiss(kind) {
+    ['toast', 'alert'].forEach(function (k) { if ((!kind || kind === k) && current[k]) current[k].close(); });
+  }
+  function configure(o) {
+    o = o || {};
+    if ('toastBottom' in o) cfg.toastBottom = o.toastBottom;
+    if ('alertTop' in o) cfg.alertTop = o.alertTop;
+    for (var k in layers) if (layers[k]) applyCfg(layers[k]);
+  }
+  // Escape closes the alert first (and only the alert), before sheets / modals underneath react
+  global.addEventListener('keydown', function (e) { if (e.key === 'Escape' && current.alert) { current.alert.close(); e.stopImmediatePropagation(); } }, true);
+
+  global.ShineNotify = { toast: toast, alert: alert, dismiss: dismiss, configure: configure, tones: TONES.slice(), version: '1.0.0' };
+})(window);
+</script>
+<!-- ▲ COMPONENT · notify -->
+<!-- ▼ COMPONENT · company v1.1.0 · verbatim copy of App-flows/company/company.js — do not edit here -->
+<script data-component="company">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · COMPANY  (app flow · App-flows · App-login)                          v1.1.0
+   The hamburger menu's "Company" — a PAGE that slides in over the tab (user 2026-12-10: sample 1 with the help block
+   "Panel", refined). Built only from App-components. Pair with company.css. Read README.md before changing it.
+   v1.1.0 (user 2026-12-10): the options' pages are taken out — About Shine, Privacy Policy, Terms & Conditions and the
+   FAQs will each be built later as their own page (files in App-login/Company/). Until then a tap says so (toast).
+
+     ShineCompany.open({ trigger })     the page, from the right · focus to ←, back to `trigger` on close
+     ShineCompany.close() · .isOpen() · .back()   back(): Android Back — closes Company → true
+     ShineCompany.setup({ option, email, call })  option(id) — where About · Privacy · Terms · FAQs go (id: 'about' |
+                                                  'privacy' | 'terms' | 'faq'; default: a toast until their pages exist);
+                                                  email() · call() — what the two help cards do (default: a toast)
+     ShineCompany.page()                the page element (built on first use)
+     event shine:company on document · detail { stage: 'open' | 'close' | 'option' | 'email' | 'call', id }
+
+   Builds into <body> the first time it opens — nothing to paste:
+     PAGE  #cmpPage  title bar ← "Company." · About Shine · Privacy Policy · Terms & Conditions (nav cards) ·
+                    the help panel: "How can we help?" · Email us · Call me back (tiles) · Read the FAQs (nav card)
+   Needs (load first): buttons · top-app-bar (css + js) · card-container · nav-card (css + js) · notify (css + js, the
+   toasts). Icons: the icons atom (verbatim below).
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+  var doc = global.document, VERSION = '1.1.0';
+  var AT = {
+    "ic_arrow-left-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_arrow-left-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M8.28818 4C8.06711 4 7.85504 4.08781 7.69869 4.24414L2.24414 9.69869C2.16676 9.77603 2.1058 9.86783 2.06392 9.96857C2.02209 10.0696 2 10.1786 2 10.2882C2.00002 10.3976 2.0213 10.506 2.06303 10.6069C2.1049 10.7077 2.16655 10.8002 2.24414 10.8777L7.69869 16.3322C7.85507 16.4885 8.06724 16.5763 8.28818 16.5763C8.50916 16.5763 8.7213 16.4885 8.87766 16.3322C9.03392 16.176 9.12171 15.9637 9.1218 15.7427C9.1218 15.5217 9.03387 15.3095 8.87766 15.1532L4.84624 11.1218H16.1664C16.3873 11.1218 16.5997 11.0337 16.7559 10.8777C16.9121 10.7214 17 10.5091 17 10.2882C17 10.0672 16.9121 9.85496 16.7559 9.69869C16.5996 9.54246 16.3873 9.45455 16.1664 9.45455H4.84535L8.87766 5.42312C9.03398 5.26679 9.1218 5.05473 9.1218 4.83363C9.1218 4.61252 9.03399 4.40046 8.87766 4.24414C8.72133 4.08782 8.50929 4 8.28818 4Z\" fill=\"currentColor\"/></svg>",
+    "ic_info-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_info-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M9.39422 8.66504C9.7481 8.66516 10.0883 8.80543 10.3386 9.05566C10.5888 9.30598 10.7282 9.64607 10.7282 10V12.918C10.8758 12.9433 11.0135 13.0128 11.1208 13.1201C11.2575 13.2568 11.3347 13.4424 11.3347 13.6357C11.3346 13.829 11.2574 14.0147 11.1208 14.1514C10.9841 14.2879 10.7983 14.3643 10.6052 14.3643C10.2513 14.3641 9.91107 14.2229 9.66082 13.9727C9.41117 13.7226 9.27135 13.3837 9.27117 13.0303V10.1104C9.12365 10.085 8.98588 10.0164 8.8786 9.90918C8.7421 9.77259 8.66484 9.58763 8.66473 9.39453C8.66473 9.20119 8.74188 9.01562 8.8786 8.87891C9.01531 8.7422 9.20089 8.66504 9.39422 8.66504Z\" fill=\"currentColor\"/><path d=\"M9.89813 5.65625C10.0981 5.69611 10.2823 5.79335 10.4264 5.9375C10.5708 6.08182 10.6698 6.26662 10.7097 6.4668C10.7492 6.66668 10.728 6.87422 10.6501 7.0625C10.572 7.25093 10.4398 7.41303 10.2702 7.52637C10.1006 7.63957 9.90084 7.69917 9.69696 7.69922C9.42346 7.69922 9.16095 7.59073 8.96746 7.39746C8.77396 7.20394 8.66473 6.94067 8.66473 6.66699C8.66482 6.46311 8.72629 6.26427 8.83953 6.09473C8.95281 5.92526 9.11318 5.79296 9.30145 5.71484C9.48995 5.63676 9.69801 5.61648 9.89813 5.65625Z\" fill=\"currentColor\"/><path d=\"M10.3972 2.01074C12.3734 2.11094 14.2491 2.93887 15.655 4.34473C17.1547 5.84451 17.9974 7.87899 17.9997 10C17.9997 11.5821 17.5309 13.1288 16.652 14.4443C15.773 15.7599 14.523 16.7861 13.0612 17.3916C11.5995 17.997 9.99091 18.1543 8.43914 17.8457C6.88731 17.537 5.46127 16.776 4.34246 15.6572C3.22365 14.5384 2.46267 13.1124 2.15399 11.5605C1.84534 10.0088 2.00265 8.40022 2.60809 6.93848C3.21359 5.47667 4.23976 4.22671 5.55535 3.34766C6.87085 2.4688 8.41761 2 9.99969 2L10.3972 2.01074ZM12.5036 3.95605C11.3083 3.46095 9.99225 3.33164 8.72332 3.58398C7.45447 3.83646 6.28853 4.45922 5.37371 5.37402C4.45891 6.28883 3.83616 7.45479 3.58367 8.72363C3.33133 9.99256 3.46064 11.3086 3.95574 12.5039C4.45089 13.6991 5.28928 14.7207 6.36492 15.4395C7.44075 16.1583 8.7058 16.542 9.99969 16.542L10.3239 16.5332C11.9402 16.4513 13.4739 15.7738 14.6237 14.624C15.8501 13.3976 16.5397 11.7344 16.5417 10C16.5417 8.70612 16.158 7.44106 15.4391 6.36523C14.7204 5.2896 13.6988 4.4512 12.5036 3.95605Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"currentColor\"/></svg>",
+    "ic_eye-off-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_eye-off-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M16.1584 13.2609L17.2054 12.2029L17.9214 11.3719L18.2964 10.8779L18.6334 10.3259L18.7154 10.1139L18.7254 9.9999L18.6844 9.7759L18.6334 9.6739L18.2594 9.0689L17.5544 8.1879L16.5084 7.0739L15.8214 6.4309L15.1194 5.8429L14.0574 5.0839L12.9534 4.4729L12.2504 4.1809L11.8504 4.0499L11.1414 3.8799L10.7314 3.8179L10.0194 3.7749L9.60639 3.7879L8.89439 3.8739L8.48739 3.9589L7.78039 4.1709L7.07139 4.4619L7.97539 5.4349L8.49139 5.2529L9.09839 5.1069L10.0004 5.0249L10.6004 5.0619L11.2044 5.1709L12.1234 5.4719L12.7464 5.7659L13.6964 6.3439L14.6614 7.0809L15.6364 7.9699L16.6144 9.0119L17.2464 9.8029L17.3674 9.9999L16.9374 10.6009L16.2894 11.3529L15.6364 12.0299L14.8114 12.7889L15.6634 13.7049L16.1584 13.2609ZM13.3034 9.3119L13.1064 8.6799L12.7894 8.0999L12.3644 7.5919L11.8494 7.1769L11.2634 6.8709L10.6284 6.6849L9.96939 6.6259L9.63939 6.6449L9.17939 6.7299L10.2614 7.8939L10.6174 7.9669L11.0014 8.1269L11.3484 8.3579L11.5024 8.4979L11.7664 8.8199L11.9634 9.1869L12.0834 9.5859L12.1194 9.8929L13.2024 11.0579L13.3034 10.6879L13.3614 10.2999V9.6999L13.3034 9.3119ZM16.3404 17.6679L16.5774 17.7249L16.8184 17.6859L16.9284 17.6319L17.1074 17.4659L17.2084 17.2439L17.2254 17.1229L17.1864 16.8819L17.0584 16.6739L3.85839 2.4739L3.66039 2.3319L3.42339 2.2749L3.18239 2.3139L2.97439 2.4419L2.83239 2.6399L2.77539 2.8769L2.81439 3.1179L2.94239 3.3259L16.1424 17.5259L16.3404 17.6679ZM6.68539 9.3719L6.62639 9.9689L6.63939 10.2999L6.78039 11.0089L7.01039 11.5639L7.17739 11.8489L7.63639 12.4079L7.88339 12.6279L8.38239 12.9609L9.05039 13.2379L9.37239 13.3149L9.96939 13.3739L10.3614 13.3549L10.8214 13.2699L9.73939 12.1059L9.38339 12.0329L8.99939 11.8729L8.65239 11.6419L8.49839 11.5019L8.23439 11.1799L8.03739 10.8129L7.91739 10.4139L7.88139 10.1069L6.79839 8.9419L6.68539 9.3719ZM2.44639 11.8119L3.13239 12.5619L3.83039 13.2499L4.52939 13.8709L5.23339 14.4269L5.94339 14.9159L6.65939 15.3339L7.38439 15.6769L7.78039 15.8289L8.52139 16.0489L9.23239 16.1769L9.64439 16.2149H10.3564L10.7684 16.1769L11.5134 16.0409L12.2204 15.8289L12.9294 15.5379L12.0254 14.5649L11.5094 14.7469L10.9024 14.8929L10.3004 14.9659H9.70039L9.09839 14.8929L8.49139 14.7469L7.56639 14.3899L6.62239 13.8669L5.66239 13.1819L4.69039 12.3429L3.71139 11.3529L3.06339 10.6009L2.63339 9.9999L3.06339 9.3989L3.71139 8.6469L4.36439 7.9699L5.18939 7.2109L4.33739 6.2949L3.48139 7.0849L2.44639 8.1879L1.74139 9.0689L1.31639 9.7759L1.27539 9.9999L1.31639 10.2239L1.36739 10.3259L1.74139 10.9309L2.44639 11.8119Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"currentColor\"/></svg>",
+    "ic_folder-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_folder-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M7.10108 3.00481C7.33469 3.02429 7.55913 3.10822 7.74821 3.24904L7.74917 3.25001L9.66556 4.68754H14.5013C14.8323 4.68754 15.1499 4.81982 15.384 5.05389C15.6179 5.28796 15.7493 5.60564 15.7494 5.93661V7.92319H16.7523C16.9501 7.923 17.1453 7.96976 17.3215 8.05973C17.4536 8.12723 17.5726 8.21748 17.6725 8.32609L17.7657 8.44147C17.8809 8.60217 17.9564 8.78834 17.9859 8.98379C18.0154 9.17917 17.9984 9.37903 17.9359 9.5665L15.9321 15.5772C15.8866 15.7137 15.7996 15.8325 15.683 15.9166C15.5663 16.0008 15.4259 16.0464 15.282 16.0465H2.68559C2.50381 16.0464 2.32953 15.974 2.20097 15.8455C2.07247 15.717 2.00007 15.5426 2 15.3609V4.24811C2.0001 3.91716 2.13137 3.59942 2.36539 3.36539C2.59944 3.13138 2.91714 3.00007 3.24811 3H7.00012L7.10108 3.00481ZM3.63658 14.6753H14.7878L16.5811 9.29438H5.43085L3.63658 14.6753ZM3.37119 11.1358L4.15774 8.77706C4.24062 8.52853 4.40002 8.31195 4.61256 8.15877C4.82507 8.00573 5.0805 7.92317 5.34239 7.92319H14.3782V6.05969H9.43767C9.28932 6.05969 9.14481 6.01118 9.02612 5.92218L6.95781 4.37119H3.37119V11.1358Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"currentColor\"/></svg>",
+    "ic_message-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_message-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M17.0994 6.97548C17.0994 5.74285 16.7504 4.96368 16.2358 4.4858C15.7129 4.00024 14.9212 3.73453 13.8584 3.73453H6.14223C5.07943 3.73453 4.28774 4.00024 3.76483 4.4858C3.25023 4.96368 2.90128 5.74285 2.90128 6.97548V12.3768C2.90128 13.6094 3.25023 14.3886 3.76483 14.8664C4.28774 15.352 5.07943 15.6177 6.14223 15.6177H13.8584C14.9212 15.6177 15.7129 15.352 16.2358 14.8664C16.7504 14.3886 17.0994 13.6094 17.0994 12.3768V6.97548ZM13.4734 6.87902C13.7397 6.66634 14.1279 6.70988 14.3407 6.97623C14.5534 7.24261 14.5098 7.63081 14.2435 7.84355L11.8284 9.7726L11.8276 9.77335C10.8079 10.5851 9.18524 10.585 8.16547 9.77335L8.16396 9.77184L5.75642 7.84279L5.70895 7.80135C5.48568 7.58205 5.46083 7.22495 5.66072 6.97548C5.86058 6.72606 6.21412 6.67289 6.4768 6.84285L6.52804 6.87978L8.93407 8.80732L9.0456 8.88719C9.62537 9.25928 10.5249 9.23256 11.059 8.80732L13.4734 6.87902ZM18.3337 12.3768C18.3337 13.8448 17.911 14.9947 17.0753 15.7707C16.2478 16.539 15.1104 16.852 13.8584 16.852H6.14223C4.8902 16.852 3.75281 16.539 2.92539 15.7707C2.08969 14.9947 1.66699 13.8448 1.66699 12.3768V6.97548C1.66699 5.50749 2.08969 4.35757 2.92539 3.58156C3.75281 2.81328 4.8902 2.50024 6.14223 2.50024H13.8584C15.1104 2.50024 16.2478 2.81328 17.0753 3.58156C17.911 4.35757 18.3337 5.50749 18.3337 6.97548V12.3768Z\" fill=\"currentColor\"/></svg>",
+    "ic_mobile-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_mobile-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M13.5409 18.3333H6.45842C5.19441 18.3333 4.16602 17.3049 4.16602 16.0409V3.95904C4.16602 2.69503 5.19441 1.66663 6.45842 1.66663H13.5409C14.805 1.66663 15.8334 2.69503 15.8334 3.95904V16.0409C15.8334 17.3049 14.805 18.3333 13.5409 18.3333ZM6.45842 2.91848C5.88465 2.91848 5.41791 3.38526 5.41791 3.95904V16.0409C5.41791 16.6147 5.88465 17.0815 6.45842 17.0815H13.5409C14.1147 17.0815 14.5815 16.6147 14.5815 16.0409V3.95904C14.5815 3.38526 14.1147 2.91848 13.5409 2.91848H6.45842Z\" fill=\"currentColor\"/><path d=\"M9.99967 15.6107C9.97288 15.6107 9.94565 15.6095 9.91885 15.6067C9.89246 15.6043 9.86565 15.5999 9.8393 15.5947C9.8133 15.5895 9.78691 15.5827 9.76171 15.5751C9.73603 15.5675 9.71079 15.5584 9.68612 15.5479C9.66133 15.5379 9.63693 15.5263 9.61333 15.5139C9.58973 15.5012 9.56653 15.4876 9.54453 15.4728C9.52213 15.458 9.50053 15.442 9.47974 15.4248C9.43785 15.3908 9.39964 15.3526 9.36572 15.3107C9.34892 15.2903 9.33252 15.2683 9.31777 15.2459C9.30295 15.2237 9.2892 15.2007 9.27657 15.1772C9.26401 15.1535 9.25265 15.1292 9.24254 15.1044C9.23214 15.08 9.22337 15.0544 9.21537 15.0292C9.20781 15.0036 9.20098 14.9772 9.19573 14.9512C9.19053 14.9248 9.18657 14.898 9.18377 14.8716C9.18101 14.8448 9.17978 14.8176 9.17978 14.7908C9.17978 14.7644 9.18101 14.7372 9.18377 14.7104C9.18657 14.6837 9.19056 14.6572 9.19573 14.6308C9.20098 14.6048 9.20781 14.5785 9.21537 14.5529C9.23107 14.5017 9.25157 14.4522 9.27657 14.4049C9.28937 14.3813 9.30297 14.3581 9.31777 14.3357C9.33252 14.3137 9.34892 14.2917 9.36572 14.2713C9.38252 14.2501 9.40096 14.2301 9.41975 14.2113C9.43855 14.1921 9.4589 14.1741 9.47974 14.1569C9.50053 14.1401 9.52209 14.1241 9.54453 14.1093C9.56653 14.0945 9.58973 14.0805 9.61333 14.0681C9.63693 14.0557 9.66133 14.0441 9.68612 14.0337C9.71085 14.0235 9.73608 14.0146 9.76171 14.0069C9.78691 13.9989 9.8133 13.9925 9.8393 13.9873C9.86565 13.9817 9.89246 13.9777 9.91885 13.9753C9.97245 13.9697 10.0269 13.9697 10.0801 13.9753C10.1069 13.9777 10.1336 13.9817 10.1596 13.9873C10.186 13.9925 10.212 13.9989 10.2376 14.0069C10.2632 14.0145 10.2884 14.0237 10.3132 14.0337C10.3376 14.0441 10.362 14.0557 10.3856 14.0681C10.4092 14.0805 10.4324 14.0945 10.4548 14.1093C10.4772 14.1241 10.4988 14.1401 10.5196 14.1569C10.5405 14.174 10.5603 14.1922 10.5792 14.2113C10.5983 14.2301 10.6164 14.2501 10.6336 14.2713C10.6675 14.3128 10.6973 14.3575 10.7223 14.4049C10.7348 14.4285 10.7464 14.4529 10.7568 14.4773C10.777 14.5269 10.7926 14.5783 10.8036 14.6308C10.8088 14.6572 10.8128 14.6837 10.8155 14.7104C10.818 14.7372 10.8196 14.7644 10.8196 14.7908C10.8196 14.8176 10.818 14.8448 10.8155 14.8716C10.8128 14.8983 10.8088 14.9249 10.8036 14.9512C10.7926 15.0036 10.7769 15.0548 10.7568 15.1044C10.7464 15.1292 10.7348 15.1536 10.7223 15.1772C10.7098 15.2008 10.6961 15.2238 10.6812 15.2459C10.6516 15.2909 10.6174 15.3327 10.5792 15.3707C10.5604 15.3895 10.5404 15.408 10.5196 15.4248C10.4988 15.442 10.4772 15.458 10.4548 15.4728C10.4324 15.4876 10.4092 15.5012 10.3856 15.5139C10.362 15.5263 10.3376 15.5379 10.3132 15.5479C10.2884 15.5584 10.2632 15.5674 10.2376 15.5751C10.212 15.5827 10.186 15.5895 10.1596 15.5947C10.1336 15.5999 10.1069 15.6043 10.0801 15.6067C10.0537 15.6095 10.0265 15.6107 9.99967 15.6107ZM10.9543 5.00161H9.04488C8.69916 5.00161 8.41895 4.72137 8.41895 4.37569C8.41895 4.03001 8.69916 3.74976 9.04488 3.74976H10.9543C11.3 3.74976 11.5802 4.03001 11.5802 4.37569C11.5802 4.72137 11.3 5.00161 10.9543 5.00161Z\" fill=\"currentColor\"/></svg>",
+    "ic_search-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_search-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M15.5652 7.68295L15.3862 6.78195L15.2522 6.34195L15.0902 5.91195L14.6842 5.08795L14.1732 4.32295L13.8822 3.96795L13.2322 3.31795L12.8772 3.02695L12.5032 2.75895L11.7072 2.29895L11.2882 2.10995L10.4182 1.81395L9.9712 1.70995L9.0592 1.58995L8.6002 1.57495L7.6832 1.63495L7.2292 1.70995L6.3422 1.94795L5.9122 2.10995L5.0882 2.51595L4.6972 2.75895L3.9682 3.31795L3.6332 3.63295L3.0272 4.32295L2.5162 5.08695L2.2992 5.49295L2.1102 5.91195L1.8142 6.78195L1.7102 7.22895L1.5902 8.14095L1.5752 8.59995L1.6352 9.51695L1.7102 9.97095L1.9482 10.858L2.2992 11.707L2.7592 12.503L3.3182 13.232L3.9682 13.882L4.3232 14.173L5.0872 14.684L5.9122 15.09L6.7822 15.386L7.6832 15.565L8.1412 15.61H9.0592L9.9712 15.49L10.4182 15.386L11.2882 15.09L12.1122 14.684L12.8902 14.163L16.9642 18.236L17.2562 18.431L17.4242 18.483H17.7762L18.1002 18.3479L18.3482 18.1L18.4312 17.944L18.4832 17.7759V17.424L18.3482 17.1L14.1632 12.89L14.4412 12.503L14.9012 11.707L15.0902 11.288L15.3862 10.418L15.5652 9.51695L15.6102 9.05895L15.6252 8.59995L15.5652 7.68295ZM14.3632 8.97795L14.2642 9.72695L14.0692 10.456L13.9352 10.81L13.6012 11.488L13.4022 11.808L12.9422 12.408L12.4082 12.942L12.1162 13.182L11.4872 13.601L11.1542 13.779L10.4562 14.069L10.0952 14.178L9.7272 14.264L8.9782 14.363H8.2222L7.8462 14.326L7.1052 14.178L6.74419 14.069L6.0462 13.779L5.7122 13.601L5.3922 13.402L4.7922 12.942L4.5162 12.684L4.0182 12.116L3.7982 11.808L3.4212 11.154L3.2652 10.81L3.0222 10.095L2.8742 9.35395L2.8372 8.97795L2.8252 8.59995L2.8742 7.84595L2.9362 7.47295L3.1312 6.74395L3.4212 6.04595L3.5992 5.71195L4.0182 5.08395L4.2582 4.79195L4.5162 4.51595L5.0842 4.01795L5.3922 3.79795L6.0462 3.42095L6.74419 3.13095L7.1052 3.02195L7.8462 2.87395L8.2222 2.83695L8.6002 2.82495L9.3542 2.87395L9.7272 2.93595L10.4562 3.13095L11.1542 3.42095L11.4882 3.59895L12.1162 4.01795L12.4082 4.25795L12.9422 4.79195L13.1822 5.08395L13.6012 5.71295L13.7792 6.04595L14.0692 6.74395L14.1782 7.10495L14.3262 7.84595L14.3632 8.22195V8.97795Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"currentColor\"/></svg>"
+  };   // from atoms/icons (icons.json, verbatim)
+  var LINKS = [   // copy: user 2026-12-10
+    { id: 'about',   title: 'About Shine',        text: 'Who we are & what we do',        icon: 'ic_info-outline' },
+    { id: 'privacy', title: 'Privacy Policy',     text: 'How we use & protect your data', icon: 'ic_eye-off-outline' },
+    { id: 'terms',   title: 'Terms & Conditions', text: 'Rules for using Shine',          icon: 'ic_folder-outline' }
+  ];
+  var FAQ = { id: 'faq', title: 'Read the FAQs', text: 'Most of your answers are here', icon: 'ic_search-outline' };
+  var TITLE = { about: 'About Shine', privacy: 'Privacy Policy', terms: 'Terms & Conditions', faq: 'FAQs' };
+  var cfg = { option: null, email: null, call: null };
+  var P = null, cur = null;
+
+  function $(s, r) { return (r || doc).querySelector(s); }
+  function emit(stage, id) { try { doc.dispatchEvent(new CustomEvent('shine:company', { detail: { stage: stage, id: id || null } })); } catch (e) {} }
+  function toast(t) { if (global.ShineNotify && ShineNotify.toast) ShineNotify.toast(t); }
+  function focus(el) { if (el) try { el.focus({ preventScroll: true }); } catch (e) {} }
+  function bar(title, id, back) {
+    return '<header class="stp stp--title" data-shine-topbar data-stp-scroll="#' + id + '"><div class="stp-row">' +
+      '<button class="btn btn--muted btn--sm btn--icon btn--icon-lg btn--pill stp-back" type="button" aria-label="' + back + '" data-cmp="back">' + AT['ic_arrow-left-outline'] + '</button>' +
+      '<div class="stp-anchor"><h1 class="stp-title">' + title + '</h1></div></div></header>';
+  }
+  function nav(o) { return global.ShineNavCard ? ShineNavCard.html({ id: o.id, title: o.title, text: o.text, icon: AT[o.icon] }) : ''; }
+  /* ── markup ─────────────────────────────────────────────────────── */
+  function build() {
+    if (P) return;
+    if (!global.ShineNavCard) console.error('company.js: load nav-card.js first');
+    var host = doc.createElement('div'); host.setAttribute('data-cmp-host', 'company');
+    host.innerHTML =
+      '<section class="cmp-page" id="cmpPage" role="dialog" aria-modal="true" aria-labelledby="cmpTitle" tabindex="-1" hidden>' +
+        bar('Company.', 'cmpScroll', 'Back').replace('<h1 class="stp-title">', '<h1 class="stp-title" id="cmpTitle">') +
+        '<div class="cmp-scroll" id="cmpScroll"><div class="cmp-body">' +
+          '<div class="cmp-links">' + LINKS.map(nav).join('') + '</div>' +
+          '<section class="cmp-panel" aria-labelledby="cmpHelpH"><div class="cmp-panel-hd"><h2 id="cmpHelpH">How can we help?</h2>' +
+            '<p>Our team replies within 24–48 working hours.</p></div>' +
+            '<div class="cmp-tiles">' +
+              '<button class="card card--interactive cmp-tile" type="button" data-cmp="email"><span class="cmp-disc">' + AT['ic_message-outline'] + '</span><span><b>Email us</b><small>Write to our team</small></span></button>' +
+              '<button class="card card--interactive cmp-tile" type="button" data-cmp="call"><span class="cmp-disc">' + AT['ic_mobile-outline'] + '</span><span><b>Call me back</b><small>We’ll call you</small></span></button>' +
+            '</div><div class="cmp-faq">' + nav(FAQ) + '</div></section>' +
+        '</div></div></section>';
+    doc.body.appendChild(host);
+    P = $('#cmpPage');
+    if (global.ShineTopBar) ShineTopBar.mount($('.stp', P));
+    P.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cmp]'); if (!b) return;
+      var k = b.getAttribute('data-cmp');
+      if (k === 'back') close('back');
+      else if (k === 'email') { emit('email'); if (cfg.email) cfg.email(); else toast('Opens your email app to write to Shine'); }
+      else if (k === 'call') { emit('call'); if (cfg.call) cfg.call(); else toast('Call back requested. Our team will call you'); }
+    });
+    P.addEventListener('shine:navcard', function (e) { if (TITLE[e.detail.id]) option(e.detail.id); });
+  }
+
+  /* ── an option: About Shine · Privacy Policy · Terms & Conditions · Read the FAQs — each its own page, built later ── */
+  function option(id) {
+    emit('option', id);
+    if (cfg.option) cfg.option(id); else toast('Opens ' + TITLE[id]);
+  }
+
+  /* ── the page: open / close (Report an Issue's motion: from the right, focus to ←, back to the opener) ── */
+  function open(o) {
+    o = o || {}; build(); if (cur && cur.open) return;
+    cur = { open: true, trigger: o.trigger || (doc.activeElement !== doc.body ? doc.activeElement : null) };
+    $('#cmpScroll', P).scrollTop = 0;
+    P.hidden = false; void P.offsetHeight; P.classList.add('is-open');
+    doc.documentElement.classList.add('cmp-lock');
+    setTimeout(function () { focus($('[data-cmp="back"]', P)); }, 60);
+    emit('open');
+  }
+  function close(reason) {
+    if (!cur || !cur.open) return false;
+    var c = cur; c.open = false; P.classList.remove('is-open');
+    setTimeout(function () {
+      if (cur && cur.open) return; P.hidden = true; doc.documentElement.classList.remove('cmp-lock');
+      var t = c.trigger; if (t && doc.contains(t) && t.offsetParent) focus(t);
+    }, 270);
+    emit('close'); return true;
+  }
+  function back() {
+    if (!cur || !cur.open) return false;
+    return close('back');
+  }
+  doc.addEventListener('keydown', function (e) {
+    if (!cur || !cur.open || (global.ShineSheet && ShineSheet.top && ShineSheet.top())) return;
+    if (e.key === 'Escape') { e.preventDefault(); back(); return; }
+    if (e.key !== 'Tab') return;                                     // Tab stays on the page
+    var L = P;
+    var f = [].filter.call(L.querySelectorAll('button:not([disabled]),a[href]'), function (n) { return n.offsetParent !== null; });
+    if (!f.length) return; var a = doc.activeElement;
+    if (e.shiftKey && (a === f[0] || a === L)) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
+
+  global.ShineCompany = { version: VERSION, open: open, close: close, back: back,
+    isOpen: function () { return !!(cur && cur.open); },
+    setup: function (o) { o = o || {}; ['option', 'email', 'call'].forEach(function (k) { if (k in o) cfg[k] = o[k]; }); },
+    page: function () { build(); return P; } };
+})(window);
+</script>
+<!-- ▲ COMPONENT · company -->
 <!-- ▼ COMPONENT · hamburger-menu v1.5.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.js — do not edit here -->
 <script data-component="hamburger-menu">
 /* ═══════════════════════════════════════════════════════════════════════
@@ -8206,6 +8764,9 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
     onSelect: function (key, item) {
       if (key === 'services' || key === 'courses') {                       // the in-app web view (web-view component, 2026-12-09)
         setTimeout(function () { ShineWebView.open({ title: item.label, url: 'https://learning.shine.com/' }); }, 180); return;
+      }
+      if (key === 'company') {                                            // Company (company flow, 2026-12-10)
+        setTimeout(function () { ShineCompany.open({ trigger: document.querySelector('.stp-menu') }); }, 180); return;
       }
       if (key === 'report') {                                             // Report an Issue (report-issue component, 2026-12-09)
         setTimeout(function () { ShineReportIssue.open({ trigger: document.querySelector('.stp-menu') }); }, 180); return;
