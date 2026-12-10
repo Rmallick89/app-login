@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#FAF9F6" />
+<meta name="color-scheme" content="light" />
+<title>About Shine · Shine</title>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/plus-jakarta-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="fonts/fonts.css"><script src="native.js"></script>
+<!--
+  SHINE APP (logged in) · COMPANY › ABOUT SHINE — the page  (user 2026-12-11: picked sample 1 · Story)
+  Shine's company card (logo · a line about Shine · Founded · Part of), then a short read: Who we are · What we do · Our promise.
+  This file is the page and nothing else: it opens straight on it. Company opens it from its "About Shine" option — on Home,
+  My Jobs and Docket (the hamburger menu's Company) and on company.html.
+  Dummy but realistic content — not Shine's real text.
+  Built from App-components (inlined below, verbatim): top-app-bar · buttons · card container · company card.
+  ← / Escape go back to where it was opened from (Company), or to company.html.
+-->
+
+
+
+<!-- ▼ COMPONENT · buttons v1.4.0 · verbatim copy of App-components/atoms/buttons/buttons.css — do not edit here -->
+<style data-component="buttons">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · BUTTONS  (app component · App-login · atoms/)          v1.4.0
+   Every button in the logged-in app: four types × two tones, four sizes, with an optional icon or icon only.
+   Built on design-system A.02 Button (component-system.md) and the buttons used on Home, My Jobs, Docket and
+   Profile (cards, sheets and the top app bar). "Brand" here is the app's black (A.02 Primary · Neutral) — brand
+   blue is the one exception tone, .btn--accent (A.02 Primary · Brand), and it belongs to Search Jobs alone.
+
+     type          brand (black, default)                    destructive (.btn--destructive)
+     ─────────────────────────────────────────────────────────────────────────────────────────────
+     Primary       [■ Apply now ]  black fill · white text    [■ Remove ]  red fill · white text
+     Secondary     [□ View      ]  warm white · grey edge     [□ Remove ]  warm white · red edge · red text
+     Muted         [▤ Filters   ]  grey fill · black text     [▤ Remove ]  pale red fill · red text
+     Link            Job details   text only · black            Remove      text only · red
+     exception     Primary + .btn--accent  [● Search Jobs ]  brand-blue fill + blue glow — search only (A.02 Primary · Brand)
+
+   Classes
+     .btn                                   base — always
+     .btn--primary | --secondary | --muted | --link            type (pick one)
+     .btn--destructive                      tone (default: brand = black)
+     .btn--accent                           Primary only: brand blue + glow — the top bar's Search Jobs, nothing else
+     .btn--sm 40 | --md 44 (default) | --lg 48 | --xl 56       size (A.02)
+     .btn--icon                             icon only: square, glyph only, aria-label required
+     .btn--icon-lg                          icon only, navigation glyph 20 at sm (menu, back) — action glyphs stay 16
+     .btn--block                            full width            .btn--fill  shares a row (flex 1, padding 12)
+     .btn--flush                            Link only: pulls the text / glyph onto the content edge (margin = −padding)
+     .btn--pill                             fully round — bar / navigation buttons only (README › Pill buttons)
+     .btn--on-dark                          on a dark surface — Primary / Muted: white fill, black text · Secondary: clear, white edge + text
+     [aria-pressed="true"]                  toggle on (bookmark saved): brand-subtle fill + brand glyph
+     [aria-haspopup] + [aria-expanded]      opens a sheet / menu (status, sort): trailing chevron, expanded while open
+     :disabled / [aria-disabled="true"]     disabled · [aria-busy="true"] + .btn-spinner  loading
+     [data-state="hover|pressed|focus"]     shows a state statically — guidelines and screenshots only
+   Anatomy: [leading svg] label [trailing svg | .badge] — gap spacing.inline.md 8 (badge 12); icons inherit the text
+   colour; icon-only glyphs are content.neutral.muted (A.02 Icon-only), except on Muted (it has a fill, so the
+   glyph keeps content.neutral.base). Hover exists only with a mouse or trackpad (@media (hover: hover)) — on a
+   phone a button shows rest, pressed, focus (keyboard / switch access), disabled and loading, so its REST look must
+   read as a button on its own. The edge is an inset shadow, never a border,
+   so 1.5 px renders as 1.5 px on Android too (Chromium floors border widths to whole pixels).
+
+   ▶ BEFORE CHANGING IT: read README.md here and component-system.md A.02. Semantic tokens only.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.btn {
+  /* COLOUR — DESIGN-SYSTEM.md §2.2 (light) */
+  --btn-inverse: #0D1117;                   /* surface.inverse.base — primary fill */
+  --btn-inverse-hover: #344054;             /* surface.inverse-state.hover */
+  --btn-inverse-pressed: #4A5260;           /* surface.inverse-state.pressed */
+  --btn-on-fill: #FFFFFF;                   /* primary text: content.on-fill-dark.base (light) → content.inverse.base (dark) */
+  --btn-on-intense: #FFFFFF;                /* content.on-fill-dark.base — text on red; the same in both themes */
+  --btn-ink: #0D1117;                       /* content.neutral.base */
+  --btn-ink-muted: #344054;                 /* content.neutral.muted — icon-only glyph (A.02 Icon-only) */
+  --btn-base: #FAF9F6;                      /* surface.neutral.base — secondary fill (warm white) */
+  --btn-muted: #EEF1F5;                     /* surface.neutral.muted — muted fill */
+  --btn-state-hover: #EEF1F5;               /* surface.neutral-state.hover */
+  --btn-state-pressed: #E4E7EC;             /* surface.neutral-state.pressed */
+  --btn-stroke: #E4E7EC;                    /* stroke.neutral.base — secondary edge */
+  --btn-neg: #B42318;                       /* surface.status.negative-intense (red/600 in both themes) */
+  --btn-neg-text: #B42318;                  /* content.status.negative */
+  --btn-neg-stroke: #B42318;                /* stroke.status.negative */
+  --btn-neg-hover: #8B1A14;                 /* surface.status.negative-intense-hover — hover and pressed (as the sheet) */
+  --btn-neg-subtle: #FEF2F2;                /* surface.status.negative-subtle */
+  --btn-neg-subtle-hover: #FEE4E4;          /* surface.status.negative-subtle-hover (PROPOSED · red/100) */
+  --btn-brand-subtle: #EBF0FF;              /* surface.brand.brand-subtle — toggle on */
+  --btn-brand: #0B3FCC;                     /* content.neutral.brand — toggle on glyph */
+  --btn-disabled-bg: rgba(13, 17, 23, .08); /* stroke.neutral.disabled (black-25) */
+  --btn-disabled-fg: rgba(13, 17, 23, .36); /* content.neutral.disabled (black-75) */
+  --btn-focus: #1A56FF;                     /* stroke.neutral.focus */
+  /* ELEVATION — §2.5 */
+  --btn-lifted: 0 4px 12px rgba(13, 17, 23, .08), 0 2px 4px rgba(13, 17, 23, .04);   /* elevation.neutral.lifted — filled · hover */
+  --btn-raised-sh: 0 1px 3px rgba(13, 17, 23, .08), 0 1px 2px rgba(13, 17, 23, .04); /* elevation.neutral.raised — filled · pressed */
+  --btn-ring: 0 0 0 4px rgba(26, 86, 255, .10);                                       /* elevation.focus.default */
+  /* ON A DARK SURFACE — the Profile hero is dark in both themes, so these never flip */
+  --btn-on-dark-bg: #FFFFFF;                /* cool-neutral/white */
+  --btn-on-dark-fg: #0D1117;                /* cool-neutral/black */
+  --btn-on-dark-hover: #EEF1F5;             /* cool-neutral/100 */
+  --btn-on-dark-pressed: #E4E7EC;           /* cool-neutral/200 */
+  --btn-on-dark-focus: #7EA3FF;             /* brand/300 — the focus outline that reads on dark */
+  --btn-on-dark-edge: rgba(255, 255, 255, .36);      /* cool-neutral/white 36 % — Secondary on dark: the edge (v1.4.0) */
+  --btn-on-dark-ghost-hover: rgba(255, 255, 255, .08);   /* cool-neutral/white 8 % — Secondary on dark: hover fill */
+  --btn-on-dark-ghost-pressed: rgba(255, 255, 255, .14); /* cool-neutral/white 14 % — Secondary on dark: pressed fill */
+  /* EXCEPTION TONE · .btn--accent (A.02 Primary · Brand — search only); the same blue in both themes */
+  --btn-accent: #1A56FF;                    /* surface.brand.brand-intense · brand/500 */
+  --btn-accent-hover: #0B3FCC;              /* surface.brand.brand-intense-hover · brand/600 */
+  --btn-accent-pressed: #0A33A6;            /* surface.brand.brand-intense-pressed · brand/700 */
+  --btn-accent-raised: 0 6px 14px -4px rgba(26, 86, 255, .45);    /* elevation.brand.raised — at rest */
+  --btn-accent-lifted: 0 16px 40px -12px rgba(26, 86, 255, .40);  /* elevation.brand.lifted — hover */
+  --btn-accent-subtle: 0 8px 24px -10px rgba(26, 86, 255, .18);   /* elevation.brand.subtle — pressed */
+  --btn-none: 0 0 #0000;                    /* "no shadow" that can sit in a box-shadow list */
+  /* SHAPE · SPACE · TYPE — §2.1 / §2.3 / §2.4 */
+  --btn-radius: 12px;                       /* size.radius.lg — every action button */
+  --btn-stroke-w: 1.5px;                    /* size.stroke.default — outlined edge */
+  --btn-gap: 8px;                           /* spacing.inline.md — icon ↔ label */
+  --btn-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;   /* typeface.family.brand */
+  --btn-dur: 150ms;                         /* motion — proposed */
+
+  /* size md (default) — A.02 */
+  --_h: 44px;                               /* size.control.md */
+  --_px: 16px;                              /* spacing.inset.xl */
+  --_fs: 12px; --_lh: 12px;                 /* Label / md bold */
+  --_ic: 16px;                              /* size.icon.md */
+  --_ic-only: 20px;                         /* size.icon.lg — icon-only glyph */
+  /* type primary (default) */
+  --_bg: var(--btn-inverse); --_fg: var(--btn-on-fill); --_bd: transparent;
+  --_bg-h: var(--btn-inverse-hover); --_bg-p: var(--btn-inverse-pressed);
+  --_sh: var(--btn-none);                   /* rest elevation — none, except the accent's glow */
+  --_sh-h: var(--btn-lifted); --_sh-p: var(--btn-raised-sh); --_lift: translateY(-1px);
+  --_edge: inset 0 0 0 var(--btn-stroke-w) var(--_bd);   /* the edge: an inset shadow (size.stroke.default) */
+
+  position: relative; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--btn-gap);
+  height: var(--_h); min-width: var(--_h); margin: 0; padding: 0 var(--_px);
+  border: 0; border-radius: var(--btn-radius);
+  background: var(--_bg); color: var(--_fg); box-shadow: var(--_edge), var(--_sh);
+  font: 700 var(--_fs)/var(--_lh) var(--btn-font); letter-spacing: 0; text-align: center; text-decoration: none; white-space: nowrap;
+  cursor: pointer; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none;
+  transition: background-color var(--btn-dur), color var(--btn-dur), box-shadow var(--btn-dur), transform var(--btn-dur);
+}
+/* icons bring their own drawing (the app's icon markup: stroke icons fill="none" stroke="currentColor"; solid icons
+   fill="currentColor"); the atom only sizes them, colours them through currentColor and sets the stroke weight */
+.btn > svg { display: block; flex: none; width: var(--_ic); height: var(--_ic); }
+.btn > svg:not([stroke-width]) { stroke-width: 2px; }   /* size.stroke.thick — an icon that sets its own weight keeps it */
+
+/* ── Sizes (A.02.4) ─────────────────────────────────────────────── */
+.btn--sm { --_h: 40px; --_px: 16px; --_fs: 12px; --_lh: 12px; --_ic: 14px; --_ic-only: 16px; }   /* size.control.sm · inset.xl · Label/md · icon.sm (icon only: icon.md) */
+.btn--md { --_h: 44px; --_px: 16px; --_fs: 12px; --_lh: 12px; --_ic: 16px; --_ic-only: 20px; }   /* size.control.md · inset.xl · Label/md · icon.md */
+.btn--lg { --_h: 48px; --_px: 22px; --_fs: 14px; --_lh: 14px; --_ic: 16px; --_ic-only: 20px; }   /* size.control.lg · inset.xxl · Label/lg · icon.md */
+.btn--xl { --_h: 56px; --_px: 22px; --_fs: 14px; --_lh: 14px; --_ic: 16px; --_ic-only: 20px; }   /* size.control.xl · inset.xxl · Label/lg · icon.md */
+
+/* ── Types × tones ──────────────────────────────────────────────── */
+/* 1 · Primary — the one main action of a region */
+.btn--primary { --_bg: var(--btn-inverse); --_fg: var(--btn-on-fill); --_bd: transparent;
+  --_bg-h: var(--btn-inverse-hover); --_bg-p: var(--btn-inverse-pressed); --_sh-h: var(--btn-lifted); --_sh-p: var(--btn-raised-sh); --_lift: translateY(-1px); }
+.btn--primary.btn--destructive { --_bg: var(--btn-neg); --_fg: var(--btn-on-intense);
+  --_bg-h: var(--btn-neg-hover); --_bg-p: var(--btn-neg-hover); }   /* pressed = hover colour + raised (bottom sheet today) */
+/* 1b · Primary · accent — THE EXCEPTION: brand blue with a blue glow at rest (A.02 Primary · Brand). Search only —
+   the top bar's Search Jobs; every other primary is black. It glows instead of moving: no lift on hover */
+.btn--primary.btn--accent { --_bg: var(--btn-accent); --_fg: var(--btn-on-intense);
+  --_bg-h: var(--btn-accent-hover); --_bg-p: var(--btn-accent-pressed);
+  --_sh: var(--btn-accent-raised); --_sh-h: var(--btn-accent-lifted); --_sh-p: var(--btn-accent-subtle); --_lift: none; }
+/* 2 · Secondary — outlined: the alternative next to a primary. Hover lifts and presses like Primary (A.02.5 — one
+   motion for Primary and Secondary; Muted and Link stay flat) */
+.btn--secondary { --_bg: var(--btn-base); --_fg: var(--btn-ink); --_bd: var(--btn-stroke);
+  --_bg-h: var(--btn-state-hover); --_bg-p: var(--btn-state-pressed); }
+.btn--secondary.btn--destructive { --_fg: var(--btn-neg-text); --_bd: var(--btn-neg-stroke);
+  --_bg-h: var(--btn-neg-subtle); --_bg-p: var(--btn-neg-subtle-hover); }
+/* 3 · Muted — tinted fill, no edge: quiet actions and the bar's pills (menu, back, status). Flat (v1.3.0): only the
+   fill changes on hover / press — it never lifts, so bar buttons don't jump under the finger */
+.btn--muted { --_bg: var(--btn-muted); --_fg: var(--btn-ink); --_bd: transparent;
+  --_bg-h: var(--btn-state-pressed); --_bg-p: var(--btn-state-pressed); --_sh-h: var(--btn-none); --_sh-p: var(--btn-none); --_lift: none; }
+.btn--muted.btn--destructive { --_bg: var(--btn-neg-subtle); --_fg: var(--btn-neg-text);
+  --_bg-h: var(--btn-neg-subtle-hover); --_bg-p: var(--btn-neg-subtle-hover); }
+/* 4 · Link — text only, the lowest weight; padding 12 so the tap area stays a button. Hover and pressed share one
+   tint (A.02 Ghost; the Profile icon buttons and the sheet's ghost button today) */
+.btn--link { --_bg: transparent; --_fg: var(--btn-ink); --_bd: transparent; --_px: 12px;   /* spacing.inset.lg (A.02 tertiary) */
+  --_bg-h: var(--btn-state-hover); --_bg-p: var(--btn-state-hover); --_sh-h: var(--btn-none); --_sh-p: var(--btn-none); --_lift: none; }
+.btn--link.btn--destructive { --_fg: var(--btn-neg-text);
+  --_bg-h: var(--btn-neg-subtle); --_bg-p: var(--btn-neg-subtle); }
+
+/* ── States (A.02.5) — hover on pointer devices only; data-state shows a state in the guidelines ── */
+@media (hover: hover) {
+  .btn:hover:not(:active):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]) {
+    background: var(--_bg-h); box-shadow: var(--_edge), var(--_sh-h); transform: var(--_lift);
+  }
+}
+.btn[data-state="hover"] { background: var(--_bg-h); box-shadow: var(--_edge), var(--_sh-h); transform: var(--_lift); }
+.btn:active:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]),
+.btn[data-state="pressed"] { background: var(--_bg-p); box-shadow: var(--_edge), var(--_sh-p); transform: none; }
+.btn:focus { outline: none; }
+.btn:focus-visible, .btn[data-state="focus"] {   /* stroke.neutral.focus outline + elevation.focus.default ring; the edge stays */
+  outline: 2px solid var(--btn-focus); outline-offset: 2px; box-shadow: var(--_edge), var(--btn-ring);
+}
+.btn:disabled, .btn[aria-disabled="true"] {
+  --_bd: transparent; background: var(--btn-disabled-bg); color: var(--btn-disabled-fg);
+  box-shadow: var(--_edge); transform: none; cursor: default; pointer-events: none;
+}
+.btn--secondary:disabled, .btn--secondary[aria-disabled="true"] { --_bd: var(--btn-disabled-bg); background: transparent; }
+.btn--link:disabled, .btn--link[aria-disabled="true"] { background: transparent; }
+
+/* loading — keep the label, add a spinner in front; the button stays its size */
+.btn[aria-busy="true"] { cursor: progress; pointer-events: none; }
+.btn-spinner {
+  flex: none; width: var(--_ic); height: var(--_ic); box-sizing: border-box; border-radius: 1024px;   /* size.radius.full */
+  border: 2px solid currentColor; border-right-color: transparent; animation: btn-spin 700ms linear infinite;
+}
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+
+/* ── Icon only — square, glyph only (aria-label required) ───────── */
+.btn--icon { width: var(--_h); padding: 0; }
+.btn--icon > svg { width: var(--_ic-only); height: var(--_ic-only); }
+/* A.02 Icon-only: the glyph is content.neutral.muted on Secondary and Link (share, save, edit, ⋮, +). Muted keeps
+   content.neutral.base — its fill already says "button", and menu / back are primary navigation */
+.btn--icon:not(.btn--primary):not(.btn--destructive):not(.btn--muted) { --_fg: var(--btn-ink-muted); }
+/* navigation glyph (menu, back): size.icon.lg 20 at every size — action glyphs (save, share, +) keep the size's own */
+.btn--icon.btn--icon-lg { --_ic-only: 20px; }
+.btn--icon[aria-busy="true"] svg { display: none; }                   /* loading: the spinner replaces the glyph */
+.btn--icon .btn-spinner { width: var(--_ic-only); height: var(--_ic-only); }
+
+/* toggle on (e.g. bookmark saved) — the app's "selected" pair, any type except primary */
+.btn[aria-pressed="true"]:not(.btn--primary) {
+  --_bg: var(--btn-brand-subtle); --_fg: var(--btn-brand); --_bd: var(--btn-brand-subtle);
+  --_bg-h: var(--btn-brand-subtle); --_bg-p: var(--btn-brand-subtle);
+}
+.btn[aria-pressed="true"]:not(.btn--primary) > svg { fill: currentColor; }
+
+/* ── Layout and shape ───────────────────────────────────────────── */
+.btn--block { display: flex; width: 100%; }
+.btn--fill { flex: 1 1 0; min-width: 0; --_px: 12px; }   /* shares a row with other buttons: label centred, padding spacing.inset.lg */
+@media (max-width: 359px) { .btn--fill.btn--lg, .btn--fill.btn--xl { --_px: 8px; --_fs: 12px; --_lh: 12px; } }   /* two labels fit on 320 phones */
+.btn--pill { border-radius: 1024px; }      /* size.radius.full — bar / navigation buttons only (README › Pill buttons) */
+/* Link only: the text (or glyph) lines up with the content edge — the button's padding hangs outside it */
+.btn--link.btn--flush { margin-inline: calc(var(--_px) * -1); }
+.btn--link.btn--icon.btn--flush { margin: calc((var(--_ic-only) - var(--_h)) / 2); }
+/* a trailing badge (A.04, e.g. +22 on Upload resume) sits 12 from the label (spacing.inline.lg) */
+.btn > .badge { margin-left: 4px; }
+
+/* on a permanently dark surface (the Profile hero, the dark top bar over it): white fill, black text — in both
+   themes. Primary (Upload resume) and Muted (the bar's status pill) take it; on Muted it is the resting fill that
+   reads on dark, so the role (quiet choice) stays the same while the surface changes */
+/* Secondary on dark (v1.4.0): the outlined alternative next to a white Primary — clear fill, white text, white 36 % edge;
+   hover / pressed tint the fill white 8 / 14 % (the install page's Copy link) */
+.btn--secondary.btn--on-dark { --_bg: transparent; --_fg: var(--btn-on-dark-bg); --_bd: var(--btn-on-dark-edge); --_bg-h: var(--btn-on-dark-ghost-hover); --_bg-p: var(--btn-on-dark-ghost-pressed); --btn-focus: var(--btn-on-dark-focus); }
+.btn--primary.btn--on-dark, .btn--muted.btn--on-dark { --_bg: var(--btn-on-dark-bg); --_fg: var(--btn-on-dark-fg); --_bg-h: var(--btn-on-dark-hover); --_bg-p: var(--btn-on-dark-pressed); --btn-focus: var(--btn-on-dark-focus); }
+
+/* ── Dark theme — the dark column of §2.2 (App-login pages are light-only today) ── */
+[data-theme="dark"] .btn {
+  --btn-inverse: #FAF9F6;                   /* surface.inverse.base · warm-100 */
+  --btn-inverse-hover: #EEF1F5;             /* surface.inverse-state.hover · cool-100 */
+  --btn-inverse-pressed: #E4E7EC;           /* surface.inverse-state.pressed · cool-200 */
+  --btn-on-fill: #0D1117;                   /* A.02: primary text in dark = content.inverse.base · black */
+  --btn-ink: #F7F9FB;                       /* content.neutral.base · cool-50 */
+  --btn-ink-muted: #C8CED7;                 /* content.neutral.muted · cool-300 */
+  --btn-base: #0D1117;                      /* surface.neutral.base · black */
+  --btn-muted: #161B22;                     /* surface.neutral.muted · cool-900 */
+  --btn-state-hover: #344054;               /* surface.neutral-state.hover · cool-700 */
+  --btn-state-pressed: #4A5260;             /* surface.neutral-state.pressed · cool-600 */
+  --btn-stroke: #4A5260;                    /* stroke.neutral.base · cool-600 */
+  --btn-neg-text: #FCA5A0;                  /* content.status.negative · red-300 */
+  --btn-neg-stroke: #F87171;                /* stroke.status.negative · red-400 */
+  --btn-neg-subtle: #1C0404;                /* surface.status.negative-subtle · red-950 */
+  --btn-neg-subtle-hover: #380808;          /* proposed · red-900 */
+  --btn-brand-subtle: #06184F;              /* surface.brand.brand-subtle · brand-900 */
+  --btn-brand: #7EA3FF;                     /* content.neutral.brand · brand-300 */
+  --btn-disabled-bg: rgba(255, 255, 255, .08); /* stroke.neutral.disabled · white-25 */
+  --btn-disabled-fg: rgba(255, 255, 255, .36); /* content.neutral.disabled · white-75 */
+  --btn-focus: #7EA3FF;                     /* stroke.neutral.focus · brand-300 */
+  --btn-lifted: 0 4px 12px rgba(13, 17, 23, .45), 0 2px 4px rgba(13, 17, 23, .30);   /* elevation.neutral.lifted (dark α) */
+  --btn-raised-sh: 0 1px 3px rgba(13, 17, 23, .40), 0 1px 2px rgba(13, 17, 23, .25); /* elevation.neutral.raised (dark α) */
+  --btn-ring: 0 0 0 4px rgba(26, 86, 255, .20);                                       /* elevation.focus.default (dark α) */
+  --btn-accent-raised: 0 6px 14px -4px rgba(26, 86, 255, .55);    /* elevation.brand.raised (dark α) */
+  --btn-accent-lifted: 0 16px 40px -12px rgba(26, 86, 255, .50);  /* elevation.brand.lifted (dark α) */
+  --btn-accent-subtle: 0 8px 24px -10px rgba(26, 86, 255, .30);   /* elevation.brand.subtle (dark α) */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+  .btn:hover, .btn[data-state="hover"] { transform: none !important; }
+  .btn-spinner { animation-duration: 1.6s; }
+}
+</style>
+<!-- ▲ COMPONENT · buttons -->
+<!-- ▼ COMPONENT · top-app-bar v3.5.0 · verbatim copy of App-components/App bars/top-app-bar/top-app-bar.css — do not edit here -->
+<style data-component="top-app-bar">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · TOP APP BAR  (app component · App-login)              v3.5.0
+   One top bar for every logged-in screen: ONE floating bar (any items, light
+   or dark) and the title bar, on one shared frame, so the leading item, the
+   logo / title and the trailing action sit on exactly the same spot — and
+   at the same height — on every tab.
+
+     float  ╭──────────────────────────────────────────╮   Home
+            │ ☰  shine                 [ 🔍 Search Jobs ] │   (light)
+            ╰──────────────────────────────────────────╯
+     float  ╭──────────────────────────────────────────╮   Me (Profile)
+     dark   │ (RM)                  [ Actively Looking ⌄ ] │   over a dark hero
+            ╰──────────────────────────────────────────╯
+     float  ╭──────────────────────────────────────────╮   JD page (a detail screen)
+            │ (←)                            POSTED BY │   byline: who it's from
+            │                                  Postman │   (company · recruiter · consultancy)
+            ╰──────────────────────────────────────────╯
+     title    ☰  My Jobs.                                  My Jobs · Docket
+              [ Recommended | Saved | Applied ]            (slot below)
+     title    (←)                                          Similar Jobs (v3.3.0, .stp--over):
+     over       ...the dark section...                     only the back arrow over a dark section,
+              ←  Similar Jobs.                             the title bar once it has scrolled away
+
+   Shared frame (every bar, both platforms)
+     gutter G 24 (spacing.layout.sm): the container edge
+     row 48 (size.control.lg) · 8 above / below (spacing.inset.md) → bar 64
+     container edge 24 (v3.4.0): the outermost shape of every bar sits on it — nothing runs past
+     leading slot 24 → 64 (40, size.control.sm; 30 → 70 inside the pill): the menu (.stp-menu) · the photo
+     (.stp-avatar) · on a sub-view the back button .stp-back
+     anchor: title at 72 = leading 64 + 8 (spacing.inline.md) · logo 54 inside the pill
+     trailing: the last disc / the pill ends on the 24 container edge
+
+   Floating bar  .stp--float  (v2.0.0 — Home and Me share it exactly)
+     a pill that wraps the 40 items with ONE inset all round — 6
+     (spacing.inset.sm) — so every item sits concentric: pill 52 = 40 + 6 + 6,
+     6 above / below it (bar 64), its edge on the 24 container edge (v3.4.0, was 8 from the screen).
+     Items, any mix: leading .stp-menu (menu) or .stp-avatar (photo, A.08 lg 40);
+     anchor .stp-logo (optional); end .stp-cta (Search Jobs) or .stp-status
+     (status picker, chevron) or .stp-byline (v3.1.0: who a detail screen is from —
+     eyebrow "POSTED BY" + name, right-aligned, text only) — all 40.
+     Tone: light by default (frosted white + lifted shadow). .stp--dark = the
+     bar sits over a dark top section: it takes no room (the section starts
+     under it and pads by var(--stp-float-h)), faint light pill on the dark,
+     and once the section (data-stp-over) has scrolled away it turns into the
+     light pill (.is-lifted = exactly the Home pill) until you scroll back up
+     to the section. iPhone: while the section touches the top edge the bar
+     paints html / body dark (html.stp-top-dark), because iOS takes the
+     status-bar colour from the body background.
+
+   Platform (html / ancestor [data-platform="ios"]; Android is the default)
+     Android  title bar = M3 small top app bar: 64, pinned, start-aligned;
+              on scroll it lifts (frosted surface + hairline under the slot)
+     iPhone   title bar: the standard 44 pt bar — row 44 right under the
+              status bar, 10 under it (so the title keeps the same 20 gap
+              to the segment as on Android) → 54; pinned, never resizes on
+              scroll (with data-stp-hide the menu row slides away, as on Android). Opaque page surface in both
+              states, so iOS's status bar (painted from the page surface) is
+              always the same colour as the bar; a hairline fades in at the
+              edge (scroll-linked, 40 px). Title start-aligned at 72
+     float    floating pill on both; it already sits on its own surface
+
+   Hide on scroll — title bar with data-stp-hide (v1.1.0, both platforms)
+     The menu row slides away while the list is read and comes back on a
+     scroll up; the slot below (segment) stays pinned, 8 under the top edge.
+     The script floats the header over the list (.stp--hides) and pads the
+     list by the header's height, so the cards get the row's space
+     (Android 56 · iPhone 46) with no reflow. The bar follows the finger;
+     letting go / a flick animates (.stp-anim).
+
+   ▶ BEFORE ADDING OR CHANGING IT: read README.md in this folder.
+   • Semantic tokens only (DESIGN-SYSTEM.md §2); the scoped layer names them.
+   • Pair with top-app-bar.js (ShineTopBar). The menu button is part of this component (v2.3.0;
+     it was the separate menu-button component until then).
+   • Buttons (v3.0.0): menu, back, Search Jobs and the status pill ARE the buttons atom
+     (app-components/atoms/buttons, inlined BEFORE this file) — sm 40 pills:
+       menu / back   .btn.btn--muted.btn--sm.btn--icon.btn--icon-lg.btn--pill  + .stp-menu / .stp-back
+       Search Jobs   .btn.btn--primary.btn--accent.btn--sm.btn--pill           + .stp-cta
+       status        .btn.btn--muted.btn--sm.btn--pill (+ .btn--on-dark)       + .stp-status
+     This file only PLACES them (slot, 48 touch target, hidden); their look is the atom's. The script
+     adds / removes .btn--on-dark on the dark bar's buttons as it turns light (.is-lifted) and back.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root { --stp-safe-top: env(safe-area-inset-top, 0px); }
+/* Android app shell: the WebView is laid out BELOW the status bar but still reports the status bar as
+   safe-area-inset-top — adding it doubled the space above the bar (same family as the tab bar's bottom
+   inset). html.in-app is set by the app shell's native.js. */
+html.in-app { --stp-safe-top: 0px; }
+/* Floating bar height for pages (v2.0.0): a dark-tone bar floats over the page's top section, which pads its content
+   by this much — safe top + bar 64 (6 + pill 52 + 6, the same as Home). Never hard-code it on a page. */
+:root { --stp-float-h: calc(var(--stp-safe-top) + 64px); }
+html.in-app { --stp-float-h: 64px; }
+/* iPhone · dark floating bar (v2.1.0): iOS paints the status bar from the body's background-color (it ignores
+   theme-color, opacity and background images — the hero's gradient). While the bar's dark section touches the top
+   edge the script sets html.stp-top-dark and the page background turns the section's top colour, so the status bar
+   runs on into the hero; it goes back to the page surface as soon as the section has scrolled away. Pages give their
+   content below the dark section its own background (surface.neutral.base), so only the status bar / overscroll see it. */
+:root { --stp-top-dark: #161B22; }                       /* surface.inverse.muted — the hero's top colour */
+html.stp-top-dark, html.stp-top-dark body { background-color: var(--stp-top-dark); }
+/* Status-bar strip (v3.0.4, floating bars) — the ONE thing that decides the status-bar colour, on both platforms.
+   A fixed, opaque, full-width block from the top edge down to the pill: the status-bar area (safe area; 0 in an
+   iPhone home-screen app, whose page starts under the status bar) + the 6 above the pill. Made by the script.
+     · iPhone: Safari colours the status bar from the solid background-color of a fixed, full-width element at the
+       top edge (it samples 4–6 px inside the edge — this strip), so the colour no longer depends on the body, the
+       frosted scroll edge (a backdrop-filter reads as "many colours" and kept a stale tint) or theme-color.
+     · Android app: the shell's bar sampler (native.js) reads this strip's colour directly and sets it at once.
+   Tone = the pill's: dark (#161B22 = the hero's top colour) while the bar is over its dark section; the page
+   surface (#FAF9F6) the moment the bar lifts — the same frame the pill turns light, in both directions. Home: always
+   the page surface. Switched instantly (a fade made the tint lag). Nothing passes visibly under the status bar. */
+.stp-strip {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 81; pointer-events: none;
+  /* v3.0.5 (user's iPhone: stuck dark): Safari reads a fixed element's background-color only when its box is more than
+     10 px tall — a thinner one is sampled from its pixels instead, which on a home-screen app (safe area 0 → 6 px)
+     never updated. So the box is 10 px deeper than what shows, and clip-path paints only the status-bar area + the
+     6 above the pill: Safari sees a 16+ px solid bar, the pill and its shadow look exactly as before. */
+  height: calc(var(--stp-safe-top) + 16px);
+  -webkit-clip-path: inset(0 0 10px 0); clip-path: inset(0 0 10px 0);   /* visible: safe area + 6 (--stp-pill-pad-y) */
+  background-color: #FAF9F6;                               /* surface.neutral.base */
+}
+.stp-strip[data-tone="dark"] { background-color: var(--stp-top-dark); }   /* surface.inverse.muted */
+html.bs-lock .stp-strip { display: none; }                 /* a bottom sheet's scrim tints the bar while it is open */
+
+.stp {
+  /* COLOUR — §2.2 (light) */
+  --stp-content-neutral-base: #0D1117;                     /* content.neutral.base — title, icons */
+  --stp-content-neutral-faded: #667085;                    /* content.neutral.faded — the byline's eyebrow */
+  --stp-content-neutral-muted: #344054;                    /* content.neutral.muted — the byline's name (v3.2.0, = the JD job card's company) */
+  --stp-content-on-fill-dark-muted: rgba(255, 255, 255, .72);   /* content.on-fill-dark.muted — the eyebrow on the dark pill */
+  --stp-surface-neutral-state-pressed: #E4E7EC;            /* surface.neutral-state.pressed — the byline pressed */
+  --stp-surface-neutral-state-hover: #EEF1F5;              /* surface.neutral-state.hover */
+  --stp-surface-neutral-base: #FAF9F6;                     /* surface.neutral.base — bar at rest = page */
+  --stp-surface-neutral-raised: #FFFFFF;                   /* surface.neutral.raised — hiding title bar, scrolled (Android) */
+  --stp-surface-neutral-raised-translucent: rgba(255, 255, 255, .96);
+                                                           /* surface.neutral.raised-translucent (PROPOSED, same as the tab bar) */
+  --stp-stroke-neutral-muted: #EEF1F5;                     /* stroke.neutral.muted — scroll hairline */
+  --stp-surface-brand-intense: #1A56FF;                    /* surface.brand.brand-intense — the photo (A.08, user) */
+  --stp-surface-brand-intense-hover: #0B3FCC;              /* surface.brand.brand-intense-hover */
+  --stp-surface-brand-intense-pressed: #0A33A6;            /* surface.brand.brand-intense-pressed */
+  --stp-content-on-fill-dark-base: #FFFFFF;                /* content.on-fill-dark.base — the photo's initials */
+  --stp-elevation-neutral-lifted: 0 4px 12px rgba(13, 17, 23, .08), 0 2px 4px rgba(13, 17, 23, .04);
+                                                           /* elevation.neutral.lifted — "sticky headers, floating groups" */
+  --stp-elevation-focus-default: 0 0 0 4px rgba(26, 86, 255, .10);        /* elevation.focus.default */
+  --stp-stroke-neutral-focus: #1A56FF;                     /* stroke.neutral.focus */
+  /* floating bar items · dark tone (v2.0.0) */
+  --stp-surface-on-fill-dark-subtle: rgba(255, 255, 255, .06);
+                                                           /* surface.on-fill-dark.subtle (PROPOSED) — pill on the dark hero */
+  /* blur: written out as literal values wherever it is used — WebKit (iPhone) can drop a backdrop-filter whose value
+     comes from a custom property (WebKit bug 289149), so there is no --stp-blur variable: bar blur = blur(24px) saturate(180%) */
+  /* scroll (v2.2.0): what passes under the floating bar is frosted, never readable */
+  --stp-surface-neutral-base-translucent: rgba(250, 249, 246, .72);
+                                                           /* surface.neutral.base-translucent (PROPOSED) — scroll edge, light */
+  /* scroll edge behind the floating bar: blur(12px), literal for the same reason (proposed) */
+  --stp-edge-fade: 16px;                                   /* the edge fades out over its last 16 (spacing.inset.xl) */
+
+  /* SPACE · SIZE — §2.3 / §2.4 */
+  --stp-gutter: 24px;              /* spacing.layout.sm — the container edge (v3.4.0): the outermost shape of every bar sits on it */
+  --stp-pad-y: 8px;                /* spacing.inset.md — above / below the row */
+  --stp-row: 48px;                 /* size.control.lg */
+  --stp-row-ios: 44px;             /* size.control.md — iOS standard navigation bar 44 pt */
+  --stp-hit: 40px;                 /* size.control.sm — the bar's buttons (atom .btn--sm) and the photo */
+  --stp-icon: 20px;                /* size.icon.lg — menu / back glyph (atom .btn--icon-lg) */
+  /* v3.4.0 (user: "the bars must not go past the container — the outermost icon / shape edge aligns with it"):
+     the title bar's first / last button and the floating pill both sit ON the 24 container edge (were 14 and 8,
+     so the glyph — not the shape — met the gutter) */
+  --stp-hit-edge: var(--stp-gutter);                       /* 24 — title bar: the buttons' disc edge on the container edge (was 14) */
+  --stp-pill-margin: var(--stp-gutter);                    /* 24 — the floating pill's edge on the container edge (was 8) */
+  --stp-pill-inset: 6px;                                   /* spacing.inset.sm — all four sides, items concentric (unchanged) */
+  --stp-inset-lg: 12px;            /* spacing.inset.lg — the byline's pressed pill, before the text */
+  --stp-inset-xl: 16px;            /* spacing.inset.xl — the byline's text to its end (v3.1.3) */
+  --stp-pill-h: calc(var(--stp-hit) + var(--stp-pill-inset) * 2);                        /* 52 */
+  --stp-pill-pad-y: calc((var(--stp-row) + var(--stp-pad-y) * 2 - var(--stp-pill-h)) / 2); /* 6 — keeps the bar at 64 */
+  --stp-anchor: calc(var(--stp-hit-edge) + var(--stp-hit) + 8px);                       /* 72 — title start (spacing.inline.md after the menu) — was 62 */
+  --stp-logo-h: 36px;              /* brand asset — the DS has no logo size (proposed size.logo.md) */
+  --stp-radius-full: 1024px;       /* size.radius.full */
+
+  /* TYPE — §2.1 */
+  --stp-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;   /* typeface.family.brand */
+  /* Title: 20 / 24 bold −0.2 — the Heading / md step one size up (unit/20 · unit/24, its ≥768 values);
+     between Heading / md mobile 18 and Heading / lg mobile 22 */
+
+  /* MOTION — proposed */
+  --stp-dur: 200ms; --stp-ease: ease;
+  --stp-hide-dur: 280ms;           /* hide on scroll: settle / flick (the finger drives the rest) */
+  --stp-hide-ease: cubic-bezier(.2, .8, .2, 1);
+
+  --stp-p: 0;                      /* scroll-edge progress 0 → 1 over 40 px, set by the script (iOS hairline) */
+
+  position: sticky; top: 0; z-index: 80;
+  box-sizing: border-box;
+  display: flow-root;              /* keeps the row's 8 / 8 inside the bar */
+  padding-top: var(--stp-safe-top);
+  font-family: var(--stp-font); -webkit-font-smoothing: antialiased;
+  color: var(--stp-content-neutral-base);
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+.stp *, .stp *::before, .stp *::after { box-sizing: border-box; }
+
+/* ── Row (shared frame) ────────────────────────────────────────────── */
+.stp-row {
+  position: relative;
+  display: flex; align-items: center;
+  height: var(--stp-row);
+  margin: var(--stp-pad-y) 0;
+  padding: 0 var(--stp-hit-edge);
+}
+.stp-row .btn { flex: none; margin: 0; }   /* the bar's buttons (atom): the frame places them — no optical offsets, never squeezed */
+.stp-row .btn[hidden] { display: none !important; }   /* the atom is inline-flex; [hidden] must still win (menu ⇄ back) */
+.stp-row > .stp-menu::after, .stp-row > .stp-back::after { content: ""; position: absolute; inset: -4px; }   /* 48 touch target (Android) */
+
+/* menu ☰ (.stp-menu) and back ← (.stp-back, the menu's slot on a sub-view): atom Muted · sm · icon-only · icon-lg ·
+   pill — the grey disc on every tab (v3.0.0, user: phones have no hover, so the resting fill shows it is a button).
+   A tap on the menu fires `shine:menu` on document (top-app-bar.js). Nothing here styles them. */
+.stp-anchor {                                     /* title — starts at 72 (the floating logo: 54 inside the pill, below) */
+  position: absolute; left: var(--stp-anchor); top: 50%; transform: translateY(-50%);
+  display: flex; align-items: center; min-width: 0; max-width: calc(100% - var(--stp-anchor) - var(--stp-hit-edge));
+}
+.stp-end { margin-left: auto; display: flex; align-items: center; gap: 8px; min-width: 0; }   /* spacing.inline.md · may shrink (a long byline ellipsises) */
+/* v3.5.0 — title bar with no leading button (.stp--title.stp--no-lead): no back / menu, and the title starts on the container
+   edge (24 = the cards' edge) instead of 72 — for a screen with no way back (user 2026-11-11: sign-up › Job preferences,
+   "onboarding is completed … they can go further but can't go back"; Basic details once the account exists) */
+.stp--title.stp--no-lead .stp-row > .stp-back, .stp--title.stp--no-lead .stp-row > .stp-menu { display: none !important; }
+.stp--title.stp--no-lead .stp-anchor { left: var(--stp-hit-edge); max-width: calc(100% - var(--stp-hit-edge) * 2); }
+
+/* ── Floating bar · one pill for any items (Home, Me, any screen) ─── */
+.stp--float .stp-row {
+  height: var(--stp-pill-h);                        /* 52 */
+  margin: var(--stp-pill-pad-y) var(--stp-pill-margin);   /* 6 above / below · on the 24 container edge (v3.4.0, was 8) */
+  padding: 0 var(--stp-pill-inset);                 /* = the vertical inset: (52 − 40) / 2 */
+  border-radius: var(--stp-radius-full);
+  background: var(--stp-surface-neutral-raised-translucent);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: var(--stp-elevation-neutral-lifted);
+  transition: background-color var(--stp-dur) var(--stp-ease), box-shadow var(--stp-dur) var(--stp-ease);
+}
+/* scroll edge (v2.2.0): once the page moves, a soft frosted band sits behind the whole bar (status-bar area, the
+   6 above / below and the 8 at the sides), fading out over its last 16 — so content passing under the bar is never
+   readable in the gaps around the pill either. Same idea as the iOS scroll-edge effect; both platforms. */
+.stp--float::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;   /* z −1 stays inside the bar: the sticky bar (z 80) is its own stacking context */
+  /* v3.0.1: an image layer, never a background-color — iOS 26 tints the status bar from the background-color of a
+     fixed element at the top edge (ignoring opacity) and kept the light tint after the bar went back to dark */
+  background: linear-gradient(var(--stp-surface-neutral-base-translucent), var(--stp-surface-neutral-base-translucent));   /* the status-bar strip is .stp-strip (v3.0.3) */
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--stp-edge-fade)), transparent);
+          mask-image: linear-gradient(to bottom, #000 calc(100% - var(--stp-edge-fade)), transparent);
+  opacity: 0; transition: opacity var(--stp-dur) var(--stp-ease);
+}
+.stp--float.is-scrolled::before { opacity: 1; }
+.stp--float .stp-anchor { left: calc(var(--stp-pill-inset) + var(--stp-hit) + 8px); }   /* 54 inside the pill (= 78 from the screen) */
+.stp-logo { display: block; height: var(--stp-logo-h); line-height: 0; text-decoration: none; border-radius: 8px; }
+.stp-logo img { display: block; height: 100%; width: auto; }
+.stp-logo:focus-visible { outline: 2px solid var(--stp-stroke-neutral-focus); outline-offset: 2px; box-shadow: var(--stp-elevation-focus-default); }   /* radius.md 8 */
+
+/* Search Jobs (.stp-cta): atom Primary · accent · sm · pill — the exception tone, A.02 Primary · Brand, search only */
+
+/* photo — DS A.08 Avatar · lg 40, in the leading slot (30 → 70 inside the pill, like the menu): initials (Label / md bold 12) until
+   there is a photo (an <img> inside). Colour (v2.2.0, user): the brand fill — surface.brand.brand-intense with
+   content.on-fill-dark.base initials — on both tones, never white. DS exception: A.08 keeps user avatars neutral;
+   the user asked for the brand colour on the profile photo (documented in README.md). */
+.stp-avatar {
+  position: relative; flex: none; display: grid; place-items: center; overflow: hidden;
+  width: var(--stp-hit); height: var(--stp-hit); padding: 0; border: none; border-radius: var(--stp-radius-full);
+  background: var(--stp-surface-brand-intense); color: var(--stp-content-on-fill-dark-base);
+  font: 700 12px/12px var(--stp-font); text-transform: uppercase;            /* Label / md bold */
+  cursor: pointer; -webkit-appearance: none; appearance: none; touch-action: manipulation;
+  transition: background-color var(--stp-dur) var(--stp-ease);
+}
+@media (hover: hover) { .stp-avatar:hover { background: var(--stp-surface-brand-intense-hover); } }
+.stp-avatar:active { background: var(--stp-surface-brand-intense-pressed); }
+.stp-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stp-avatar img[hidden] { display: none; }
+.stp-row > .stp-avatar::after { content: ""; position: absolute; inset: -4px; }   /* 48 touch target (Android) */
+.stp-avatar:focus { outline: none; }
+.stp-avatar:focus-visible { outline: 2px solid var(--stp-stroke-neutral-focus); outline-offset: 2px; box-shadow: var(--stp-elevation-focus-default); }
+/* status / picker (.stp-status): atom Muted · sm · pill with a trailing chevron, aria-haspopup + aria-expanded. On the
+   dark bar it carries .btn--on-dark (white pill) — in the markup from the start, so there is no flash — and the
+   script takes it off while the bar is lifted (light pill → the grey Muted pill) and puts it back over the hero. */
+
+/* ── Byline (.stp-byline · v3.1.0, user; text only since v3.1.1) — WHO a detail screen is from, the floating bar's end item
+   A JD is posted by a company, a recruiter or a consultancy; a recruiter's invite comes from a recruiter; a shared job
+   from a friend. The byline names them on the right of the pill, opposite the back button — text only, no logo:
+       [eyebrow  Eyebrow / sm 10 caps · faded]      right-aligned, the text ends spacing.inset.xl 16 inside
+       [name     Label / lg bold 14 / 16     ]      its hit edge → 22 from the pill's end, 46 from the screen
+   A <button> or <a> when it opens their page (pressed: a soft pill behind it, 48 touch target, focus ring); a <div>
+   when it only informs. The name ellipsises; the eyebrow is one line. One end item: never with Search Jobs / status. */
+.stp-byline {
+  position: relative; flex: 0 1 auto; display: flex; align-items: center; min-width: 0;
+  height: var(--stp-hit); margin: 0; padding: 0 var(--stp-inset-xl) 0 var(--stp-inset-lg);   /* spacing.inset.xl 16 after the text (v3.1.3, user: more room on the right) · spacing.inset.lg 12 before it */
+  border: 0; border-radius: var(--stp-radius-full);
+  background: transparent; color: inherit; font: inherit; text-align: right; text-decoration: none;
+  -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: background-color var(--stp-dur) var(--stp-ease);
+}
+:is(button, a).stp-byline { cursor: pointer; }
+@media (hover: hover) { :is(button, a).stp-byline:hover { background: var(--stp-surface-neutral-state-hover); } }
+:is(button, a).stp-byline:active { background: var(--stp-surface-neutral-state-pressed); }
+.stp-row :is(button, a).stp-byline::after { content: ""; position: absolute; inset: -4px; border-radius: inherit; }   /* 48 touch target (Android) */
+[data-platform="ios"] .stp-row :is(button, a).stp-byline::after { inset: -2px; }                                  /* 44 (iPhone) */
+.stp-byline:focus { outline: none; }
+.stp-byline:focus-visible { outline: 2px solid var(--stp-stroke-neutral-focus); outline-offset: 2px; box-shadow: var(--stp-elevation-focus-default); }
+.stp-byline-text { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0; }           /* 2 (v3.1.2, user: tighter) */
+.stp-byline-eyebrow { font: 700 8px/8px var(--stp-font); letter-spacing: 1px; text-transform: uppercase; color: var(--stp-content-neutral-faded); white-space: nowrap; }   /* v3.2.0 (user: smaller): 8 / 8 caps bold, 1 spacing (unit/8 · unit/1) — below Eyebrow / sm 10, the smallest DS eyebrow: PROPOSED Eyebrow / xs */
+.stp-byline-name { max-width: 100%; font: 600 12px/18px var(--stp-font); letter-spacing: normal; color: var(--stp-content-neutral-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* v3.2.0 (user: exactly the JD job card's company name): Body / sm semibold 12 / 18 · content.neutral.muted (was Label / lg bold 14 / 16) */
+.stp--float.stp--dark:not(.is-lifted) .stp-byline-name { color: var(--stp-content-on-fill-dark-base); }   /* on the dark pill: white, as the rest of the bar */
+.stp--float.stp--dark:not(.is-lifted) .stp-byline-eyebrow { color: var(--stp-content-on-fill-dark-muted); }
+
+/* Dark tone · the bar sits over a dark top section (the Me tab's hero). Same pill, same 64 bar.
+   It takes no room (negative bottom margin as tall as the bar): the section starts under it and pads its content by
+   var(--stp-float-h). Over the section: a faint light pill, white status. Once the section (data-stp-over) has
+   scrolled away the script sets .is-lifted and the dark rules stop applying, so the bar IS the light pill (frosted
+   white + lifted shadow, grey Muted status) for the rest of the page — and turns dark again when the section comes back. */
+.stp--float.stp--dark { margin-bottom: calc(-1 * var(--stp-float-h)); }
+.stp--float.stp--dark:not(.is-lifted) { color: var(--stp-content-on-fill-dark-base); }
+.stp--float.stp--dark:not(.is-lifted) .stp-row {
+  background: var(--stp-surface-on-fill-dark-subtle);
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+}
+/* the hero moves under the pill (v2.2.0): the same faint pill, now frosted (the bar blur), so the hero's text and
+   dial only show as a soft haze through it; the scroll edge behind it is blur only — no tint, so it never shows as a
+   band on the hero's gradient */
+.stp--float.stp--dark.is-scrolled:not(.is-lifted) .stp-row {
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+}
+.stp--float.stp--dark:not(.is-lifted)::before { background: none; }
+/* iPhone (v2.2.1, from the user's iPhone test: no blur showed): Safari draws a backdrop-filter unreliably when it is
+   inside a position: sticky element (WebKit bugs 298709 / 301145) or switched on from none later, so on iPhone
+   · the dark bar (it takes no room anyway) is position: fixed instead of sticky — the same spot on the screen;
+   · its pill keeps the blur on all the time (over the hero's top it changes nothing you can see);
+   · the scroll edge stays on all the time (at rest nothing is behind it: the status-bar area and the page surface).
+   Android keeps the switch on scroll (it works there). */
+[data-platform="ios"] .stp--float.stp--dark { position: fixed; top: 0; left: 0; right: 0; margin-bottom: 0; }
+[data-platform="ios"] .stp--float.stp--dark:not(.is-lifted) .stp-row {
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+}
+[data-platform="ios"] .stp--float::before { opacity: 1; }
+/* a menu on the dark pill takes .btn--on-dark too (white disc, like the status) — the script handles it the same way */
+
+/* ── Title variant (My Jobs, Docket) ──────────────────────────────── */
+.stp--title { background: var(--stp-surface-neutral-base); }
+.stp-title {
+  margin: 0;
+  font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: -0.2px;   /* unit/20 · unit/24 · Heading / md bold, one step up from 18 (user, v1.0.2) */
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.stp-below { padding: 0 var(--stp-gutter) 16px; } /* slot: segment control etc., on the gutter · 16 under (spacing.inset.xl) */
+.stp-below[hidden] { display: none !important; }
+
+/* lift on scroll (Android) / scroll edge (iOS) — under the whole header, slot included */
+.stp--title::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: var(--stp-stroke-neutral-muted); opacity: 0;
+  transition: opacity var(--stp-dur) var(--stp-ease);
+}
+.stp--title { transition: background-color var(--stp-dur) var(--stp-ease); }
+.stp--title.is-scrolled {
+  background: var(--stp-surface-neutral-raised-translucent);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+}
+.stp--title.is-scrolled::after { opacity: 1; }
+
+/* hide on scroll (Android): the cards now pass under the bar, and through a 96 % frosted surface their edges and
+   shadows showed as a ghost behind the segment — the hiding bar lifts onto the opaque raised surface instead (it
+   looks the same as before: 96 % white over the page was already ≈ white) */
+.stp--title.stp--hides.is-scrolled {
+  background: var(--stp-surface-neutral-raised);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+
+/* ── iPhone: standard 44 pt bar, never resizes; the bar matches the status bar ───
+   • The title bar is the iOS 44 pt navigation bar at rest: row 44 directly under the status bar, and
+     8 + (48 − 44) / 2 = 10 under it, so title → segment is 20 on both platforms. Bar 54 (110 with a
+     segment). No compacting on scroll (data-stp-hide slides the row away, the same as on Android).
+   • iOS paints the status bar from the page surface (body or the fixed screen at the top edge — it
+     ignores opacity and theme-color), so a frosted white bar would sit under an off-white status bar.
+     The bar stays on the opaque page surface in both states; only the hairline marks the scroll edge. */
+[data-platform="ios"] .stp--title .stp-row {
+  height: var(--stp-row-ios);
+  margin: 0 0 calc(var(--stp-pad-y) + (var(--stp-row) - var(--stp-row-ios)) / 2);
+}
+[data-platform="ios"] .stp--title,
+[data-platform="ios"] .stp--title.is-scrolled {
+  background: var(--stp-surface-neutral-base);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+[data-platform="ios"] .stp--title.is-scrolled::after { opacity: var(--stp-p); }
+[data-platform="ios"] .stp-row > .stp-menu::after, [data-platform="ios"] .stp-row > .stp-back::after { inset: -2px; }    /* 44 touch target */
+
+/* ── Title bar · over a dark section (.stp--over · data-stp-over · v3.3.0) ──────
+   For a screen that starts with a full-bleed dark section (Similar Jobs) — user, 2026-10-29: "remove the float nav on
+   the full-bleed section, only the back arrow; once the user scrolls past it the title bar appears".
+   Over the section: no bar — only the back button (buttons atom Muted · sm · icon · pill + .btn--on-dark, the white
+   disc) in the title bar's leading slot. Once the section has scrolled away under the row (.is-past, set by the
+   script): the title bar — the same as My Jobs / Docket (surface, title at 72, hairline) — appears around the back
+   button, which never moves; back over the section → it goes again.
+     · Takes no room (fixed): the section starts at the very top and pads its content by --stp-float-h.
+     · Android: surface fades in (--stp-dur) and the title slides up 6 · iPhone: the surface switches on the frame it is
+       needed (iOS paints the status bar from it); while the section is under the bar the page background is the
+       section's top colour (html.stp-top-dark), as with the dark floating bar. */
+.stp--title.stp--over { position: fixed; top: 0; left: 0; right: 0; }
+.stp--title.stp--over:not(.is-past),
+[data-platform="ios"] .stp--title.stp--over:not(.is-past) {
+  background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.stp--title.stp--over:not(.is-past)::after { opacity: 0; }
+.stp--title.stp--over.is-past {                      /* = the title bar scrolled (Android): frosted raised surface + hairline */
+  background: var(--stp-surface-neutral-raised-translucent);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+}
+.stp--title.stp--over.is-past::after { opacity: 1; }
+[data-platform="ios"] .stp--title.stp--over.is-past {   /* iPhone: opaque page surface — the status bar matches it */
+  background: var(--stp-surface-neutral-base); -webkit-backdrop-filter: none; backdrop-filter: none; transition: none;
+}
+[data-platform="ios"] .stp--title.stp--over.is-past::after { opacity: 1; }
+.stp--over .stp-anchor {
+  opacity: 0; transform: translateY(calc(-50% + 6px)); pointer-events: none;
+  transition: opacity var(--stp-dur) var(--stp-ease), transform var(--stp-dur) var(--stp-ease);
+}
+.stp--over.is-past .stp-anchor { opacity: 1; transform: translateY(-50%); pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .stp--over, .stp--over::after, .stp--over .stp-anchor { transition: none; }
+}
+
+/* ── Hide on scroll (title bar · data-stp-hide · v1.1.0) ─────────────
+   .stp--hides is set by the script once it has padded the list, so without
+   the script the bar stays the plain sticky header. The inline transform
+   (set while the finger moves) is the row's offset; .stp-anim animates the
+   rest of the way. The status-bar area keeps the bar's own surface: only the
+   row's content fades, the header background slides under it. */
+.stp--title.stp--hides { position: absolute; top: 0; left: 0; right: 0; will-change: transform; }
+.stp--title.stp-anim { transition: transform var(--stp-hide-dur) var(--stp-hide-ease), background-color var(--stp-dur) var(--stp-ease); }
+.stp--title.stp-anim .stp-row { transition: opacity var(--stp-dur) var(--stp-ease); }
+.stp--title.is-tucked .stp-row { visibility: hidden; pointer-events: none; }   /* out of reach for taps and the screen reader's swipe order */
+
+@media (prefers-reduced-motion: reduce) {
+  .stp--title, .stp--title::after, .stp--title.stp-anim, .stp--title.stp-anim .stp-row,
+  .stp--float .stp-row, .stp-avatar, .stp-byline, .stp--float::before { transition: none; }
+}
+</style>
+<!-- ▲ COMPONENT · top-app-bar -->
+<!-- ▼ COMPONENT · card-container v1.5.1 · verbatim copy of App-components/cards/card-container/card-container.css — do not edit here -->
+<style data-component="card-container">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · CARD CONTAINER  (app component · App-login · cards/)   v1.5.1
+   The ONE parent container every card in the app sits in — job cards, the nav card, every Profile card
+   (Upload resume, details, key skills, employment & education, links) and any card built later.
+   A card component never draws its own background, edge, shadow, corners or padding: it puts `.card` on
+   its root and builds its content inside. Taken from the job card (My Jobs, Docket), the app's reference card.
+
+     ┌──────────────────────────────────────┐ ← edge     1 px stroke.neutral.muted
+     │ ░░░░░░░░░░░░░ 22 ░░░░░░░░░░░░░░░░░░ │ ← inset    spacing.inset.xxl, all four sides
+     │ 22   card content (the component)  22 │ ← surface  surface.neutral.raised
+     │ ░░░░░░░░░░░░░ 22 ░░░░░░░░░░░░░░░░░░ │
+     ╰──────────────────────────────────────╯ ← corners  size.radius.xl 16 · shadow: soft resting shadow
+
+   Two variants (v1.5.0, user)
+     1 Normal card       .card — the default: the card is as tall as its content
+     2 Expandable card   .card.card--expandable — long content folds at --card-fold-max (360) behind a fade, with
+                         a Show more / Show less button. CONDITIONAL: card-container.js shows the fold and the button
+                         only when the content is taller than the fold + 48; otherwise it reads as a normal card.
+                         A page puts it on a card of free, unknown-length text (job description, about a company);
+                         card components never build their own read-more (see README.md › Variants).
+
+   Classes
+     .card               the container (any element: article, section, div, a, button)
+     .card--interactive  the whole card is one tap target: hover = edge one step darker (subtle grey) + lifted
+                         + 1 px up, keyboard focus = the same grey edge + focus ring. A card is a surface, not a
+                         control: its edge never turns brand blue (v1.1.0, user). Leave it off for cards that only hold content or
+                         whose controls are inside (Profile cards) and for inert cards (expired jobs).
+     .card--empty        a card's EMPTY STATE only (nothing added yet, e.g. Profile › Links): grey surface
+                         (surface.neutral.muted), flat (no shadow), edge stroke.neutral.base; same inset and corners.
+                         Once the card has content it drops the modifier (v1.2.0, user).
+   Tokens other components may read (never redefine): --card-inset (full-bleed strips: negative margins
+   of var(--card-inset)), --card-radius, --card-stroke (separators inside a card).
+
+   Text hierarchy (v1.4.0, user): every piece of text in a card is ONE of four levels — a card component reads
+   these tokens and never sets its own text size, weight or colour (see README.md › Text hierarchy):
+     1 Eyebrow     --card-eyebrow-font / -color / -track   names a group of rows      Eyebrow / md 12 bold, caps
+     2 Header      --card-header-font / -color             the one thing it's about   Heading / sm 16 bold
+     3 Subtext 1   --card-sub1-font / -color               who · where · the value    Body / md 14 medium
+     4 Subtext 2   --card-sub2-font / -color               when · how long · size     Body / sm 12 medium
+   Labels inside buttons, tags and badges follow their own atom, not these levels.
+
+   ▶ BEFORE CHANGING IT: read README.md here — it is the rule for every card. Semantic tokens only.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.card {
+  /* COLOUR — DESIGN-SYSTEM.md §2.2 (light; App-login pages are light-only) */
+  --card-surface: #FFFFFF;                  /* surface.neutral.raised */
+  --card-stroke: #EEF1F5;                   /* stroke.neutral.muted — the edge (user: subtler than M.02's stroke.neutral.base) */
+  --card-stroke-hover: #E4E7EC;             /* stroke.neutral.base — subtle grey, one step darker than the rest edge
+                                               (user v1.1.0: cards are surfaces, not inputs or buttons; M.02 says content.neutral.brand) */
+  --card-stroke-focus: #E4E7EC;             /* stroke.neutral.base — same grey edge; the focus ring below marks keyboard focus */
+  /* ELEVATION — §2.5 · colour cool-neutral/black */
+  --card-shadow: 0 6px 22px -8px rgba(13, 17, 23, .10), 0 2px 4px -1px rgba(13, 17, 23, .04);
+                                            /* elevation.neutral.soft (PROPOSED) — the job cards' soft resting shadow
+                                               (user: softer than elevation.neutral.raised) */
+  --card-shadow-hover: 0 4px 12px rgba(13, 17, 23, .08), 0 2px 4px rgba(13, 17, 23, .04);   /* elevation.neutral.lifted */
+  --card-ring: 0 0 0 4px rgba(26, 86, 255, .10);                                             /* elevation.focus.default */
+  /* SPACE · SIZE — §2.3 / §2.4 */
+  --card-inset: 22px;                       /* spacing.inset.xxl — M.02 card padding (mobile) */
+  --card-radius: 16px;                      /* size.radius.xl — M.02 card corners (user v1.3.0; was size.radius.2xl 24) */
+  --card-stroke-w: 1px;                     /* size.stroke.thin */
+  --card-dur: 150ms;                        /* motion — proposed */
+  /* TEXT — the four levels (v1.4.0, user) · DESIGN-SYSTEM.md §1.3 typography, §2.2 content colours */
+  --card-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;   /* typeface.family.brand */
+  --card-eyebrow-font: 700 12px/12px var(--card-font);   /* 1 Eyebrow · Eyebrow / md · bold · uppercase */
+  --card-eyebrow-track: 1.5px;                           /*   Eyebrow / md letter-spacing (mobile) */
+  --card-eyebrow-color: #667085;                         /*   content.neutral.faded */
+  --card-header-font: 700 16px/20px var(--card-font);    /* 2 Header · Heading / sm · bold */
+  --card-header-color: #0D1117;                          /*   content.neutral.base */
+  --card-sub1-font: 500 14px/20px var(--card-font);      /* 3 Subtext 1 · Body / md · medium */
+  --card-sub1-color: #344054;                            /*   content.neutral.muted */
+  --card-sub2-font: 500 12px/18px var(--card-font);      /* 4 Subtext 2 · Body / sm · medium */
+  --card-sub2-color: #667085;                            /*   content.neutral.faded */
+
+  position: relative; box-sizing: border-box; min-width: 0;
+  padding: var(--card-inset);
+  background: var(--card-surface);
+  border: var(--card-stroke-w) solid var(--card-stroke);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+}
+
+/* the whole card is one tap target (M.02 states) */
+.card--interactive {
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: border-color var(--card-dur), box-shadow var(--card-dur), transform var(--card-dur);
+}
+@media (hover: hover) {
+  .card--interactive:hover { border-color: var(--card-stroke-hover); box-shadow: var(--card-shadow-hover); transform: translateY(-1px); }
+}
+.card--interactive:focus-visible { outline: none; border-color: var(--card-stroke-focus); box-shadow: var(--card-ring), var(--card-shadow); }
+
+[data-theme="dark"] .card {                 /* the same tokens, dark column of §2.2 / §2.5 (no App-login page is dark yet) */
+  --card-surface: #232A38;                  /* surface.neutral.raised · cool-800 */
+  --card-stroke: #344054;                   /* stroke.neutral.muted · cool-700 */
+  --card-stroke-hover: #4A5260;             /* stroke.neutral.base · cool-600 */
+  --card-stroke-focus: #4A5260;             /* stroke.neutral.base · cool-600 */
+  --card-shadow: 0 6px 22px -8px rgba(13, 17, 23, .40), 0 2px 4px -1px rgba(13, 17, 23, .25);   /* soft · dark α as raised */
+  --card-shadow-hover: 0 4px 12px rgba(13, 17, 23, .45), 0 2px 4px rgba(13, 17, 23, .30);       /* lifted · dark */
+  --card-ring: 0 0 0 4px rgba(126, 163, 255, .25);
+  --card-eyebrow-color: #98A2B3;                         /* content.neutral.faded · cool-400 */
+  --card-header-color: #F7F9FB;                          /* content.neutral.base · cool-50 */
+  --card-sub1-color: #C8CED7;                            /* content.neutral.muted · cool-300 */
+  --card-sub2-color: #98A2B3;                            /* content.neutral.faded · cool-400 */
+}
+/* empty state (v1.2.0, user): grey and flat — reads as "nothing here yet", not as a card to scan. Same inset 22 and
+   corners 16 as every card; only the surface, the edge and the shadow change. */
+.card--empty {
+  --card-surface: #EEF1F5;                  /* surface.neutral.muted — the grey it had before the rule */
+  --card-stroke: #E4E7EC;                   /* stroke.neutral.base — visible on the grey surface (muted would vanish) */
+  --card-shadow: none;                      /* elevation.neutral.flat */
+}
+[data-theme="dark"] .card--empty {
+  --card-surface: #161B22;                  /* surface.neutral.muted · cool-900 */
+  --card-stroke: #4A5260;                   /* stroke.neutral.base · cool-600 */
+  --card-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card--interactive { transition: none; }
+  .card--interactive:hover { transform: none; }
+}
+
+/* ══ 2 · EXPANDABLE CARD (v1.5.0, user) ═══════════════════════════════════════════════════════════
+   <section class="card card--expandable" data-fold-more="Read full description" data-fold-less="Show less">
+     …what always shows (the title)…
+     <div class="card-fold">…the long content…</div>
+     <button class="btn btn--secondary btn--md card-fold-toggle" type="button">…</button>   ← card-container.js adds it if missing
+   </section>
+   card-container.js sets data-fold on the card: none (fits → no button, a normal card) · collapsed · opening ·
+   expanded · closing. Nothing here applies until it has measured, so without the script the card shows everything. */
+.card--expandable {
+  --card-fold-max: 360px;                   /* the collapsed height of the fold — a page may set its own */
+  --card-fold-fade: 55%;                    /* the fold is solid to here, then fades to the card's surface */
+  --card-fold-dur: 280ms;                   /* motion — proposed (expand / collapse) */
+  --card-fold-ease: cubic-bezier(.2, 0, 0, 1);
+}
+.card-fold { position: relative; }
+.card--expandable[data-fold="collapsed"] .card-fold,
+.card--expandable[data-fold="opening"] .card-fold,
+.card--expandable[data-fold="closing"] .card-fold { overflow: hidden; }
+.card--expandable[data-fold="collapsed"] .card-fold { max-height: var(--card-fold-max); }
+.card--expandable[data-fold="collapsed"] .card-fold,
+.card--expandable[data-fold="closing"] .card-fold {
+  -webkit-mask-image: linear-gradient(to bottom, #000 var(--card-fold-fade), transparent);
+          mask-image: linear-gradient(to bottom, #000 var(--card-fold-fade), transparent);   /* fades into any surface */
+}
+.card--expandable[data-fold="opening"] .card-fold,
+.card--expandable[data-fold="closing"] .card-fold { transition: max-height var(--card-fold-dur) var(--card-fold-ease); }
+/* the button — buttons atom Secondary · md · label + ic_caret-down-outline (icons atom), 16 under the fold; only while it folds */
+.card-fold-toggle { margin-top: 16px; }                                                 /* spacing.inset.xl */
+.card-fold-toggle > svg { transition: transform 200ms ease; }
+.card-fold-toggle[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.card--expandable:not([data-fold]) .card-fold-toggle,
+.card--expandable[data-fold="none"] .card-fold-toggle,
+.card--expandable:not([data-fold]) [data-fold-meter],
+.card--expandable[data-fold="none"] [data-fold-meter] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .card--expandable { --card-fold-dur: 0ms; }
+  .card-fold-toggle > svg { transition: none; }
+}
+</style>
+<!-- ▲ COMPONENT · card-container -->
+<!-- ▼ COMPONENT · company-card v1.2.3 · verbatim copy of App-components/cards/company-card/company-card.css — do not edit here -->
+<style data-component="company-card">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · COMPANY CARD  (app component · App-login · cards/)    v1.2.3
+   One card for a company: logo · name (+ verified, right after the last word) · about · social profiles · facts (Founded · Employees …) · website.
+   Every part but the name is optional — leave one out and the card closes up. Rendered by company-card.js
+   (ShineCompanyCard.html). First used on the JD page (App-login/JD Page/jd-page.html), from jd-page3.html's company card.
+
+     ┌────────────────────────────────────────┐   .card.ccard — the shared card container (surface, edge, shadow,
+     │ ┌────┐                                  │                 22 inside, corners 16): nothing drawn here
+     │ │logo│  First Advantage ✓               │   .ccard-head · .ccard-logo · .ccard-name · .ccard-verified
+     │ └────┘                                  │
+     │ Background screening & identity …       │   .ccard-about
+     │ (in) (X) (▶)                            │   .ccard-socials — buttons atom · Muted · sm · icon · icon-lg (links)
+     │ ──────────────────────────────────────  │
+     │ FOUNDED          EMPLOYEES              │   .ccard-facts — dt Eyebrow / sm · dd Heading / md
+     │ 2003             1,001–5,000            │
+     │ [ Visit Website ↗ ]                     │   .ccard-site — buttons atom · Secondary · sm (+ trailing icon)
+     └────────────────────────────────────────┘
+
+   Needs, loaded before it: atoms/buttons/buttons.css · cards/card-container/card-container.css.
+   Icons: verified = ic_check-circle-solid, website = ic_arrow-up-right-outline (icons atom). Social marks are the networks' own logos
+   (brand marks, not app icons — as on the share sheet). Light only today; the dark column is in place for later.
+   ▶ BEFORE CHANGING IT: read README.md here and cards/card-container/README.md. Semantic tokens only.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.ccard {
+  /* COLOUR — DESIGN-SYSTEM.md §2.2 */
+  --cc-ink: #0D1117;                        /* content.neutral.base */
+  --cc-muted: #344054;                      /* content.neutral.muted */
+  --cc-faded: #667085;                      /* content.neutral.faded */
+  --cc-brand: #0B3FCC;                      /* content.neutral.brand — logo mark on its tile */
+  --cc-brand-subtle: #EBF0FF;               /* surface.brand.brand-subtle — logo tile (a company's own mark) */
+  --cc-positive: #027A48;                   /* content.status.positive — verified */
+  --cc-on-dark: #FFFFFF;                    /* content.on-fill-dark.base — initials */
+  --cc-on-light: #0D1117;                   /* content.on-fill-light.base */
+  --cc-line-subtle: #EEF1F5;                /* stroke.neutral.muted — the separator (A.11 inside cards) */
+  --cc-line: #E4E7EC;                       /* stroke.neutral.base — the edge of a white logo tile */
+  --cc-mark-tile: #FFFFFF;                  /* surface.neutral.raised — a company's colour logo sits on white (both themes) */
+  --cc-av-violet: #6F46E0; --cc-av-pink: #BE185D; --cc-av-aqua: #0F766A;   /* surface.decorative.*-intense — initials tiles */
+  --cc-av-cyan: #0E7490; --cc-av-lime: #C4FF38; --cc-av-ey: #FFE419;          /* (the job card's logo colours, same hash) */
+  /* SPACE · SIZE — §2.3 / §2.4 */
+  --cc-logo: 48px;                          /* size.control.lg — the logo tile */
+  --cc-radius-logo: 12px;                   /* size.radius.lg */
+  --cc-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;   /* typeface.family.brand */
+  font-family: var(--cc-font); color: var(--cc-ink); -webkit-font-smoothing: antialiased;
+}
+[data-theme="dark"] .ccard {
+  --cc-ink: #F7F9FB; --cc-muted: #C8CED7; --cc-faded: #98A2B3; --cc-brand: #7EA3FF; --cc-brand-subtle: #06184F;
+  --cc-positive: #34D77F; --cc-line-subtle: #344054; --cc-line: #475467;
+}
+.ccard *, .ccard *::before, .ccard *::after { box-sizing: border-box; }
+.ccard svg { display: block; flex: none; }
+
+/* brand wash (v1.2.0, user; colour only since v1.2.1): `brand` set → the logo's primary colour flows from the top-right
+   corner into white. FOR REVIEW — the one place a card paints over the container's surface (card-container rule: a
+   card draws no background); the edge, shadow, inset and corners stay the container's. */
+.card.ccard--tint {
+  background-color: var(--card-surface);
+  background-image: radial-gradient(140% 90% at 100% 0%,
+    color-mix(in srgb, var(--cc-tint) 16%, var(--card-surface)) 0%,
+    color-mix(in srgb, var(--cc-tint) 7%, var(--card-surface)) 30%,
+    color-mix(in srgb, var(--cc-tint) 2%, var(--card-surface)) 52%,
+    var(--card-surface) 72%);
+}
+
+/* head — logo tile + name (+ verified) */
+.ccard-head { display: flex; align-items: center; gap: 14px; min-width: 0; }                                   /* spacing.stack.lg */
+.ccard-logo {
+  flex: none; display: grid; place-items: center; overflow: hidden; width: var(--cc-logo); height: var(--cc-logo); border-radius: var(--cc-radius-logo);
+  background: var(--cc-brand-subtle); color: var(--cc-brand);
+  font: 700 14px/14px var(--cc-font); text-transform: uppercase;                                                 /* Label / lg bold — initials */
+}
+.ccard-logo svg { width: 28px; height: 28px; }
+.ccard-logo img { width: 100%; height: 100%; object-fit: cover; }
+/* the company's own colour logo (v1.1.0): white tile, 1 px edge, the mark contained 10 inside */
+.ccard-logo--mark { padding: 10px; background: var(--cc-mark-tile); box-shadow: inset 0 0 0 1px var(--cc-line); }
+.ccard-logo--mark img { object-fit: contain; }
+.ccard-logo--violet { background: var(--cc-av-violet); color: var(--cc-on-dark); }
+.ccard-logo--pink   { background: var(--cc-av-pink);   color: var(--cc-on-dark); }
+.ccard-logo--aqua   { background: var(--cc-av-aqua);   color: var(--cc-on-dark); }
+.ccard-logo--cyan   { background: var(--cc-av-cyan);   color: var(--cc-on-dark); }
+.ccard-logo--lime   { background: var(--cc-av-lime);   color: var(--cc-on-light); }
+.ccard-logo--ey     { background: var(--cc-av-ey);     color: var(--cc-on-light); }
+/* name + ✓ (v1.2.3): text flow, not a flex row — the tick follows the last word on whichever line it ends, 6 after it,
+   centred on that line exactly as on a one-line name (was: a flex column of its own, so a two-line name pushed the tick
+   to the card's edge, midway between the lines) */
+.ccard-name { display: block; flex: 0 1 auto; min-width: 0; margin: 0; font: 700 18px/22px var(--cc-font); letter-spacing: -.2px; }   /* Heading / md bold */
+.ccard-name-text { overflow-wrap: anywhere; }
+.ccard-name-end { white-space: nowrap; }                                                                         /* last word + ✓ never part */
+.ccard-verified { display: inline-block; margin-left: 6px; vertical-align: -3px; color: var(--cc-positive); }  /* spacing.inline.sm · centred on the line */
+.ccard-verified svg { width: 16px; height: 16px; }                                                              /* size.icon.md — icons atom: check-circle */
+
+/* about */
+.ccard-about { margin: 16px 0 0; font: 500 14px/20px var(--cc-font); color: var(--cc-muted); }                   /* Body / md medium · inset.xl */
+
+/* social profiles — buttons atom Muted · sm · icon-only · icon-lg (links): 40 with the mark at 20, so 10 round it
+   (v1.1.0, user: less padding round the marks); 8 apart */
+.ccard-socials { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }                                  /* inline.md · inset.xl */
+
+/* facts — label over value, two columns, under a separator */
+.ccard-facts {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0 0; padding-top: 20px;              /* stack.xl */
+  border-top: 1px solid var(--cc-line-subtle);
+}
+.ccard-facts > div { min-width: 0; }
+.ccard-facts dt { margin: 0; font: 700 10px/10px var(--cc-font); letter-spacing: 1px; text-transform: uppercase; color: var(--cc-faded); }   /* Eyebrow / sm */
+.ccard-facts dd { margin: 8px 0 0; font: 700 18px/22px var(--cc-font); letter-spacing: -.2px; overflow-wrap: anywhere; }                    /* Heading / md bold · stack.xs */
+
+/* website — buttons atom Secondary · sm + trailing arrow-up-right (v1.1.0: a real button, was Link · flush); 20 under the facts */
+.ccard-site { margin-top: 20px; }                                                                              /* stack.xl */
+.ccard > :first-child { margin-top: 0; }
+</style>
+<!-- ▲ COMPONENT · company-card -->
+<!-- ▼ PAGE · layout (page-local) -->
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: #FAF9F6; -webkit-text-size-adjust: 100%; }                   /* surface.neutral.base */
+@media (min-width: 431px) { html, body { background: #EEF1F5; } }                                  /* around the phone column */
+.ip-page { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 430px; height: 100vh; height: 100dvh; margin: 0 auto;
+  background: #FAF9F6; color: #0D1117; font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden; }
+.ip-page > .stp { flex: none; }
+.ip-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: 8px 24px calc(40px + env(safe-area-inset-bottom, 0px)); scroll-behavior: smooth; }       /* the 24 gutter */
+.ip-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ip-eyebrow { margin: 0 0 12px; font-weight: 700; font-size: 12px; line-height: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: #667085; }   /* Eyebrow / md */
+.ip-h2 { margin: 0; font: 700 18px/24px "Plus Jakarta Sans", sans-serif; letter-spacing: -0.2px; text-wrap: balance; }   /* Heading / md */
+.ip-h3 { margin: 0; font: 700 16px/22px "Plus Jakarta Sans", sans-serif; text-wrap: balance; }                           /* Heading / sm */
+.ip-p, .ip-li { font: 500 14px/22px "Plus Jakarta Sans", sans-serif; color: #344054; }                                   /* Body / md · muted */
+.ip-p { margin: 8px 0 0; }
+.ip-ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.ip-small { font: 500 12px/18px "Plus Jakarta Sans", sans-serif; color: #667085; }                                       /* Body / sm · faded */
+.ip-stack { display: flex; flex-direction: column; gap: 12px; }
+.ip-sections { display: flex; flex-direction: column; gap: 32px; }
+.btn svg { flex: none; }
+/* accordion — page-local (no accordion component yet): a question per card, one answer open at a time */
+.ip-acc { padding: 0; overflow: hidden; }
+.ip-acc-q { display: flex; align-items: flex-start; gap: 12px; width: 100%; margin: 0; padding: 18px 22px; border: 0; background: none; cursor: pointer;
+  font: 600 14px/20px "Plus Jakarta Sans", sans-serif; color: #0D1117; text-align: left; -webkit-tap-highlight-color: transparent; }
+.ip-acc-q span { flex: 1; min-width: 0; }
+.ip-acc-q svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: #667085; transition: transform 200ms ease; }
+.ip-acc-q[aria-expanded="true"] svg { transform: rotate(180deg); }
+.ip-acc-q:focus-visible { outline: 2px solid #1A56FF; outline-offset: -2px; border-radius: 16px; }
+.ip-acc-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 220ms ease; }
+.ip-acc-a > div { overflow: hidden; }
+.ip-acc-a > div > div { padding: 0 22px 20px; }
+.ip-acc.is-open .ip-acc-a { grid-template-rows: 1fr; }
+.ip-acc-a .ip-p:first-child, .ip-acc-a .ip-ul:first-child { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .ip-acc-a, .ip-acc-q svg, .ip-scroll { transition: none; scroll-behavior: auto; } }
+.ip-story { display: flex; flex-direction: column; gap: 28px; margin-top: 28px; }
+</style>
+<!-- ▲ PAGE · layout -->
+<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shine Login"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-startup-image" href="icons/launch-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js")})</script>
+</head>
+<body>
+<main class="ip-page"><header class="stp stp--title" data-shine-topbar data-stp-scroll="#ipScroll"><div class="stp-row"><button class="btn btn--muted btn--sm btn--icon btn--icon-lg btn--pill stp-back" type="button" aria-label="Back to Company" data-ip="back"><svg aria-hidden="true" focusable="false" data-icon="ic_arrow-left-outline" viewBox="0 0 20 20" fill="none"><path d="M8.28818 4C8.06711 4 7.85504 4.08781 7.69869 4.24414L2.24414 9.69869C2.16676 9.77603 2.1058 9.86783 2.06392 9.96857C2.02209 10.0696 2 10.1786 2 10.2882C2.00002 10.3976 2.0213 10.506 2.06303 10.6069C2.1049 10.7077 2.16655 10.8002 2.24414 10.8777L7.69869 16.3322C7.85507 16.4885 8.06724 16.5763 8.28818 16.5763C8.50916 16.5763 8.7213 16.4885 8.87766 16.3322C9.03392 16.176 9.12171 15.9637 9.1218 15.7427C9.1218 15.5217 9.03387 15.3095 8.87766 15.1532L4.84624 11.1218H16.1664C16.3873 11.1218 16.5997 11.0337 16.7559 10.8777C16.9121 10.7214 17 10.5091 17 10.2882C17 10.0672 16.9121 9.85496 16.7559 9.69869C16.5996 9.54246 16.3873 9.45455 16.1664 9.45455H4.84535L8.87766 5.42312C9.03398 5.26679 9.1218 5.05473 9.1218 4.83363C9.1218 4.61252 9.03399 4.40046 8.87766 4.24414C8.72133 4.08782 8.50929 4 8.28818 4Z" fill="currentColor"/></svg></button><div class="stp-anchor"><h1 class="stp-title" id="ipTitle">About Shine.</h1></div></div></header><div class="ip-scroll" id="ipScroll"><div id="ipBrand"></div><div class="ip-story"><section><h2 class="ip-h2">Who we are</h2><p class="ip-p">Shine.com started in 2008 as part of HT Media, the group behind Hindustan Times and Mint. Since then it has grown into one of India’s leading job platforms, used by freshers and senior professionals alike.</p></section><section><h2 class="ip-h2">What we do</h2><p class="ip-p">We help you find the right job and get noticed by the right recruiters:</p><ul class="ip-ul"><li class="ip-li">Jobs matched to your profile and job preferences</li><li class="ip-li">Apply in a tap, and follow every application in one place</li><li class="ip-li">Recruiter invites when your profile fits a role</li><li class="ip-li">Resume tools and courses from Shine Learning</li></ul></section><section><h2 class="ip-h2">Our promise</h2><p class="ip-p">Shine is free for job seekers. We check recruiters before they can post jobs, we never ask you to pay for an interview or a job, and your data is used only to help you find work.</p></section></div></div></main>
+<!-- ▼ COMPONENT · top-app-bar v3.5.0 · verbatim copy of App-components/App bars/top-app-bar/top-app-bar.js — do not edit here -->
+<script data-component="top-app-bar">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · TOP APP BAR  (app component · App-login)              v3.5.0
+   Pair with top-app-bar.css. The menu button is part of this component (v2.3.0). Its buttons (menu, back,
+   Search Jobs, status) are the buttons atom (atoms/buttons, inlined before this component) — v3.0.0.
+
+   Markup — floating bar, light (Home):
+     <header class="stp stp--float" data-shine-topbar>
+       <div class="stp-row">
+         <button class="btn btn--muted btn--sm btn--icon btn--icon-lg btn--pill stp-menu" type="button" data-shine-menu data-page="home" aria-label="Menu">
+           <svg aria-hidden="true" focusable="false" data-icon="ic_hamburger-outline" viewBox="0 0 20 20" fill="none"><path d="M18 10.2381C18 10.5412 17.8796 10.8319 17.6653 11.0462C17.4509 11.2605 17.1602 11.381 16.8571 11.381H3.14286C2.83975 11.381 2.54906 11.2605 2.33474 11.0462C2.12041 10.8319 2 10.5412 2 10.2381C2 9.93499 2.12041 9.6443 2.33474 9.42997C2.54906 9.21565 2.83975 9.09524 3.14286 9.09524H16.8571C17.1602 9.09524 17.4509 9.21565 17.6653 9.42997C17.8796 9.6443 18 9.93499 18 10.2381ZM3.14286 6.28571H16.8571C17.1602 6.28571 17.4509 6.16531 17.6653 5.95098C17.8796 5.73665 18 5.44596 18 5.14286C18 4.83975 17.8796 4.54906 17.6653 4.33473C17.4509 4.12041 17.1602 4 16.8571 4H3.14286C2.83975 4 2.54906 4.12041 2.33474 4.33473C2.12041 4.54906 2 4.83975 2 5.14286C2 5.44596 2.12041 5.73665 2.33474 5.95098C2.54906 6.16531 2.83975 6.28571 3.14286 6.28571ZM16.8571 14.1905H3.14286C2.83975 14.1905 2.54906 14.3109 2.33474 14.5252C2.12041 14.7395 2 15.0302 2 15.3333C2 15.6364 2.12041 15.9271 2.33474 16.1415C2.54906 16.3558 2.83975 16.4762 3.14286 16.4762H16.8571C17.1602 16.4762 17.4509 16.3558 17.6653 16.1415C17.8796 15.9271 18 15.6364 18 15.3333C18 15.0302 17.8796 14.7395 17.6653 14.5252C17.4509 14.3109 17.1602 14.1905 16.8571 14.1905Z" fill="currentColor"/></svg>
+         </button>
+         <a class="stp-anchor stp-logo" href="#"><img src="…" alt="Shine.com"></a>
+         <div class="stp-end"><a class="btn btn--primary btn--accent btn--sm btn--pill stp-cta" href="#"><svg …search/>Search Jobs</a></div>
+       </div>
+     </header>
+   Markup — title (My Jobs, Docket):
+     <header class="stp stp--title" data-shine-topbar data-stp-scroll="#mjList">
+       <div class="stp-row">
+         <button class="btn btn--muted btn--sm btn--icon btn--icon-lg btn--pill stp-menu" type="button" data-shine-menu data-page="jobs" aria-label="Menu">…</button>
+         <button class="btn btn--muted btn--sm btn--icon btn--icon-lg btn--pill stp-back" type="button" aria-label="Back" hidden><svg aria-hidden="true" focusable="false" data-icon="ic_arrow-left-outline" viewBox="0 0 20 20" fill="none"><path d="M8.28818 4C8.06711 4 7.85504 4.08781 7.69869 4.24414L2.24414 9.69869C2.16676 9.77603 2.1058 9.86783 2.06392 9.96857C2.02209 10.0696 2 10.1786 2 10.2882C2.00002 10.3976 2.0213 10.506 2.06303 10.6069C2.1049 10.7077 2.16655 10.8002 2.24414 10.8777L7.69869 16.3322C7.85507 16.4885 8.06724 16.5763 8.28818 16.5763C8.50916 16.5763 8.7213 16.4885 8.87766 16.3322C9.03392 16.176 9.12171 15.9637 9.1218 15.7427C9.1218 15.5217 9.03387 15.3095 8.87766 15.1532L4.84624 11.1218H16.1664C16.3873 11.1218 16.5997 11.0337 16.7559 10.8777C16.9121 10.7214 17 10.5091 17 10.2882C17 10.0672 16.9121 9.85496 16.7559 9.69869C16.5996 9.54246 16.3873 9.45455 16.1664 9.45455H4.84535L8.87766 5.42312C9.03398 5.26679 9.1218 5.05473 9.1218 4.83363C9.1218 4.61252 9.03399 4.40046 8.87766 4.24414C8.72133 4.08782 8.50929 4 8.28818 4Z" fill="currentColor"/></svg></button>
+         <div class="stp-anchor"><h1 class="stp-title">My Jobs.</h1></div>
+       </div>
+       <div class="stp-below">…segment control…</div>
+     </header>
+   Markup — floating bar, dark (Me tab): the same pill, floating over the page's dark hero
+     <header class="stp stp--float stp--dark" data-shine-topbar data-stp-over="#hero">
+       <div class="stp-row">
+         <button class="stp-avatar" type="button" data-name="Rakesh Mallick" aria-label="Profile photo"></button>
+         <div class="stp-end"><button class="btn btn--muted btn--sm btn--pill btn--on-dark stp-status" type="button" aria-haspopup="dialog" aria-expanded="false">Actively Looking<svg aria-hidden="true" focusable="false" data-icon="ic_caret-down-outline" viewBox="0 0 20 20" fill="none"><path d="M16.0006 5.95728C16.2657 5.95733 16.5198 6.0625 16.7073 6.24999C16.8947 6.43747 16.9999 6.69157 17 6.95673C17 7.22196 16.8948 7.47688 16.7073 7.66443L16.6957 7.67598H16.6938L10.7067 13.664C10.614 13.757 10.5036 13.8313 10.3823 13.8816C10.2609 13.9321 10.1305 13.9577 9.99904 13.9577C9.86783 13.9577 9.73799 13.9319 9.61678 13.8816C9.49536 13.8313 9.38504 13.757 9.2923 13.664L3.29271 7.66443C3.10524 7.47689 3 7.22285 3 6.95769C3.00001 6.69251 3.10523 6.43848 3.29271 6.25095C3.4802 6.06345 3.7343 5.95734 3.99945 5.95728C4.26469 5.95728 4.5196 6.06339 4.70715 6.25095L9.99904 11.5428L15.2928 6.24999C15.4804 6.06243 15.7353 5.95728 16.0006 5.95728Z" fill="currentColor"/></svg></button></div>
+       </div>
+     </header>
+
+   data-stp-scroll   the element whose scroll drives the bar (default: the page).
+                     It may come later in the page than the bar — the script
+                     waits for it (DOMContentLoaded) before listening.
+   data-stp-over     dark floating bar: the dark section it floats over (selector).
+                     While that section is under the pill the bar keeps its
+                     faint on-dark look; once it has scrolled away the bar gets
+                     .is-lifted and is the light pill (as on Home) until the
+                     section comes back. Without it, .is-lifted follows
+                     .is-scrolled. iPhone: while the section touches the top
+                     edge <html> gets .stp-top-dark (page background = the
+                     section's top colour), so the status bar matches it.
+   .stp-avatar[data-name]  an empty avatar shows the name's initials (A.08:
+                     1–2 letters); an <img> inside it is the photo.
+   .stp-byline (v3.1.0)  floating bar end item — who a detail screen is from:
+                     <button class="stp-byline" type="button" data-kind="company|recruiter|consultancy"
+                             aria-label="Posted by Postman, company">
+                       <span class="stp-byline-text"><span class="stp-byline-eyebrow">Posted by</span>
+                         <span class="stp-byline-name">Postman</span></span>
+                     </button>
+                     Text only (v3.1.1). The page handles the tap.
+   data-stp-hide     title bar only, with data-stp-scroll + a slot below
+                     (v1.1.0): the menu row (menu + title) gets out of the way
+                     while the list is read; the slot below stays pinned.
+                     The header then floats over the list (the script pads the
+                     list by the header's height), so the cards gain the space.
+                     Its parent must be a positioned box that holds the list,
+                     and the header must not sit inside the list itself —
+                     otherwise the bar stays the plain sticky header.
+   data-stp-hide-delay  optional, ms: also tuck the row again after the list
+                     has been still this long mid-list. Default 0 = off (the
+                     row stays until the person scrolls down again).
+   Hide rules (v1.1.0):
+     · down 8 px → the row follows the finger out (1:1); up 24 px → it follows
+       back in; a quick upward flick (> 1.1 px/ms) brings it straight back;
+       letting go part-way settles it fully open or closed (nearest end)
+     · near the top the row is never more hidden than the list is scrolled;
+       with the 1st card's middle below the bar it is "at rest"
+     · only the person's own scrolling counts (a finger that moved, wheel /
+       trackpad, scroll keys and the momentum after them) — the list moving by
+       itself (a card removed, a re-render, scrollTo from code) is ignored
+     · it comes back on: a segment change in the slot, a sub-view opening or
+       closing (.stp-back shown / hidden), keyboard focus inside the bar;
+       touching the bar holds it. Re-tapping the current tab does nothing
+       (v1.1.1)
+     · nothing hides when the slot below is hidden (sub-views) — the back
+       button stays in reach
+   Platform: sets <html data-platform="ios|android"> once (iPhone / iPad →
+   ios, anything else → android) unless the page already set it.
+   Menu (.stp-menu, v2.3.0): a tap fires `shine:menu` on document, detail { button, page } (page = data-page).
+     The menu itself isn't built yet — pages show a placeholder on that event.
+   Title bar over a dark section (v3.3.0): <header class="stp stp--title stp--over" data-shine-topbar data-stp-over="#hero">
+     with .stp-back (start it with .btn--on-dark) + .stp-anchor > .stp-title (aria-hidden="true" in the markup). Over
+     the section only the back button shows; once the section has scrolled away under the row the bar gets .is-past
+     (the title bar appears, the title is announced, the back button loses .btn--on-dark); iPhone: html.stp-top-dark
+     while the section is under the bar; theme-color follows.
+   Dark bar (v3.0.0): its buttons carry .btn--on-dark (atom: white pill) while the bar is over its dark section;
+     the script takes it off while the bar is lifted (the light pill) and puts it back when the section returns.
+     Start them with .btn--on-dark in the markup (the bar starts over the section — no flash).
+   Behaviour: .is-scrolled when the content is scrolled; --stp-p runs
+   0 → 1 over the first 40 px (fades the iPhone scroll-edge hairline in).
+   Hiding bars also get .stp--hides, .is-tucked (row fully away) and fire
+   `shine:topbar` on the header: detail { state: 'rest'|'shown'|'hidden' }.
+   API: ShineTopBar.mount(el) · ShineTopBar.update() · ShineTopBar.reveal()
+        · ShineTopBar.initials(name) · ShineTopBar.version
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+  if (global.ShineTopBar) return;
+  var doc = global.document, html = doc.documentElement, RANGE = 40, bars = [];
+
+  if (!html.getAttribute('data-platform')) {
+    var ua = global.navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in doc);
+    html.setAttribute('data-platform', ios ? 'ios' : 'android');
+  }
+
+  function target(el) {
+    var sel = el.getAttribute('data-stp-scroll');
+    if (!sel) return global;
+    return el.ownerDocument.querySelector(sel);           // null until it is parsed
+  }
+  function y(t) { return t === global ? (global.scrollY || doc.documentElement.scrollTop || 0) : t.scrollTop; }
+  function paint(el) {
+    var v = Math.max(0, y(el.__stpT));
+    el.classList.toggle('is-scrolled', v > 0);
+    el.style.setProperty('--stp-p', Math.min(1, v / RANGE).toFixed(3));
+    if (el.classList.contains('stp--float') && !el.classList.contains('stp--dark') && strip()) tone('base');
+    if (el.classList.contains('stp--dark')) {             // dark floating bar: lifts once its dark section has left
+      var over = el.getAttribute('data-stp-over'), sec = over && doc.querySelector(over), row = el.querySelector('.stp-row');
+      var sr = sec && sec.getBoundingClientRect();
+      var lifted = sr && row ? sr.bottom <= row.getBoundingClientRect().bottom : v > 0;
+      el.classList.toggle('is-lifted', lifted);
+      if (el.__stpLifted !== lifted) {                    // buttons (atom): white on the dark pill, plain on the light one
+        el.__stpLifted = lifted;
+        el.querySelectorAll('.stp-row .btn').forEach(function (b) { b.classList.toggle('btn--on-dark', !lifted); });
+      }
+      // v3.0.4: status bar = the pill's tone — dark while the bar is over its section, light from the frame it lifts.
+      // The strip decides it (iPhone + Android app); the body background (iPhone overscroll) and theme-color follow.
+      var dark = !lifted;
+      if (strip()) tone(dark ? 'dark' : 'base');
+      if (html.getAttribute('data-platform') === 'ios') html.classList.toggle('stp-top-dark', dark);
+      var tc = doc.querySelector('meta[name="theme-color"]');
+      if (tc) { if (!tc.__stpBase) tc.__stpBase = tc.getAttribute('content'); tc.setAttribute('content', dark ? tc.__stpBase : '#FAF9F6'); }   /* surface.neutral.base */
+    }
+    if (el.classList.contains('stp--over')) {              // v3.3.0 · title bar over a dark section: appears once it has left
+      var o2 = el.getAttribute('data-stp-over'), s2 = o2 && doc.querySelector(o2), r2 = el.querySelector('.stp-row');
+      var b2 = s2 && s2.getBoundingClientRect();
+      var past = b2 && r2 ? b2.bottom <= r2.getBoundingClientRect().bottom : v > 0;
+      el.classList.toggle('is-past', past);
+      if (el.__stpPast !== past) {
+        el.__stpPast = past;
+        el.querySelectorAll('.stp-row .btn').forEach(function (b) { b.classList.toggle('btn--on-dark', !past); });
+        var an = el.querySelector('.stp-anchor'); if (an) an.setAttribute('aria-hidden', past ? 'false' : 'true');
+        if (html.getAttribute('data-platform') === 'ios') html.classList.toggle('stp-top-dark', !past);
+        var tc2 = doc.querySelector('meta[name="theme-color"]');
+        if (tc2) { if (!tc2.__stpBase) tc2.__stpBase = tc2.getAttribute('content'); tc2.setAttribute('content', past ? '#FAF9F6' : tc2.__stpBase); }   /* surface.neutral.base */
+      }
+    }
+  }
+  // v3.0.3/4: the status-bar strip — one per page, made for the first floating bar (top-app-bar.css .stp-strip)
+  var stripEl = null;
+  function strip() {
+    if (stripEl) return stripEl;
+    if (!doc.body || !doc.querySelector('.stp--float[data-shine-topbar]')) return null;
+    stripEl = doc.createElement('div'); stripEl.className = 'stp-strip'; stripEl.setAttribute('aria-hidden', 'true');
+    doc.body.appendChild(stripEl); return stripEl;
+  }
+  function tone(t) {                                        // instant; tells the Android shell the same frame (native.js)
+    if (!stripEl || stripEl.getAttribute('data-tone') === t) return;
+    stripEl.setAttribute('data-tone', t);
+    try { doc.dispatchEvent(new CustomEvent('shine:statusbar', { detail: { tone: t, color: t === 'dark' ? '#161B22' : '#FAF9F6' } })); } catch (e) {}
+  }
+  function initials(name) {                                 // A.08: first letters of the first and last word, 1–2
+    var w = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!w.length) return '';
+    return (w[0].charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase();
+  }
+  function avatars(el) {
+    el.querySelectorAll('.stp-avatar[data-name]').forEach(function (a) {
+      if (a.querySelector('img:not([hidden])') || a.textContent.trim()) return;
+      a.appendChild(doc.createTextNode(initials(a.getAttribute('data-name'))));
+    });
+  }
+  function listen(el) {
+    var t = target(el);
+    if (!t) {                                              // scroller not parsed yet
+      if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { listen(el); }, { once: true });
+      else { el.__stpT = global; listen2(el); }
+      return;
+    }
+    el.__stpT = t; listen2(el);
+  }
+  function listen2(el) {
+    var raf = 0;
+    el.__stpT.addEventListener('scroll', function () {
+      if (raf) return;
+      raf = global.requestAnimationFrame(function () { raf = 0; paint(el); });
+    }, { passive: true });
+    paint(el);
+    if (el.hasAttribute('data-stp-hide') && el.__stpT !== global) hider(el, el.__stpT);
+  }
+
+  /* ── Hide on scroll (v1.1.0) ─────────────────────────────────────── */
+  var DOWN = 8, UP = 24, FLICK = 1.1, SETTLE = 140;          // px · px · px/ms (over the last ≥ 32 ms, ≥ 12 px) · ms after the last scroll
+  var reduce = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function hider(el, sc) {
+    var row = el.querySelector('.stp-row'), below = el.querySelector('.stp-below'), box = el.parentNode;
+    if (!row || !below || !box || sc.contains(el) || global.getComputedStyle(box).position === 'static') return;   // needs: a slot, the header outside the list, a positioned parent
+    var delay = Math.max(0, parseInt(el.getAttribute('data-stp-hide-delay'), 10) || 0);
+    var tuck = 0, off = 0, lastY = sc.scrollTop, acc = 0, trail = [], state = '';
+    var touching = false, moved = false, userUntil = 0, settleT = 0, timer = 0, hold = false;
+    function now() { return global.performance && performance.now ? performance.now() : Date.now(); }
+
+    function measure() {                                     // header height → list padding; how far the row tucks
+      var safe = parseFloat(global.getComputedStyle(el).paddingTop) || 0;
+      tuck = below.offsetParent && !below.hidden ? Math.max(0, below.offsetTop - safe - 8) : 0;   // slot ends 8 under the top edge (spacing.inset.md)
+      sc.style.paddingTop = el.offsetHeight + 'px';
+      sc.style.scrollPaddingTop = el.offsetHeight + 'px';
+      if (off > tuck) off = tuck;
+      paint2(false);
+    }
+    function paint2(animate) {                               // off: 0 = row fully shown … tuck = fully away
+      el.classList.toggle('stp-anim', !!animate && !reduce.matches);
+      el.style.transform = off > 0 ? 'translateY(' + (-off).toFixed(1) + 'px)' : '';
+      row.style.opacity = off > 0 && tuck ? Math.max(0, 1 - off / tuck * 1.6).toFixed(3) : '';
+      el.classList.toggle('is-tucked', tuck > 0 && off >= tuck - 0.5);
+    }
+    function atFirstCard() {                                 // the 1st item's middle is still below the bar at rest
+      var item = sc.querySelector('[data-stp-item], .jcard');   // job cards, or anything the page marks as a list item
+      if (!item || !item.offsetParent) return true;
+      var r = item.getBoundingClientRect();
+      return r.top + r.height / 2 > sc.getBoundingClientRect().top + el.offsetHeight;
+    }
+    function setState(s) {
+      if (s !== 'shown') { global.clearTimeout(timer); timer = 0; }
+      if (s === state) return; state = s;
+      try { el.dispatchEvent(new CustomEvent('shine:topbar', { detail: { state: s } })); } catch (e) {}
+    }
+    function to(target, s) { off = target; paint2(true); setState(s); }
+    function show() { to(0, sc.scrollTop <= 0 || atFirstCard() ? 'rest' : 'shown'); arm(); }
+    function hide() { to(tuck, 'hidden'); }
+    function arm() {                                         // optional: tuck again after the list has been still
+      global.clearTimeout(timer); timer = 0;
+      if (!delay || state !== 'shown' || hold || touching) return;
+      timer = global.setTimeout(function () {
+        timer = 0;
+        if (hold || touching || el.contains(doc.activeElement)) return arm();
+        if (atFirstCard()) setState('rest'); else hide();
+      }, delay);
+    }
+
+    // only the person's own scrolling moves the bar
+    function bump(ms) { userUntil = Math.max(userUntil, now() + ms); }
+    sc.addEventListener('touchstart', function () { touching = true; moved = false; global.clearTimeout(timer); timer = 0; }, { passive: true });
+    sc.addEventListener('touchmove', function () { moved = true; bump(200); }, { passive: true });
+    global.addEventListener('touchend', function () { if (!touching) return; touching = false; if (moved) bump(200); settleSoon(); }, { passive: true });
+    global.addEventListener('touchcancel', function () { if (!touching) return; touching = false; settleSoon(); }, { passive: true });
+    sc.addEventListener('wheel', function () { bump(220); }, { passive: true });
+    global.addEventListener('keydown', function (e) { if (/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key)) bump(700); });
+    function userScrolling() { return (touching && moved) || now() < userUntil; }
+
+    function onScroll() {
+      var y = sc.scrollTop, max = sc.scrollHeight - sc.clientHeight, t = now();
+      var dy = y - lastY; lastY = y;
+      if (y <= 0) { acc = 0; if (off > 0) to(0, 'rest'); else setState('rest'); return; }
+      if (!userScrolling() || !tuck) return;
+      bump(SETTLE);                                          // momentum keeps counting as theirs
+      if (dy === 0 || y > max || (y >= max && dy < 0)) return;   // rubber-band at the bottom
+      trail.push([t, y]); while (trail.length > 2 && t - trail[1][0] >= 32) trail.shift();   // speed over a short window,
+      var span = t - trail[0][0], vel = span >= 32 ? (y - trail[0][1]) / span : 0;              // not one event's jump
+      if ((dy > 0) !== (acc > 0)) acc = 0;
+      acc += dy;
+      global.clearTimeout(timer); timer = 0;
+      var next = off;
+      if (dy > 0) { if (off > 0.5 || acc > DOWN) next = Math.min(tuck, off + dy); }
+      else if (off < tuck - 0.5) next = Math.max(0, off + dy);             // on its way back: keep following
+      else if (vel < -FLICK && acc < -12) { acc = 0; show(); return settleSoon(); }   // quick flick: straight back
+      else if (acc < -UP) next = Math.max(0, off + dy);                     // past 24 px: start following
+      next = Math.min(next, y);                              // near the top: never more hidden than scrolled
+      if (next !== off) { off = next; paint2(false); }
+      if (off >= tuck - 0.5) setState('hidden');
+      else if (off <= 0.5) setState(atFirstCard() ? 'rest' : 'shown');
+      settleSoon();
+    }
+    function settleSoon() { global.clearTimeout(settleT); settleT = global.setTimeout(settle, SETTLE); }
+    function settle() {                                      // let go: snap to the nearer end
+      if (touching) return settleSoon();
+      if (off > 0.5 && off < tuck - 0.5) { if (off > tuck / 2 && sc.scrollTop >= tuck) hide(); else show(); }
+      else if (off <= 0.5) { off = 0; paint2(false); setState(sc.scrollTop <= 0 || atFirstCard() ? 'rest' : 'shown'); arm(); }
+    }
+    function reveal() { acc = 0; if (off > 0) show(); else if (state === 'shown') arm(); }
+
+    sc.addEventListener('scroll', onScroll, { passive: true });
+    el.addEventListener('pointerdown', function () { hold = true; global.clearTimeout(timer); timer = 0; });
+    global.addEventListener('pointerup', function () { if (hold) { hold = false; arm(); } });
+    global.addEventListener('pointercancel', function () { if (hold) { hold = false; arm(); } });
+    el.addEventListener('focusin', reveal);
+    el.addEventListener('shine:segment', function () { acc = 0; to(0, 'rest'); });            // a new list starts at the top
+    el.addEventListener('shine:segment-reselect', reveal);
+    var back = el.querySelector('.stp-back');
+    if (back && global.MutationObserver) new MutationObserver(function () { acc = 0; to(0, sc.scrollTop <= 0 || atFirstCard() ? 'rest' : 'shown'); global.requestAnimationFrame(measure); })
+      .observe(back, { attributes: true, attributeFilter: ['hidden'] });
+    if (global.ResizeObserver) new ResizeObserver(function () { measure(); }).observe(el);
+    else global.addEventListener('resize', measure);
+    el.classList.add('stp--hides');
+    measure(); setState('rest');
+    el.__stpReveal = reveal;
+  }
+  function mount(el) {
+    if (!el || el.__stp || /^(STYLE|SCRIPT)$/.test(el.tagName)) return el;
+    el.__stp = true; bars.push(el);
+    avatars(el);
+    listen(el);
+    if (el.classList.contains('stp--dark') || el.classList.contains('stp--over')) {   // its dark section usually comes after the bar in the page:
+      var again = function () { if (el.__stpT) paint(el); };   // repaint once it exists (first frame at the top: dark status bar on iPhone)
+      if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', again, { once: true });
+      global.addEventListener('load', again); global.addEventListener('pageshow', again); global.addEventListener('resize', again);
+      // v3.0.1: paint once more after the scroll has come to rest (momentum + the top bounce end without a last
+      // scroll event on some phones) — scrollend where there is one, and a few frames after the finger lifts
+      var t = el.__stpT === global || !el.__stpT ? global : el.__stpT, settle = [];
+      t.addEventListener('scrollend', again, { passive: true });
+      global.addEventListener('touchend', function () { settle.forEach(global.clearTimeout); settle = [120, 360, 700, 1200].map(function (ms) { return global.setTimeout(again, ms); }); }, { passive: true });
+      doc.addEventListener('visibilitychange', function () { if (!doc.hidden) again(); });
+    }
+    return el;
+  }
+  function init() { doc.querySelectorAll('[data-shine-topbar]:not(style):not(script)').forEach(mount); }
+  // menu (v2.3.0 — was the menu-button component): any [data-shine-menu] fires shine:menu on document
+  doc.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-shine-menu]');
+    if (!b || /^(STYLE|SCRIPT)$/.test(b.tagName)) return;
+    e.preventDefault();
+    doc.dispatchEvent(new CustomEvent('shine:menu', { detail: { button: b, page: b.getAttribute('data-page') || '' } }));
+  });
+  global.ShineTopBar = {
+    version: '3.5.0', mount: mount, initials: initials,
+    update: function () { bars.forEach(function (b) { if (b.__stpT) paint(b); }); },
+    reveal: function () { bars.forEach(function (b) { if (b.__stpReveal) b.__stpReveal(); }); }   // bring a tucked row back
+  };
+  init();
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init);
+})(window);
+</script>
+<!-- ▲ COMPONENT · top-app-bar -->
+<!-- ▼ COMPONENT · company-card v1.2.3 · verbatim copy of App-components/cards/company-card/company-card.js — do not edit here -->
+<script data-component="company-card">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · COMPANY CARD  (app component · App-login · cards/)    v1.2.3
+   Pair with company-card.css (and, before it, atoms/buttons/buttons.css and cards/card-container/card-container.css).
+
+   ShineCompanyCard.html(company) → markup for one card
+   Event 'shine:companycard' bubbles from the card when a link in it is tapped,
+         detail { action: 'social' | 'website', kind, href, id, card, link } — cancelable: cancel it and the link
+         doesn't open (the page shows its own screen, or a placeholder).
+
+   company = {
+     id, name,                                          // required
+     logo?: { src } | { svg } | { img } | { text, color? },   // src: the company's own colour logo (url / data: URI) on a white tile (v1.1.0);
+                                                        // svg: a one-colour mark on the brand tile; img: a photo that fills the tile;
+                                                        // text: initials on a decorative colour (hash of the name, as the job card)
+     brand?: '#FF6C37',                                 // the logo's primary colour (v1.2.0): a soft wash of it flows from the
+                                                        // top-right corner into white (colour only — no logo, v1.2.1)
+     verified?: true,                                   // ✓ right after the name's last word, on any line (icons atom: check-circle)
+     about?: 'One or two lines',
+     socials?: [{ kind: 'facebook'|'linkedin'|'x'|'youtube'|'instagram', href }],
+     facts?: [[label, value], …],                       // Founded · Employees · Headquarters … (two columns)
+     website?: href,                                    // "Visit Website ↗"
+     level?: 2                                          // heading level of the name
+   }
+   Leave a part out and the card closes up: name only, name + about, … up to the full card (the JD page).
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+  if (global.ShineCompanyCard) return;
+  var AT = {
+    'ic_check-circle-solid': '<svg aria-hidden="true" focusable="false" data-icon="ic_check-circle-solid" viewBox="0 0 20 20" fill="none"><path d="M18 9.48516L17.8636 8.44631L17.7446 7.93559L17.5927 7.43401L17.1918 6.46656L16.9447 6.00435L16.3626 5.133L16.0303 4.72845L15.2889 3.98707L14.8844 3.65483L14.013 3.07271L13.5508 2.82558L12.5834 2.42469L12.0818 2.27275L11.0539 2.06865L10.0087 2L9.48516 2.01739L8.44631 2.15377L7.93559 2.27275L7.43401 2.42469L6.46656 2.82558L5.55952 3.35004L5.133 3.65483L4.72845 3.98707L3.98707 4.72845L3.65483 5.133L3.07271 6.00435L2.82558 6.46656L2.42469 7.43401L2.27275 7.93559L2.06865 8.96345L2 10.0087L2.01739 10.5322L2.15377 11.5711L2.27275 12.0818L2.42469 12.5834L2.82558 13.5508L3.35004 14.4579L3.65483 14.8844L3.98707 15.2889L4.72845 16.0303L5.55952 16.6674L6.00435 16.9447L6.46656 17.1918L7.43401 17.5927L8.44631 17.8636L8.96345 17.9487L9.48516 18H10.5322L11.5711 17.8636L12.0818 17.7446L13.073 17.4078L13.5508 17.1918L14.013 16.9447L14.8844 16.3626L15.2889 16.0303L16.0303 15.2889L16.6674 14.4579L16.9447 14.013L17.1918 13.5508L17.5927 12.5834L17.8636 11.5711L17.9487 11.0539L18.0174 10.0087L18 9.48516ZM8.41336 13.2149L5.85058 10.7016L5.72427 10.4059L5.70688 10.2458L5.76637 9.92998L5.84143 9.78628L6.06659 9.55746L6.36222 9.43115L6.68348 9.42841L6.98187 9.54831L7.10726 9.64899L8.85636 11.3633L13.0712 7.12923L13.3678 7.00475L13.689 7.00292L13.9865 7.12465L14.1119 7.22716L14.2922 7.49351L14.3398 7.64727L14.3416 7.96854L14.2949 8.12322L14.1174 8.3914L9.44946 13.1051L9.18494 13.2845L9.03118 13.3321L8.71083 13.3348L8.41336 13.2149Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>',
+    'ic_arrow-up-right-outline': '<svg aria-hidden="true" focusable="false" data-icon="ic_arrow-up-right-outline" viewBox="0 0 20 20" fill="none"><path d="M17 3.77775V13.8886C17 14.0948 16.9181 14.2927 16.7722 14.4385C16.6264 14.5844 16.4285 14.6663 16.2222 14.6663C16.016 14.6663 15.8181 14.5844 15.6723 14.4385C15.5264 14.2927 15.4445 14.0948 15.4445 13.8886V5.65506L4.32845 16.7721C4.18251 16.918 3.98458 17 3.77819 17C3.57179 17 3.37386 16.918 3.22793 16.7721C3.08199 16.6261 3 16.4282 3 16.2218C3 16.0154 3.08199 15.8175 3.22793 15.6716L14.3449 4.55551H6.11145C5.90518 4.55551 5.70735 4.47356 5.56149 4.32771C5.41564 4.18185 5.33369 3.98403 5.33369 3.77775C5.33369 3.57148 5.41564 3.37366 5.56149 3.2278C5.70735 3.08194 5.90518 3 6.11145 3H16.2222C16.4285 3 16.6264 3.08194 16.7722 3.2278C16.9181 3.37366 17 3.57148 17 3.77775Z" fill="currentColor"/></svg>'
+  };   // from atoms/icons (icons.json, verbatim) — card icons come from the icons atom (cards README)
+  // the networks' own marks (brand marks, not app icons — the same glyphs as the share sheet)
+  var MARK = {
+    facebook: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12c0 5 3.66 9.13 8.44 9.88v-6.99H7.9V12h2.54V9.8c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.77l-.44 2.89h-2.33v6.99C18.34 21.13 22 17 22 12c0-5.52-4.48-10-10-10z"/></svg>',
+    linkedin: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5V9h3v10zm-1.5-11.3a1.75 1.75 0 110-3.5 1.75 1.75 0 010 3.5zM19 19h-3v-5.5c0-1.4-.5-2.3-1.7-2.3-1 0-1.5.6-1.7 1.2-.1.2-.1.5-.1.8V19h-3V9h3v1.3A3 3 0 0115 8.8c2 0 3.4 1.3 3.4 4.1V19z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2H21l-6.52 7.45L22 22h-6.764l-4.71-6.16L5 22H2.243l6.978-7.975L2 2h6.918l4.262 5.625L18.244 2z"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.11-2.12C19.55 3.5 12 3.5 12 3.5s-7.55 0-9.39.58A3 3 0 0 0 .5 6.2 31.14 31.14 0 0 0 0 12a31.14 31.14 0 0 0 .5 5.8 3 3 0 0 0 2.11 2.12C4.45 20.5 12 20.5 12 20.5s7.55 0 9.39-.58a3 3 0 0 0 2.11-2.12A31.14 31.14 0 0 0 24 12a31.14 31.14 0 0 0-.5-5.8zM9.6 15.57V8.43L15.82 12 9.6 15.57z"/></svg>',
+    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>'
+  };
+  var NAME = { facebook: 'Facebook', linkedin: 'LinkedIn', x: 'X', youtube: 'YouTube', instagram: 'Instagram' };
+  var COLORS = ['violet', 'aqua', 'pink', 'cyan', 'lime', 'ey'];   // same hash rule as the job card
+  function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function color(name) { var h = 0; for (var i = 0; i < (name || '').length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0; return COLORS[h % COLORS.length]; }
+  function initials(n) { var w = String(n || '').trim().split(/\s+/); return ((w[0] || '')[0] || '') + ((w[1] || '')[0] || ''); }
+
+  // name + ✓ (v1.2.3): the tick flows inline, right after the last word, and is glued to it (.ccard-name-end, no wrap)
+  // so a two-line name ends "… Pvt. Ltd. ✓" — never a tick floating at the card's edge or alone on a line.
+  // A last word too long to glue (> 16 letters) keeps the tick inline without the glue, so nothing can overflow.
+  function nameHTML(c) {
+    var n = String(c.name == null ? '' : c.name).trim();
+    if (!c.verified) return '<span class="ccard-name-text">' + esc(n) + '</span>';
+    var tick = '<span class="ccard-verified" role="img" aria-label="Verified employer">' + AT['ic_check-circle-solid'] + '</span>';
+    var m = n.match(/^([\s\S]*\s)?(\S+)$/) || [n, '', n], head = m[1] || '', last = m[2] || '';
+    return '<span class="ccard-name-text">' + esc(head) +
+      (last.length <= 16 ? '<span class="ccard-name-end">' + esc(last) + tick + '</span>' : esc(last) + '\u2060' + tick) + '</span>';
+  }
+  function html(c) {
+    var lg = c.logo || {}, lv = Math.min(6, Math.max(1, c.level || 2)), id = String(c.id || c.name || 'co'), nid = 'ccard-' + id.replace(/[^\w-]/g, '') + '-name';
+    var logo = lg.src ? '<span class="ccard-logo ccard-logo--mark" aria-hidden="true"><img src="' + esc(lg.src) + '" alt=""></span>'
+             : lg.svg ? '<span class="ccard-logo" aria-hidden="true">' + lg.svg + '</span>'
+             : lg.img ? '<span class="ccard-logo"><img src="' + esc(lg.img) + '" alt=""></span>'
+             : '<span class="ccard-logo ccard-logo--' + (lg.color || color(c.name)) + '" aria-hidden="true">' + esc(lg.text || initials(c.name)) + '</span>';
+    var socials = (c.socials || []).filter(function (s) { return MARK[s.kind]; }).map(function (s) {
+      return '<a class="btn btn--muted btn--sm btn--icon btn--icon-lg" href="' + esc(s.href || '#') + '" data-cc-act="social" data-kind="' + s.kind + '" aria-label="' + esc(c.name) + ' on ' + NAME[s.kind] + '">' + MARK[s.kind] + '</a>'; }).join('');
+    var facts = (c.facts || []).map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('');
+    var tint = /^#[0-9a-f]{3,8}$/i.test(c.brand || '') ? c.brand : '';
+    return '<section class="card ccard' + (tint ? ' ccard--tint' : '') + '" data-id="' + esc(id) + '" aria-labelledby="' + nid + '"' + (tint ? ' style="--cc-tint:' + tint + '"' : '') + '>' +
+      '<div class="ccard-head">' + logo +
+        '<h' + lv + ' class="ccard-name" id="' + nid + '">' + nameHTML(c) + '</h' + lv + '></div>' +
+      (c.about ? '<p class="ccard-about">' + esc(c.about) + '</p>' : '') +
+      (socials ? '<div class="ccard-socials">' + socials + '</div>' : '') +
+      (facts ? '<dl class="ccard-facts">' + facts + '</dl>' : '') +
+      (c.website ? '<a class="btn btn--secondary btn--sm ccard-site" href="' + esc(c.website) + '" data-cc-act="website" target="_blank" rel="noopener">Visit Website' + AT['ic_arrow-up-right-outline'] + '</a>' : '') +
+    '</section>';
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.ccard [data-cc-act]'); if (!a) return;
+    var card = a.closest('.ccard');
+    var ok = card.dispatchEvent(new CustomEvent('shine:companycard', { bubbles: true, cancelable: true,
+      detail: { action: a.getAttribute('data-cc-act'), kind: a.getAttribute('data-kind') || null, href: a.getAttribute('href'), id: card.getAttribute('data-id'), card: card, link: a } }));
+    if (!ok) e.preventDefault();
+  });
+  global.ShineCompanyCard = { version: '1.2.3', html: html, marks: MARK };
+})(window);
+</script>
+<!-- ▲ COMPONENT · company-card -->
+<!-- ▼ PAGE · wiring (page-local) -->
+<script>
+(function () {
+  'use strict';
+  var IC = {};
+
+  // ← (and Escape): back to where this page was opened from — the Company page in the app
+  var COMPANY = 'company.html';
+  function leave() { if (document.referrer && history.length > 1) history.back(); else location.href = COMPANY; }
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-ip="back"]') && !window.__ipBack) leave(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !document.querySelector('.bs.is-open') && !window.__ipBack) leave(); });
+
+
+  // accordion (page-local): one answer open at a time inside a group
+  document.addEventListener('click', function (e) {
+    var q = e.target.closest('.ip-acc-q'); if (!q) return;
+    var item = q.closest('.ip-acc'), grp = item.closest('[data-acc]') || document, open = !item.classList.contains('is-open');
+    [].forEach.call(grp.querySelectorAll('.ip-acc.is-open'), function (x) { if (x !== item) { x.classList.remove('is-open'); x.querySelector('.ip-acc-q').setAttribute('aria-expanded', 'false'); } });
+    item.classList.toggle('is-open', open); q.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+
+  document.getElementById('ipBrand').innerHTML = ShineCompanyCard.html({ id: 'shine', name: 'Shine.com', brand: '#1A56FF', logo: { src: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE4MCIgdmlld0JveD0iMCAwIDI0MCAxODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGQ9Ik0zOC44MTY0IDEwNC4wNzlDNDMuMzkyIDEwNC4wNzkgNDcuMzk1NCAxMDUuMTY3IDUwLjgyNzEgMTA3LjM0MUM1NC4zMTYyIDEwOS40NTggNTYuNzc2MSAxMTIuNDYyIDU4LjIwNjEgMTE2LjM1M0w0OC42ODI2IDEyMC44MTVDNDcuOTk2MyAxMTguODcgNDYuNzM3NSAxMTcuMzI1IDQ0LjkwNzIgMTE2LjE4MUM0My4xMzQzIDExNC45NzkgNDEuMTA0IDExNC4zNzggMzguODE2NCAxMTQuMzc4QzM3LjE1NzcgMTE0LjM3OCAzNS44NDE1IDExNC43MjIgMzQuODY5MSAxMTUuNDA4QzMzLjk1NDIgMTE2LjA5NSAzMy40OTcyIDExNy4wMzkgMzMuNDk3MSAxMTguMjRDMzMuNDk3MSAxMTguODcgMzMuNjY4NSAxMTkuNDQyIDM0LjAxMTcgMTE5Ljk1N0MzNC4zNTQ5IDEyMC40NzIgMzQuODk4MSAxMjAuOTMgMzUuNjQxNiAxMjEuMzNDMzYuNDQyNCAxMjEuNzMxIDM3LjQxNDcgMTIyLjEwMyAzOC41NTg2IDEyMi40NDZMNDYuMDIyNSAxMjQuNjc4QzQ5LjkxMTggMTI1LjgyMiA1Mi44ODYyIDEyNy41NjcgNTQuOTQ1MyAxMjkuOTEzQzU3LjAwNDMgMTMyLjIwMiA1OC4wMzQxIDEzNS4wMzQgNTguMDM0MiAxMzguNDA5QzU4LjAzNDIgMTQxLjMyNyA1Ny4yNjIgMTQzLjg3NCA1NS43MTc4IDE0Ni4wNDhDNTQuMjMwNyAxNDguMjIyIDUyLjE0MzEgMTQ5LjkzOSA0OS40NTUxIDE1MS4xOTdDNDYuNzY2OSAxNTIuMzk5IDQzLjU5MjIgMTUzIDM5LjkzMTYgMTUzQzM0Ljc4NDEgMTUzIDMwLjI5NCAxNTEuNzk4IDI2LjQ2MTkgMTQ5LjM5NkMyMi42ODY5IDE0Ni45MzUgMjAuMTEzIDE0My42NDUgMTguNzQwMiAxMzkuNTI1TDI4LjE3NzcgMTM1LjA2MkMyOS4zNzg4IDEzNy41OCAzMS4wMDg1IDEzOS41NTQgMzMuMDY3NCAxNDAuOTg0QzM1LjEyNjUgMTQyLjQxNSAzNy40MTUgMTQzLjEzIDM5LjkzMTYgMTQzLjEzQzQxLjc2MTggMTQzLjEzIDQzLjE2MzQgMTQyLjc1OCA0NC4xMzU3IDE0Mi4wMTVDNDUuMTA4IDE0MS4yNzEgNDUuNTkzNyAxNDAuMjQxIDQ1LjU5MzggMTM4LjkyNUM0NS41OTM4IDEzOC4yMzggNDUuNDIyMyAxMzcuNjY2IDQ1LjA3OTEgMTM3LjIwOEM0NC43MzYgMTM2LjY5MyA0NC4yMjEzIDEzNi4yMzUgNDMuNTM1MiAxMzUuODM1QzQyLjg0ODggMTM1LjQzNCA0MS45OTA1IDEzNS4wOTEgNDAuOTYwOSAxMzQuODA1TDMyLjk4MjQgMTMyLjU3M0MyOS4xNTAzIDEzMS40ODYgMjYuMjA0NiAxMjkuNzQxIDI0LjE0NTUgMTI3LjMzOEMyMi4wODY1IDEyNC44NzggMjEuMDU2NyAxMjEuOTg4IDIxLjA1NjYgMTE4LjY3QzIxLjA1NjYgMTE1Ljc1MiAyMS44IDExMy4yMDYgMjMuMjg3MSAxMTEuMDMxQzI0Ljc3NDIgMTA4Ljg1NyAyNi44NjE3IDEwNy4xNjkgMjkuNTQ5OCAxMDUuOTY4QzMyLjIzODEgMTA0LjcwOSAzNS4zMjc0IDEwNC4wNzkgMzguODE2NCAxMDQuMDc5WiIgZmlsbD0iYmxhY2siLz4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMDEuOTc2IDEwNC4wNzlDMjA1LjY5MyAxMDQuMDc5IDIwOC45ODIgMTA0LjY4IDIxMS44NDIgMTA1Ljg4MkMyMTQuNzAyIDEwNy4wMjYgMjE3LjEwNCAxMDguNjU2IDIxOS4wNDkgMTEwLjc3M0MyMjEuMDUxIDExMi44OSAyMjIuNTY2IDExNS4zNTEgMjIzLjU5NiAxMTguMTU0QzIyNC42MjUgMTIwLjkwMSAyMjUuMTQgMTIzLjkwNSAyMjUuMTQgMTI3LjE2NkMyMjUuMTQgMTI4LjA4MSAyMjUuMDgzIDEyOC45OTggMjI0Ljk2OSAxMjkuOTEzQzIyNC45MTIgMTMwLjc3MSAyMjQuNzY4IDEzMS41MTUgMjI0LjUzOSAxMzIuMTQ1SDE5MS43MzFDMTkxLjg4NSAxMzMuMzQ0IDE5Mi4xODEgMTM0LjQ1OSAxOTIuNjIzIDEzNS40OTFDMTkzLjQ4MSAxMzcuNDk0IDE5NC43OTcgMTM5LjA2OCAxOTYuNTcgMTQwLjIxMkMxOTguMzQzIDE0MS4yOTkgMjAwLjQ4OCAxNDEuODQzIDIwMy4wMDUgMTQxLjg0M0MyMDUuMjkzIDE0MS44NDMgMjA3LjIzNyAxNDEuMzg1IDIwOC44MzkgMTQwLjQ3QzIxMC40OTcgMTM5LjU1NCAyMTEuNzg0IDEzOC4yOTUgMjEyLjY5OSAxMzYuNjkzTDIyMi45OTUgMTQxLjU4NUMyMjIuMDggMTQzLjg3NCAyMjAuNjIxIDE0NS44NzYgMjE4LjYxOSAxNDcuNTkzQzIxNi42NzQgMTQ5LjMwOSAyMTQuMzU4IDE1MC42NTQgMjExLjY3IDE1MS42MjdDMjA4Ljk4MiAxNTIuNTQyIDIwNi4wMzYgMTUzIDIwMi44MzMgMTUzQzE5Ny44NTcgMTUzIDE5My41MzkgMTUxLjkxMyAxODkuODc4IDE0OS43MzhDMTg2LjIxNyAxNDcuNTA3IDE4My4zODYgMTQ0LjUzMiAxODEuMzg0IDE0MC44MTJDMTc5LjM4MiAxMzcuMDk0IDE3OC4zODEgMTMyLjk3NCAxNzguMzgxIDEyOC40NTRDMTc4LjM4MSAxMjMuNzYyIDE3OS40MTEgMTE5LjU4NSAxODEuNDcgMTE1LjkyM0MxODMuNTg2IDExMi4yNjEgMTg2LjQxOCAxMDkuMzcyIDE4OS45NjQgMTA3LjI1NUMxOTMuNTEgMTA1LjEzOCAxOTcuNTE0IDEwNC4wNzkgMjAxLjk3NiAxMDQuMDc5Wk0yMDEuOTc2IDExNC4zNzhDMTk5Ljc0NSAxMTQuMzc4IDE5Ny44MjggMTE0LjkyMiAxOTYuMjI3IDExNi4wMDlDMTk0LjYyNSAxMTcuMDk2IDE5My40MjQgMTE4LjY5OCAxOTIuNjIzIDEyMC44MTVDMTkyLjM5OSAxMjEuNDA5IDE5Mi4yMTQgMTIyLjAzOCAxOTIuMDY2IDEyMi43MDNIMjExLjUwNUMyMTEuNDMxIDEyMS45ODMgMjExLjI4NyAxMjEuMjk2IDIxMS4wNjkgMTIwLjY0NEMyMTAuNDQgMTE4LjY5OCAyMDkuMzI1IDExNy4xODIgMjA3LjcyNCAxMTYuMDk1QzIwNi4xNzkgMTE0Ljk1IDIwNC4yNjMgMTE0LjM3OCAyMDEuOTc2IDExNC4zNzhaIiBmaWxsPSJibGFjayIvPgo8cGF0aCBkPSJNNzUuNjc4NyAxMDkuNDE4Qzc2LjY1OTMgMTA4LjA0MyA3Ny44ODg1IDEwNi45NDkgNzkuMzY4MiAxMDYuMTM5QzgxLjgyNzYgMTA0Ljc2NSA4NC42ODggMTA0LjA3OSA4Ny45NDgyIDEwNC4wNzlDOTEuNDk0MyAxMDQuMDc5IDk0LjU4MjkgMTA0LjgyMyA5Ny4yMTM5IDEwNi4zMTFDOTkuOTAyMSAxMDcuNzk4IDEwMS45ODkgMTA5Ljg4NyAxMDMuNDc3IDExMi41NzZDMTA0Ljk2NCAxMTUuMjA4IDEwNS43MDggMTE4LjI5OCAxMDUuNzA4IDEyMS44NDZWMTUxLjk3SDkyLjgzNzlWMTI0LjU5MkM5Mi44Mzc5IDEyMi43NjEgOTIuNDY2MiAxMjEuMTg3IDkxLjcyMjcgMTE5Ljg3MUM5MS4wMzYzIDExOC41NTUgOTAuMDM1MiAxMTcuNTI1IDg4LjcxOTcgMTE2Ljc4MUM4Ny40NjE1IDExNi4wMzggODUuOTc0NSAxMTUuNjY2IDg0LjI1ODggMTE1LjY2NkM4Mi42MDAxIDExNS42NjYgODEuMTEyNCAxMTYuMDM3IDc5Ljc5NjkgMTE2Ljc4MUM3OC40ODE1IDExNy41MjUgNzcuNDUyNSAxMTguNTU1IDc2LjcwOSAxMTkuODcxQzc2LjAyMjYgMTIxLjE4NyA3NS42Nzg3IDEyMi43NjEgNzUuNjc4NyAxMjQuNTkyVjE1MS45N0g2Mi44MDk2Vjg3SDc1LjY3ODdWMTA5LjQxOFoiIGZpbGw9ImJsYWNrIi8+CjxwYXRoIGQ9Ik0xMjQuMTIzIDE1MS45N0gxMTEuMjU0VjEwNS4xMDlIMTI0LjEyM1YxNTEuOTdaIiBmaWxsPSJibGFjayIvPgo8cGF0aCBkPSJNMTU1Ljc2MyAxMDQuMDc5QzE1OS4zMDkgMTA0LjA3OSAxNjIuMzk3IDEwNC44MjMgMTY1LjAyOCAxMDYuMzExQzE2Ny43MTcgMTA3Ljc5OCAxNjkuODA1IDEwOS44ODcgMTcxLjI5MiAxMTIuNTc2QzE3Mi43NzkgMTE1LjIwOCAxNzMuNTIyIDExOC4yOTggMTczLjUyMiAxMjEuODQ2VjE1MS45N0gxNjAuNjUzVjEyNC41OTJDMTYwLjY1MyAxMjIuNzYxIDE2MC4yODIgMTIxLjE4NyAxNTkuNTM4IDExOS44NzFDMTU4Ljg1MiAxMTguNTU1IDE1Ny44NTEgMTE3LjUyNSAxNTYuNTM1IDExNi43ODFDMTU1LjI3NyAxMTYuMDM3IDE1My43ODkgMTE1LjY2NiAxNTIuMDczIDExNS42NjZDMTUwLjQxNSAxMTUuNjY2IDE0OC45MjggMTE2LjAzOCAxNDcuNjEyIDExNi43ODFDMTQ2LjI5NyAxMTcuNTI1IDE0NS4yNjcgMTE4LjU1NSAxNDQuNTIzIDExOS44NzFDMTQzLjgzNyAxMjEuMTg3IDE0My40OTQgMTIyLjc2MSAxNDMuNDk0IDEyNC41OTJWMTUxLjk3SDEzMC42MjVWMTA1LjEwOUgxNDIuNjM2VjExMC44MTFDMTQzLjcxOSAxMDguNzY0IDE0NS4yMzUgMTA3LjIwNiAxNDcuMTg0IDEwNi4xMzlDMTQ5LjY0MyAxMDQuNzY2IDE1Mi41MDMgMTA0LjA3OSAxNTUuNzYzIDEwNC4wNzlaIiBmaWxsPSJibGFjayIvPgo8cGF0aCBkPSJNMTE3LjM1MyA4OEMxMjAuOTM2IDg4LjAwMDIgMTIzLjg0IDkwLjg5MzYgMTIzLjg0IDk0LjQ4ODNDMTIzLjg0IDk4LjA3OTEgMTIwLjkzNiAxMDAuOTcyIDExNy4zNTMgMTAwLjk3M0MxMTMuNzY3IDEwMC45NzMgMTEwLjg2NyA5OC4wNzkzIDExMC44NjcgOTQuNDg4M0MxMTAuODY3IDkwLjg5MzQgMTEzLjc2NyA4OCAxMTcuMzUzIDg4WiIgZmlsbD0iYmxhY2siLz4KPHBhdGggZD0iTTExMS4zNjcgMzhDMTUxLjU2MyAzOCAxODYuMDc2IDYyLjMyMzkgMjAwLjk5MyA5Ny4wNTQ3QzE5Ni41MjMgOTcuMTc5OSAxOTIuMzk3IDk4LjEwMDcgMTg4LjYxNCA5OS44MTc0QzE3NC4xODYgNjguMjUxNiAxNDIuMzM1IDQ2LjMxNzUgMTA1LjM2IDQ2LjMxNzRDNjEuOTg4OSA0Ni4zMTc0IDI1LjY2NjcgNzYuNDk2MiAxNi4yNDUxIDExN0gxNS42MjAxQzI0LjI2MzUgNzEuOTk5MSA2My44NDQ5IDM4IDExMS4zNjcgMzhaIiBmaWxsPSIjRkFDQTIyIi8+CjxwYXRoIGQ9Ik0xMTkuMzY3IDI3QzE2Ny4wMiAyNyAyMDcuMjkxIDU4LjU5MzcgMjIwLjM4MiAxMDEuOTc3QzIxOC44OTYgMTAxLjAyNCAyMTcuMjg5IDEwMC4yIDIxNS41NTkgOTkuNTA3OEMyMTIuMjQ0IDk4LjExNDQgMjA4LjUwOCA5Ny4zMTMxIDIwNC4zNTIgOTcuMDk5NkMxODkuNDc1IDYxLjIyOTggMTU0LjExOCAzNiAxMTIuODY3IDM2QzY0LjMzOCAzNiAyMy45NjU4IDcwLjkxOCAxNS41MDEgMTE3SDE1QzIyLjQ5NyA2Ni4wODI1IDY2LjM2NjkgMjcgMTE5LjM2NyAyN1oiIGZpbGw9IiMxQTU2RkYiLz4KPC9zdmc+Cg==" },
+    about: "Shine.com is HT Media\u2019s job site. It brings job seekers and recruiters together \u2014 jobs from companies across India, tools that make your profile stand out, and courses that help you grow.", facts: [['Founded', '2008'], ['Part of', 'HT Media']] });
+
+})();
+</script>
+<!-- ▲ PAGE · wiring -->
+</body>
+</html>
