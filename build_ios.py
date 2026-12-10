@@ -1,5 +1,5 @@
 """Build the iPhone home-screen web app of the logged-in Shine app (App-login) from the Android APK bundle.
-Usage: python3 build_ios.py <app-preview-dir> <ios-preview-dir>
+Usage: python3 build_ios.py <android-preview-dir> <ios-preview-dir>
 Same recipe as App-logout/ios-app-git/build_ios.py, for the one App-login app."""
 import sys, os, zipfile, json, hashlib, re, shutil
 from PIL import Image

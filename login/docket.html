@@ -7947,7 +7947,7 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
   // Its profile button opens the Me tab through the tab bar; the other options have no screens yet → a toast.
   ShineHamburgerMenu.setup({
     user: { name: 'Rakesh Mallick', role: 'Product Designer' },   // the signed-in person (the Profile page's demo data)
-    version: '2.28',                                                // app-login build (app-preview README)
+    version: '2.28',                                                // app-login build (android preview README)
     onSelect: function (key, item) {
       if (key === 'services' || key === 'courses') {                       // the in-app web view (web-view component, 2026-12-09)
         setTimeout(function () { ShineWebView.open({ title: item.label, url: 'https://learning.shine.com/' }); }, 180); return;

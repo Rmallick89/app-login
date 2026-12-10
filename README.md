@@ -1,7 +1,7 @@
 # Shine Login — iPhone home-screen app
 
 The logged-in Shine app (`App-login/`) as an iPhone home-screen web app — the iPhone version of the Android APK in
-`../app-preview/`, built the same way as `App-logout/ios-app-git/` (the logged-out previews).
+`../android preview/`, built the same way as `App-logout/ios-app-git/` (the logged-out previews).
 
 | Folder | App name | Opens |
 |---|---|---|
@@ -58,7 +58,7 @@ online; after that it also works offline. It sits next to the logged-out preview
 
 ## Updating
 The pages are copied from the Android APK so both platforms show the same build. After App-login changes and
-`../app-preview/app-login.apk` is rebuilt, run `python3 build_ios.py ../app-preview .` here (it refreshes `login/`
+`../android preview/app-login.apk` is rebuilt, run `python3 build_ios.py "../android preview" .` here (it refreshes `login/`
 and the offline cache version, keeping the icons), then commit and push. The installed app picks up the new version the
 next time it's opened online. If the launch colour changes, delete `login/icons/launch-*.png` first (the script only
 creates missing ones), then delete the home-screen icon and add it again (iOS saves the launch screen when the app is added).
