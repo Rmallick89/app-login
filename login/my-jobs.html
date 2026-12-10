@@ -4554,6 +4554,46 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
 @media (prefers-reduced-motion: reduce) { .ri-page, .ri-foot::before { transition: none; } }
 </style>
 <!-- ▲ COMPONENT · report-issue -->
+<!-- ▼ PAGE · job-card shimmer — the JSRP's loading card (App-logout/App JSRP/jsrp-logout.html), same look; page-local until a shared one exists -->
+<style>
+.mj-shimmer {   /* inside the card container (cards/card-container) — it draws the surface, edge, shadow, padding, corners */
+      display: flex; flex-direction: column; gap: 14px;
+      pointer-events: none;
+    }
+.mj-shimmer .sh-row { display: flex; align-items: center; gap: 12px; }
+.mj-shimmer .sh-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.mj-shimmer .sh { border-radius: 8px; }
+.mj-shimmer .sh-logo { width: 40px; height: 40px; border-radius: 8px; flex-shrink: 0; }   /* the job card's logo: 40 · radius.md */
+.mj-shimmer .sh-line { height: 12px; }
+.mj-shimmer .sh-line--80 { width: 80%; }
+.mj-shimmer .sh-line--70 { width: 70%; }
+.mj-shimmer .sh-line--60 { width: 60%; }
+.mj-shimmer .sh-line--50 { width: 50%; }
+.mj-shimmer .sh-line--40 { width: 40%; }
+.mj-shimmer .sh-line--30 { width: 30%; }
+.mj-shimmer .sh-title { height: 20px; width: 85%; }
+.mj-shimmer .sh-divider {
+      height: 1px; background: var(--stroke-muted);
+      animation: none !important;
+      margin: 4px 0;
+    }
+.mj-shimmer .sh-actions { display: flex; gap: 12px; align-items: center; margin-top: 4px; }   /* the job card's actions row: 12 apart */
+.mj-shimmer .sh-icon { width: 56px; height: 56px; border-radius: 16px; }   /* buttons atom · xl icon */
+.mj-shimmer .sh-btn { flex: 1; height: 56px; border-radius: 16px; }   /* buttons atom · xl fill */
+.mj-shimmer .sh:not(.sh-divider) {
+      background: linear-gradient(90deg,
+        var(--surface-muted) 0%,
+        var(--surface-hover) 50%,
+        var(--surface-muted) 100%);
+      background-size: 200% 100%;
+      animation: mjShimmer 1.4s linear infinite;
+    }
+@keyframes mjShimmer {
+      0%   { background-position:  200% 0; }
+      100% { background-position: -200% 0; }
+    }
+</style>
+<!-- ▲ PAGE · job-card shimmer -->
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shine Login"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-startup-image" href="icons/launch-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js")})</script>
 </head>
 <body>
@@ -7884,7 +7924,9 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
        Applied     — done cards: no buttons, only "Applied" and when
      Cards = the shared job-card component (ShineJobCard, app-components/job-card).
      Unsave asks first in the shared bottom sheet (#mjCf, ShineSheet). Saving from Recommended keeps
-     the card in place (bookmark fills) and puts it on top of Saved. Applying moves a job to Applied. */
+     the card in place (bookmark fills) and puts it on top of Saved. Applying moves a job to Applied.
+     Landing on the tab (user 2026-12-10): shimmer cards — the JSRP's — until the jobs arrive (slow network / API);
+     back from a job's page the list it left shows at once. Review: ?loading keeps the shimmer on. */
 
   var JOBS = [
     { id:'j1', rec:true, saved:false, savedGroup:null, appliedDays:null, co:'Razorpay Software Pvt. Ltd.',     short:'RP', bg:'#072654', time:'5 days ago',   title:'Group Product Lead',                       chips:[{cls:'actively',text:'Actively Hiring'}], exp:'8 to 12 Yrs', sal:'40 - 60 Lacs', loc:'Bengaluru', skills:['Product Management','Fintech','Payments','Team Management','API Products','Leadership','Product Thinking'], apply:'native' },
@@ -7940,6 +7982,37 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
   function cardsHTML(arr){ return ShineJobCard.list(arr.map(jc)); }
   function nowLabel(){ var d = new Date(), h = d.getHours(); return 'Today, ' + ((h % 12) || 12) + ':' + ('0' + d.getMinutes()).slice(-2) + (h < 12 ? ' AM' : ' PM'); }
 
+  // ── loading: the JSRP's shimmer card while the jobs are on their way ──
+  var loading = true;                                                  // a fresh landing waits for the jobs
+  var HOLD = /[?&]loading\b/.test(location.search);                    // review only: keep the shimmer on
+  function shimmerCardHTML(){
+    return '<article class="card mj-shimmer" aria-hidden="true">' +
+      '<div class="sh-row">' +
+        '<div class="sh sh-logo"></div>' +
+        '<div class="sh-col">' +
+          '<div class="sh sh-line sh-line--70"></div>' +
+          '<div class="sh sh-line sh-line--30"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="sh-divider"></div>' +
+      '<div class="sh sh-title"></div>' +
+      '<div class="sh-row"><div class="sh sh-line sh-line--40"></div><div class="sh sh-line sh-line--50"></div></div>' +
+      '<div class="sh-col">' +
+        '<div class="sh sh-line sh-line--60"></div>' +
+        '<div class="sh sh-line sh-line--50"></div>' +
+        '<div class="sh sh-line sh-line--40"></div>' +
+      '</div>' +
+      '<div class="sh-divider"></div>' +
+      '<div class="sh sh-line sh-line--80"></div>' +
+      '<div class="sh-actions">' +
+        '<div class="sh sh-icon"></div>' +
+        '<div class="sh sh-icon"></div>' +
+        '<div class="sh sh-btn"></div>' +
+      '</div>' +
+    '</article>';
+  }
+  function shimmerHTML(){ var h = ''; for (var i = 0; i < 4; i++) h += shimmerCardHTML(); return '<div class="jcard-list">' + h + '</div>'; }   // 4, as the JSRP
+
   var list  = document.getElementById('mjList');
   var sheet = document.getElementById('mrSheet');
   var tab = 'recommended';
@@ -7992,6 +8065,8 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
   }
   function render(){
     header();
+    list.setAttribute('aria-busy', loading ? 'true' : 'false');
+    if (loading){ list.innerHTML = shimmerHTML(); syncScroll(); return; }
     if (view === 'expired'){ list.innerHTML = expiredHTML(); syncScroll(); return; }
     var r = rows(tab), tail = (tab === 'saved') ? expiredPanel() : '';
     if (!r.length){ list.innerHTML = emptyHTML(tab, tail); syncScroll(); return; }
@@ -8146,6 +8221,7 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
 
   // back from the JD page → the same tab and scroll; otherwise the usual start
   var back = (view === 'expired') ? null : restore();
+  if (back) loading = false;                                          // back from the job's page: the list it left, at once
   if (view === 'expired') render();
   else {
     if (back && back.tab) tab = back.tab;
@@ -8155,6 +8231,8 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
       put(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(put);
     }
   }
+  // the jobs arrive (demo: the API's wait) → the shimmer swaps for the cards of the tab that's showing
+  if (loading && !HOLD) setTimeout(function(){ loading = false; render(); }, 1200);
 })();
   </script>
 </body>
