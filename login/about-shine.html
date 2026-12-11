@@ -1036,16 +1036,16 @@ html, body { margin: 0; background: #FAF9F6; -webkit-text-size-adjust: 100%; }  
 .ip-acc-a .ip-p:first-child, .ip-acc-a .ip-ul:first-child { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .ip-acc-a, .ip-acc-q svg, .ip-scroll { transition: none; scroll-behavior: auto; } }
 .ip-story { display: flex; flex-direction: column; gap: 28px; margin-top: 28px; }
-/* ── a smoother card shadow (user 2026-12-11: "smooth shadow … a bit") — the cards on this page rest on a smoother, more diffuse shadow:
-      three soft layers instead of the card container's two (its tight 2 px layer drew a harder edge). Same edge, corners
-      and surface. Scoped to this page; the card container itself is unchanged. elevation.neutral.soft-smooth (PROPOSED) ── */
+/* ── the card shadow — the cards on this page rest on the Settings page's first shadow (user 2026-12-11: "i liked the shadow … of setting page earlier") —
+      elevation.neutral.raised at rest, elevation.neutral.lifted on hover (the card container's own hover). Same edge, corners
+      and surface. Scoped to this page; the card container itself is unchanged. ── */
 .ip-page .card {
-  --card-shadow: 0 1px 2px rgba(13, 17, 23, .03), 0 6px 16px -4px rgba(13, 17, 23, .05), 0 16px 32px -12px rgba(13, 17, 23, .08);
-  --card-shadow-hover: 0 1px 2px rgba(13, 17, 23, .04), 0 8px 20px -4px rgba(13, 17, 23, .07), 0 20px 40px -12px rgba(13, 17, 23, .10);
+  --card-shadow: 0 1px 3px rgba(13, 17, 23, .08), 0 1px 2px rgba(13, 17, 23, .04);
+  --card-shadow-hover: 0 4px 12px rgba(13, 17, 23, .08), 0 2px 4px rgba(13, 17, 23, .04);
 }
 [data-theme="dark"] .ip-page .card {
-  --card-shadow: 0 1px 2px rgba(13, 17, 23, .20), 0 6px 16px -4px rgba(13, 17, 23, .28), 0 16px 32px -12px rgba(13, 17, 23, .38);
-  --card-shadow-hover: 0 1px 2px rgba(13, 17, 23, .25), 0 8px 20px -4px rgba(13, 17, 23, .32), 0 20px 40px -12px rgba(13, 17, 23, .42);
+  --card-shadow: 0 1px 3px rgba(13, 17, 23, .40), 0 1px 2px rgba(13, 17, 23, .25);
+  --card-shadow-hover: 0 4px 12px rgba(13, 17, 23, .45), 0 2px 4px rgba(13, 17, 23, .30);
 }
 
 </style>
