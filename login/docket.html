@@ -4775,10 +4775,10 @@ html.cmp-lock, html.cmp-lock body { overflow: hidden !important; }
 @media (prefers-reduced-motion: reduce) { .switch-knob, .switch-track { transition: none; } }
 </style>
 <!-- ▲ COMPONENT · switch -->
-<!-- ▼ COMPONENT · settings v1.3.1 · verbatim copy of App-flows/settings/settings.css — do not edit here -->
+<!-- ▼ COMPONENT · settings v1.4.0 · verbatim copy of App-flows/settings/settings.css — do not edit here -->
 <style data-component="settings">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · SETTINGS  (app flow · App-flows · App-login)                         v1.3.1
+   SHINE · SETTINGS  (app flow · App-flows · App-login)                         v1.4.0
    The hamburger menu's "Settings" — a PAGE that slides in over the tab, like Company (user 2026-12-11: sample 2
    "Grouped list", refined). Pair with settings.js (ShineSettings) — it builds the markup into <body>; nothing to paste.
    Read README.md before changing it.
@@ -4797,7 +4797,7 @@ html.cmp-lock, html.cmp-lock body { overflow: hidden !important; }
      │ │ (▤) Change Password                                        › │ │
      │ │ (♙) Blocked Recruiters                                     › │ │
      ├──────────────────────────────────────────────────────────────────┤  the sheets' sticky bottom
-     │ [               Log out                 ]                         │  buttons atom · Secondary · destructive · lg
+     │                    Log out ›                                       │  buttons atom · Link · destructive (v1.4.0)
      └──────────────────────────────────────────────────────────────────┘
    v1.0.1 (user 2026-12-11): the cards' corners = Company's (the card container's size.radius.xl 16, was 2xl 24); rows 12.
    v1.1.0 (user 2026-12-11): consistent with Company in every aspect — the groups ARE the card container (edge, soft shadow,
@@ -4805,6 +4805,7 @@ html.cmp-lock, html.cmp-lock body { overflow: hidden !important; }
    v1.2.0 (user 2026-12-11): a smoother card shadow — the same one as Company and the About Shine / FAQs pages.
    v1.3.0 (user 2026-12-11): back to this page's first shadow, elevation.neutral.raised (v1.0.x) — the same on Company and About / FAQs.
    v1.3.1 (user 2026-12-11): and no edge — the cards look exactly like sample 2's (settings-sample-2-grouped-list.html).
+   v1.4.0 (user 2026-12-11): Log out looks like the Recruiter's Alerts page's "Not Looking for a Job ›" — a red link, 14 text, 12 caret, centred.
    Load AFTER: buttons · top-app-bar · card-container · switch · notify (css + js where they have one).
    Tokens: scoped --stg-* (semantic, light + dark) — this file adds only the page layer, the grouped rows and the bar.
    ═══════════════════════════════════════════════════════════════════════ */
@@ -4877,6 +4878,11 @@ html.stg-lock, html.stg-lock body { overflow: hidden !important; }
 /* ── Log out — pinned at the bottom of the screen, the sheets' sticky bottom (as Report an Issue) ── */
 .stg-foot { flex: none; padding: 16px 24px calc(16px + env(safe-area-inset-bottom, 0px));
   background: var(--stg-base); border-top: 1px solid var(--stg-edge); }
+/* v1.4.0 — Log out: the red link with a forward caret, centred (= recruiter-alerts.html's "Not Looking for a Job ›"): the buttons atom's
+   Link · destructive · sm, its text a step up (Label / lg 14) and the caret a step down (size.icon.xs 12) */
+.stg-foot { display: flex; justify-content: center; }
+.stg-foot .btn { --_fs: 14px; --_lh: 20px; }
+.stg-foot .btn svg { width: 12px; height: 12px; }
 /* ── v1.3.1 — the cards on this page rest on the Settings page's first shadow (user 2026-12-11: "i liked the shadow … of setting page earlier") —
       elevation.neutral.raised at rest, elevation.neutral.lifted on hover (the card container's own hover), and NO edge — exactly
       the cards of settings-sample-2-grouped-list.html (user 2026-12-11: "go through … sample-2 … for shadow"). Same corners
@@ -8149,22 +8155,27 @@ html.stg-lock, html.stg-lock body { overflow: hidden !important; }
 })();
 </script>
 <!-- ▲ PAGE · Company's pages -->
-<!-- ▼ COMPONENT · settings v1.1.0 · verbatim copy of App-flows/settings/settings.js — do not edit here -->
+<!-- ▼ COMPONENT · settings v1.3.0 · verbatim copy of App-flows/settings/settings.js — do not edit here -->
 <script data-component="settings">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · SETTINGS  (app flow · App-flows · App-login)                         v1.1.0
+   SHINE · SETTINGS  (app flow · App-flows · App-login)                         v1.3.0
    The hamburger menu's "Settings" — a PAGE that slides in over the tab, like Company (user 2026-12-11: sample 2
    "Grouped list", refined: rows 80, black icons, Log out pinned at the bottom, no version line). Built only from
    App-components. Pair with settings.css. Read README.md before changing it.
-   No inner pages or flow yet (user): a row that opens a page shows a toast, Log out shows a toast. The two switches
-   apply at once and are remembered on the phone.
+   v1.3.0 (user 2026-12-11: "link hamburger, settings, recruiter's alerts & change password page with each other"): a row opens
+   its own page (setup({ pages }) — App-login/Settings/recruiter-alerts.html · change-password.html, beside settings.html). Back
+   from that page, Settings is open again over the tab it was opened on (as Company's pages). A row with no page (Blocked
+   Recruiters, for now) shows a toast; Log out shows a toast. The two switches apply at once and are remembered on the phone.
 
      ShineSettings.open({ trigger, instant })   the page, from the right (instant: already in place) · focus to ←,
                                                 back to `trigger` on close
      ShineSettings.close() · .isOpen() · .back()   back(): Android Back — closes Settings → true
-     ShineSettings.setup({ option, toggle, logout })
-                                                option(id) — a row that opens a page (id: 'alerts' | 'password' | 'blocked';
-                                                default: a toast "Opens …" until the pages exist)
+     ShineSettings.setup({ pages, opener, option, toggle, logout })
+                                                pages — { alerts, password, blocked }: each row's page (a plain link; back
+                                                from it, Settings opens again here, in place); opener — a selector for what
+                                                focus returns to when Settings closes after that (the ☰)
+                                                option(id) — instead of pages: a row was tapped (id: 'alerts' | 'password' |
+                                                'blocked'; with neither: a toast "Opens …")
                                                 toggle(id, on) — a switch changed (id: 'privacy' | 'promo'; the toast shows either way)
                                                 logout() — Log out (default: a toast until it's built)
      ShineSettings.get(id) · .set(id, on)       a switch's state
@@ -8173,13 +8184,15 @@ html.stg-lock, html.stg-lock body { overflow: hidden !important; }
 
    Builds into <body> the first time it opens — nothing to paste:
      PAGE  #stgPage  title bar ← "Settings." · ALERTS: Recruiter's Alerts › · Privacy Status (switch) · Promotional
-                     Alerts (switch) · ACCOUNT: Change Password › · Blocked Recruiters › · bottom bar: [Log out]
+                     Alerts (switch) · ACCOUNT: Change Password › · Blocked Recruiters › · bottom bar: Log out › (a red link)
+   v1.2.0 (user 2026-12-11): Log out = the Recruiter's Alerts page's "Not Looking for a Job ›" — the red Link (buttons atom · Link ·
+          destructive) with a forward caret, centred in the pinned bar; it was the red outlined button.
    Needs (load first): buttons (css) · top-app-bar (css + js) · card-container (css) · switch (css) · notify (css + js, the toasts).
    Icons: the icons atom (verbatim below).
    ═══════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
-  var doc = global.document, VERSION = '1.1.0';
+  var doc = global.document, VERSION = '1.3.0';
   var AT = {
     "ic_arrow-left-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_arrow-left-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M8.28818 4C8.06711 4 7.85504 4.08781 7.69869 4.24414L2.24414 9.69869C2.16676 9.77603 2.1058 9.86783 2.06392 9.96857C2.02209 10.0696 2 10.1786 2 10.2882C2.00002 10.3976 2.0213 10.506 2.06303 10.6069C2.1049 10.7077 2.16655 10.8002 2.24414 10.8777L7.69869 16.3322C7.85507 16.4885 8.06724 16.5763 8.28818 16.5763C8.50916 16.5763 8.7213 16.4885 8.87766 16.3322C9.03392 16.176 9.12171 15.9637 9.1218 15.7427C9.1218 15.5217 9.03387 15.3095 8.87766 15.1532L4.84624 11.1218H16.1664C16.3873 11.1218 16.5997 11.0337 16.7559 10.8777C16.9121 10.7214 17 10.5091 17 10.2882C17 10.0672 16.9121 9.85496 16.7559 9.69869C16.5996 9.54246 16.3873 9.45455 16.1664 9.45455H4.84535L8.87766 5.42312C9.03398 5.26679 9.1218 5.05473 9.1218 4.83363C9.1218 4.61252 9.03399 4.40046 8.87766 4.24414C8.72133 4.08782 8.50929 4 8.28818 4Z\" fill=\"currentColor\"/></svg>",
     "ic_chevron-right-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_chevron-right-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M8.37402 2C8.08113 2.00007 7.79989 2.11613 7.59277 2.32324C7.38566 2.53036 7.2696 2.81159 7.26953 3.10449C7.26953 3.39736 7.38576 3.67859 7.59277 3.88574L13.332 9.62402L7.59277 15.3643C7.38576 15.5714 7.26953 15.8526 7.26953 16.1455C7.2696 16.4384 7.38566 16.7196 7.59277 16.9268C7.79989 17.1339 8.08113 17.2499 8.37402 17.25C8.6669 17.25 8.94812 17.1338 9.15527 16.9268L15.6758 10.4062C15.7785 10.3038 15.8604 10.1819 15.916 10.0479C15.9716 9.91385 16 9.77009 16 9.625C16 9.47991 15.9716 9.33615 15.916 9.20215C15.8604 9.06813 15.7785 8.9462 15.6758 8.84375L9.15527 2.32324C8.94812 2.11623 8.6669 2 8.37402 2Z\" fill=\"currentColor\"/></svg>",
@@ -8200,7 +8213,7 @@ html.stg-lock, html.stg-lock body { overflow: hidden !important; }
   ];
   var ROW = {}; GROUPS.forEach(function (g) { g.rows.forEach(function (r) { ROW[r.id] = r; }); });
   var KEY = 'shine:settings';   // the switches, remembered on the phone
-  var cfg = { option: null, toggle: null, logout: null };
+  var cfg = { pages: null, opener: null, option: null, toggle: null, logout: null }, RET_KEY = 'shine:settings-return';
   var P = null, cur = null, mem = {};
 
   function $(s, r) { return (r || doc).querySelector(s); }
@@ -8242,7 +8255,7 @@ html.stg-lock, html.stg-lock body { overflow: hidden !important; }
               '<ul class="card stg-group">' + g.rows.map(row).join('') + '</ul></section>';
           }).join('') +
         '</div></div>' +
-        '<div class="stg-foot"><button class="btn btn--secondary btn--destructive btn--lg btn--block" type="button" data-stg="logout">Log out</button></div>' +
+        '<div class="stg-foot"><button class="btn btn--link btn--destructive btn--sm" type="button" data-stg="logout">Log out' + AT['ic_chevron-right-outline'] + '</button></div>' +
       '</section>';
     doc.body.appendChild(host);
     P = $('#stgPage');
@@ -8263,8 +8276,29 @@ html.stg-lock, html.stg-lock body { overflow: hidden !important; }
     });
   }
 
-  /* ── a row that opens a page — the pages come later (user: no inner pages or flow for now) ── */
-  function option(id) { emit('option', id); if (cfg.option) cfg.option(id); else toast('Opens ' + ROW[id].title); }
+  /* ── a row that opens a page — its own page (v1.3.0, setup({ pages })); back from it, Settings again here ── */
+  function option(id) {
+    emit('option', id);
+    if (cfg.option) { cfg.option(id); return; }
+    var url = cfg.pages && cfg.pages[id];
+    if (!url) { toast('Opens ' + ROW[id].title); return; }
+    ss('set', location.pathname);                                    // Back from that page → Settings again, here
+    global.location.href = url;
+  }
+  function ss(op, v) {   // sessionStorage, quietly (blocked storage just means no reopen)
+    try { var S = global.sessionStorage;
+      if (op === 'get') return S.getItem(RET_KEY);
+      if (op === 'set') S.setItem(RET_KEY, v); else S.removeItem(RET_KEY);
+    } catch (e) { return null; }
+  }
+  // back on this page from a row's page: Settings is open again, already in place
+  function restore() {
+    var at = ss('get'); if (!at) return false;
+    ss('del'); if (at !== location.pathname) return false;
+    if (!(cur && cur.open)) open({ instant: true, trigger: cfg.opener ? $(cfg.opener) : null });
+    return true;
+  }
+  global.addEventListener('pageshow', function (e) { if (e.persisted && cfg.pages) restore(); });   // the page cache kept the tab
   function logout() { emit('logout'); if (cfg.logout) cfg.logout(); else toast('Logs you out (not built yet)'); }
 
   /* ── the page: open / close (Company's motion: from the right, focus to ←, back to the opener) ── */
@@ -8302,11 +8336,24 @@ html.stg-lock, html.stg-lock body { overflow: hidden !important; }
 
   global.ShineSettings = { version: VERSION, open: open, close: close, back: back,
     isOpen: function () { return !!(cur && cur.open); },
-    setup: function (o) { o = o || {}; ['option', 'toggle', 'logout'].forEach(function (k) { if (k in o) cfg[k] = o[k]; }); },
+    setup: function (o) { o = o || {}; ['pages', 'opener', 'option', 'toggle', 'logout'].forEach(function (k) { if (k in o) cfg[k] = o[k]; });
+      if (o.pages) restore(); },
     get: get, set: set, page: function () { build(); return P; } };
 })(window);
 </script>
 <!-- ▲ COMPONENT · settings -->
+<!-- ▼ PAGE · Settings' pages (page-local, 2026-12-11) — Recruiter's Alerts · Change Password open their own pages
+     (App-login/Settings/…, beside settings.html); back from one, Settings is open again over this tab. The routes are
+     data-href-* so the Android / iPhone bundle relinks them to its own file names. Blocked Recruiters: no page yet. -->
+<i hidden id="stgPages" data-href-alerts="recruiter-alerts.html" data-href-password="change-password.html"></i>
+<script>
+(function () {
+  var el = document.getElementById('stgPages'), pages = {};
+  ['alerts', 'password'].forEach(function (k) { pages[k] = el.getAttribute('data-href-' + k); });
+  ShineSettings.setup({ pages: pages, opener: '.stp-menu' });
+})();
+</script>
+<!-- ▲ PAGE · Settings' pages -->
 <!-- ▼ COMPONENT · hamburger-menu v1.5.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.js — do not edit here -->
 <script data-component="hamburger-menu">
 /* ═══════════════════════════════════════════════════════════════════════
