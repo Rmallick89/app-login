@@ -6113,10 +6113,10 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
 }
 </style>
 <!-- ▲ COMPONENT · notify -->
-<!-- ▼ COMPONENT · company v1.3.1 · verbatim copy of App-flows/company/company.css — do not edit here -->
+<!-- ▼ COMPONENT · company v1.4.0 · verbatim copy of App-flows/company/company.css — do not edit here -->
 <style data-component="company">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · COMPANY  (app flow · App-flows · App-login)                          v1.3.1
+   SHINE · COMPANY  (app flow · App-flows · App-login)                          v1.4.0
    The hamburger menu's "Company" — a PAGE that slides in over the tab (user 2026-12-10: sample 1 · help block
    "Panel", refined). Pair with company.js (ShineCompany) — it builds the markup into <body>; nothing to paste.
    Read README.md before changing it.
@@ -6139,6 +6139,7 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
    v1.2.0: Call me back confirms in the shared bottom sheet (#cmpCall), raised over the page.
    v1.3.0: .cmp-instant — Company already in place (back from an option's page, no slide-in).
    v1.3.1: no style change (the flow's notes: the options' pages sit beside company.html).
+   v1.4.0: a smoother card shadow on this page (user) — the same one as Settings and the About Shine / FAQs pages.
    Load AFTER: buttons · badges · top-app-bar · card-container · nav-card · bottom-sheet · notify (css + js where they have one).
    Tokens: scoped --cmp-* (semantic, light + dark) — this file adds only layout and the panel.
    ═══════════════════════════════════════════════════════════════════════ */
@@ -6195,6 +6196,17 @@ html.cmp-lock, html.cmp-lock body { overflow: hidden !important; }
 
 /* ── the call-back sheet over the page (110): 120, as Report an Issue's sheets ── */
 .bs.cmp-call, .bs-scrim:has(+ .cmp-call) { --bs-z: 120; }
+/* ── v1.4.0 (user 2026-12-11: "smooth shadow … a bit") — the cards on this page rest on a smoother, more diffuse shadow:
+      three soft layers instead of the card container's two (its tight 2 px layer drew a harder edge). Same edge, corners
+      and surface. Scoped to this page; the card container itself is unchanged. elevation.neutral.soft-smooth (PROPOSED) ── */
+.cmp-page .card {
+  --card-shadow: 0 1px 2px rgba(13, 17, 23, .03), 0 6px 16px -4px rgba(13, 17, 23, .05), 0 16px 32px -12px rgba(13, 17, 23, .08);
+  --card-shadow-hover: 0 1px 2px rgba(13, 17, 23, .04), 0 8px 20px -4px rgba(13, 17, 23, .07), 0 20px 40px -12px rgba(13, 17, 23, .10);
+}
+[data-theme="dark"] .cmp-page .card {
+  --card-shadow: 0 1px 2px rgba(13, 17, 23, .20), 0 6px 16px -4px rgba(13, 17, 23, .28), 0 16px 32px -12px rgba(13, 17, 23, .38);
+  --card-shadow-hover: 0 1px 2px rgba(13, 17, 23, .25), 0 8px 20px -4px rgba(13, 17, 23, .32), 0 20px 40px -12px rgba(13, 17, 23, .42);
+}
 @media (prefers-reduced-motion: reduce) { .cmp-page { transition: none; } }
 </style>
 <!-- ▲ COMPONENT · company -->
@@ -6264,10 +6276,10 @@ html.cmp-lock, html.cmp-lock body { overflow: hidden !important; }
 @media (prefers-reduced-motion: reduce) { .switch-knob, .switch-track { transition: none; } }
 </style>
 <!-- ▲ COMPONENT · switch -->
-<!-- ▼ COMPONENT · settings v1.0.0 · verbatim copy of App-flows/settings/settings.css — do not edit here -->
+<!-- ▼ COMPONENT · settings v1.2.0 · verbatim copy of App-flows/settings/settings.css — do not edit here -->
 <style data-component="settings">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · SETTINGS  (app flow · App-flows · App-login)                         v1.0.0
+   SHINE · SETTINGS  (app flow · App-flows · App-login)                         v1.2.0
    The hamburger menu's "Settings" — a PAGE that slides in over the tab, like Company (user 2026-12-11: sample 2
    "Grouped list", refined). Pair with settings.js (ShineSettings) — it builds the markup into <body>; nothing to paste.
    Read README.md before changing it.
@@ -6276,8 +6288,8 @@ html.cmp-lock, html.cmp-lock body { overflow: hidden !important; }
      │ (←)  Settings.                                                   │
      ├──────────────────────────────────────────────────────────────────┤
      │ ALERTS                                                           │  Eyebrow / md
-     │ ┌ card · radius 24 · inset 4 (the hamburger menu's card) ──────┐ │
-     │ │ (✉) Recruiter's Alerts · Choose the alerts you want to get › │ │  rows 80 · disc 36 · icon 16
+     │ ┌ card container (= Company's cards) · inset 4 ─────────────────┐ │
+     │ │ (✉) Recruiter's Alerts · Choose the alerts you want to get › │ │  rows 80 · the nav card's row: disc 40 · icon 20
      │ │ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ │ │  the onboarding sheets' soft line
      │ │ (◌) Privacy Status · Control who sees your contact …    (●) │ │  switch atom
      │ │ (@) Promotional Alerts · Emails from Shine partners …   (○) │ │
@@ -6288,26 +6300,28 @@ html.cmp-lock, html.cmp-lock body { overflow: hidden !important; }
      ├──────────────────────────────────────────────────────────────────┤  the sheets' sticky bottom
      │ [               Log out                 ]                         │  buttons atom · Secondary · destructive · lg
      └──────────────────────────────────────────────────────────────────┘
-   Load AFTER: buttons · top-app-bar · switch · notify (css + js where they have one).
+   v1.0.1 (user 2026-12-11): the cards' corners = Company's (the card container's size.radius.xl 16, was 2xl 24); rows 12.
+   v1.1.0 (user 2026-12-11): consistent with Company in every aspect — the groups ARE the card container (edge, soft shadow,
+          corners); the rows take the nav card's anatomy (disc 40 muted, icon 20, bold title, chevron 16, 22 inset, pressed hover).
+   v1.2.0 (user 2026-12-11): a smoother card shadow — the same one as Company and the About Shine / FAQs pages.
+   Load AFTER: buttons · top-app-bar · card-container · switch · notify (css + js where they have one).
    Tokens: scoped --stg-* (semantic, light + dark) — this file adds only the page layer, the grouped rows and the bar.
    ═══════════════════════════════════════════════════════════════════════ */
 .stg-page {
   /* COLOUR — DESIGN-SYSTEM.md §2.2 */
   --stg-base: #FAF9F6;                 /* surface.neutral.base — the page, the icon discs, the bottom bar */
-  --stg-raised: #FFFFFF;               /* surface.neutral.raised — the cards */
-  --stg-hover: #EEF1F5;                /* surface.neutral-state.hover */
-  --stg-pressed: #E4E7EC;              /* surface.neutral-state.pressed */
+  --stg-muted: #EEF1F5;                /* surface.neutral.muted — the icon discs (as the nav card) */
+  --stg-hover: #EEF1F5;                /* surface.neutral-state.hover — a row pressed / hovered (as the nav card) */
   --stg-ink: #0D1117;                  /* content.neutral.base — titles, icons (as the menu and Company) */
   --stg-ink-faded: #667085;            /* content.neutral.faded — lines, eyebrows, chevrons */
   --stg-line: #E4E7EC;                 /* stroke.neutral.base — the soft line between rows */
   --stg-edge: #EEF1F5;                 /* stroke.neutral.muted — the bottom bar's top edge */
   --stg-focus: #1A56FF;                /* stroke.neutral.focus */
-  --stg-raised-sh: 0 1px 3px rgba(13, 17, 23, .08), 0 1px 2px rgba(13, 17, 23, .04);   /* elevation.neutral.raised */
   --stg-drawer: -16px 0 40px -8px rgba(13, 17, 23, .18), -4px 0 12px -2px rgba(13, 17, 23, .08);   /* elevation.neutral.drawer */
   --stg-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;   /* typeface.family.brand */
 }
 [data-theme="dark"] .stg-page {
-  --stg-base: #0D1117; --stg-raised: #232A38; --stg-hover: #344054; --stg-pressed: #4A5260;
+  --stg-base: #0D1117; --stg-muted: #161B22; --stg-hover: #344054;
   --stg-ink: #F7F9FB; --stg-ink-faded: #98A2B3; --stg-line: #344054; --stg-edge: #344054; --stg-focus: #7EA3FF;
 }
 
@@ -6329,30 +6343,32 @@ html.stg-lock, html.stg-lock body { overflow: hidden !important; }
 .stg-body { display: flex; flex-direction: column; gap: 32px; }                            /* spacing.section.lg */
 .stg-eyebrow { margin: 0 0 12px; font: 700 12px/12px var(--stg-font); letter-spacing: 1.5px; text-transform: uppercase; color: var(--stg-ink-faded); }   /* Eyebrow / md */
 
-/* ── the grouped rows — the hamburger menu's card and row (user: "Grouped list"), rows 80 (user: more gap) ── */
-.stg-group { margin: 0; padding: 4px; list-style: none; border-radius: 24px;              /* size.radius.2xl · spacing.inset.xs */
-  background: var(--stg-raised); box-shadow: var(--stg-raised-sh); }
+/* ── the grouped rows (user: "Grouped list"), on THE CARD CONTAINER (v1.1.0, user: "maintain ui consistency in all aspects"
+      with Company): the group is a `.card` — the same surface, edge, soft shadow and corners as Company's cards — and each
+      row carries the nav card's anatomy: disc 40 on surface.neutral.muted · icon 20 · title Label / lg bold · line Body / sm
+      faded 4 under · chevron 16 · content on the card's 22 inset (4 + 18) · pressed surface.neutral-state.hover ── */
+.card.stg-group { margin: 0; padding: 4px; list-style: none; }                              /* the card container draws the rest · inset 4 around the rows */
 .stg-group > li { position: relative; }
 .stg-group > li + li::before {                                                             /* the onboarding sheets' soft line (combo box v4.6.0, as the menu) */
   content: ""; position: absolute; top: 0; left: 4%; right: 4%; height: 1px; pointer-events: none;
   background: linear-gradient(90deg, transparent, var(--stg-line) 18%, var(--stg-line) 82%, transparent);
 }
-.stg-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 80px; margin: 0;
-  padding: 22px 12px; border: 0; border-radius: 20px;                                      /* radius 24 − 4: concentric with the card */
+.stg-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 80px; margin: 0;   /* rows 80 (user: more gap) · gap = the nav card's inline.lg */
+  padding: 20px 18px; border: 0; border-radius: 12px;                                      /* 4 + 18 = the card's 22 inset · radius 16 − 4, concentric with the card */
   background: none; font: inherit; color: var(--stg-ink); text-align: left; cursor: pointer;
   -webkit-tap-highlight-color: transparent; transition: background-color 120ms ease; }
-.stg-row:active { background: var(--stg-pressed); }
+.stg-row:active { background: var(--stg-hover); }                                          /* = the nav card's pressed state */
 @media (hover: hover) { .stg-row:hover { background: var(--stg-hover); } }
 .stg-group > li:has(> .stg-row:active)::before, .stg-group > li:has(> .stg-row:active) + li::before { opacity: 0; }
 @media (hover: hover) { .stg-group > li:has(> .stg-row:hover)::before, .stg-group > li:has(> .stg-row:hover) + li::before { opacity: 0; } }
 .stg-row:focus-visible, .stg-tog:focus-within { outline: 2px solid var(--stg-focus); outline-offset: -2px; }
-.stg-ico { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 1024px;   /* the menu's disc */
-  background: var(--stg-base); color: var(--stg-ink); }                                    /* content.neutral.base (user 2026-12-11) */
-.stg-ico svg { display: block; width: 16px; height: 16px; }                                /* size.icon.md */
-.stg-tx { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.stg-t { font: 600 14px/20px var(--stg-font); }                                            /* Body / md semibold */
-.stg-s { font: 500 12px/18px var(--stg-font); color: var(--stg-ink-faded); }               /* Body / sm · faded */
-.stg-row > svg { flex: none; width: 14px; height: 14px; color: var(--stg-ink-faded); }     /* chevron · size.icon.sm (as the menu) */
+.stg-ico { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 1024px;   /* the nav card's disc (A.08 lg · subtle) */
+  background: var(--stg-muted); color: var(--stg-ink); }                                   /* surface.neutral.muted · content.neutral.base */
+.stg-ico svg { display: block; width: 20px; height: 20px; }                                /* size.icon.lg */
+.stg-tx { flex: 1; min-width: 0; display: grid; gap: 4px; }                                /* spacing.stack.xxs */
+.stg-t { font: 700 14px/14px var(--stg-font); }                                            /* the nav card's title · Label / lg bold */
+.stg-s { font: 500 12px/18px var(--stg-font); color: var(--stg-ink-faded); }               /* its line · Body / sm · faded */
+.stg-row > svg { flex: none; width: 16px; height: 16px; color: var(--stg-ink-faded); }     /* the nav card's chevron · size.icon.md */
 /* a switch row: the whole row is the switch's label — tap anywhere to flip it (the switch atom inside) */
 .stg-tog { cursor: pointer; }
 .stg-tog .switch::after { display: none; }                                                 /* the row is the touch area */
@@ -6360,6 +6376,17 @@ html.stg-lock, html.stg-lock body { overflow: hidden !important; }
 /* ── Log out — pinned at the bottom of the screen, the sheets' sticky bottom (as Report an Issue) ── */
 .stg-foot { flex: none; padding: 16px 24px calc(16px + env(safe-area-inset-bottom, 0px));
   background: var(--stg-base); border-top: 1px solid var(--stg-edge); }
+/* ── v1.2.0 (user 2026-12-11: "smooth shadow … a bit") — the cards on this page rest on a smoother, more diffuse shadow:
+      three soft layers instead of the card container's two (its tight 2 px layer drew a harder edge). Same edge, corners
+      and surface. Scoped to this page; the card container itself is unchanged. elevation.neutral.soft-smooth (PROPOSED) ── */
+.stg-page .card {
+  --card-shadow: 0 1px 2px rgba(13, 17, 23, .03), 0 6px 16px -4px rgba(13, 17, 23, .05), 0 16px 32px -12px rgba(13, 17, 23, .08);
+  --card-shadow-hover: 0 1px 2px rgba(13, 17, 23, .04), 0 8px 20px -4px rgba(13, 17, 23, .07), 0 20px 40px -12px rgba(13, 17, 23, .10);
+}
+[data-theme="dark"] .stg-page .card {
+  --card-shadow: 0 1px 2px rgba(13, 17, 23, .20), 0 6px 16px -4px rgba(13, 17, 23, .28), 0 16px 32px -12px rgba(13, 17, 23, .38);
+  --card-shadow-hover: 0 1px 2px rgba(13, 17, 23, .25), 0 8px 20px -4px rgba(13, 17, 23, .32), 0 20px 40px -12px rgba(13, 17, 23, .42);
+}
 @media (prefers-reduced-motion: reduce) { .stg-page, .stg-row { transition: none; } }
 </style>
 <!-- ▲ COMPONENT · settings -->
@@ -9726,10 +9753,10 @@ html.stg-lock, html.stg-lock body { overflow: hidden !important; }
 })();
 </script>
 <!-- ▲ PAGE · Company's pages -->
-<!-- ▼ COMPONENT · settings v1.0.0 · verbatim copy of App-flows/settings/settings.js — do not edit here -->
+<!-- ▼ COMPONENT · settings v1.1.0 · verbatim copy of App-flows/settings/settings.js — do not edit here -->
 <script data-component="settings">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · SETTINGS  (app flow · App-flows · App-login)                         v1.0.0
+   SHINE · SETTINGS  (app flow · App-flows · App-login)                         v1.1.0
    The hamburger menu's "Settings" — a PAGE that slides in over the tab, like Company (user 2026-12-11: sample 2
    "Grouped list", refined: rows 80, black icons, Log out pinned at the bottom, no version line). Built only from
    App-components. Pair with settings.css. Read README.md before changing it.
@@ -9751,12 +9778,12 @@ html.stg-lock, html.stg-lock body { overflow: hidden !important; }
    Builds into <body> the first time it opens — nothing to paste:
      PAGE  #stgPage  title bar ← "Settings." · ALERTS: Recruiter's Alerts › · Privacy Status (switch) · Promotional
                      Alerts (switch) · ACCOUNT: Change Password › · Blocked Recruiters › · bottom bar: [Log out]
-   Needs (load first): buttons (css) · top-app-bar (css + js) · switch (css) · notify (css + js, the toasts).
+   Needs (load first): buttons (css) · top-app-bar (css + js) · card-container (css) · switch (css) · notify (css + js, the toasts).
    Icons: the icons atom (verbatim below).
    ═══════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
-  var doc = global.document, VERSION = '1.0.0';
+  var doc = global.document, VERSION = '1.1.0';
   var AT = {
     "ic_arrow-left-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_arrow-left-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M8.28818 4C8.06711 4 7.85504 4.08781 7.69869 4.24414L2.24414 9.69869C2.16676 9.77603 2.1058 9.86783 2.06392 9.96857C2.02209 10.0696 2 10.1786 2 10.2882C2.00002 10.3976 2.0213 10.506 2.06303 10.6069C2.1049 10.7077 2.16655 10.8002 2.24414 10.8777L7.69869 16.3322C7.85507 16.4885 8.06724 16.5763 8.28818 16.5763C8.50916 16.5763 8.7213 16.4885 8.87766 16.3322C9.03392 16.176 9.12171 15.9637 9.1218 15.7427C9.1218 15.5217 9.03387 15.3095 8.87766 15.1532L4.84624 11.1218H16.1664C16.3873 11.1218 16.5997 11.0337 16.7559 10.8777C16.9121 10.7214 17 10.5091 17 10.2882C17 10.0672 16.9121 9.85496 16.7559 9.69869C16.5996 9.54246 16.3873 9.45455 16.1664 9.45455H4.84535L8.87766 5.42312C9.03398 5.26679 9.1218 5.05473 9.1218 4.83363C9.1218 4.61252 9.03399 4.40046 8.87766 4.24414C8.72133 4.08782 8.50929 4 8.28818 4Z\" fill=\"currentColor\"/></svg>",
     "ic_chevron-right-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_chevron-right-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M8.37402 2C8.08113 2.00007 7.79989 2.11613 7.59277 2.32324C7.38566 2.53036 7.2696 2.81159 7.26953 3.10449C7.26953 3.39736 7.38576 3.67859 7.59277 3.88574L13.332 9.62402L7.59277 15.3643C7.38576 15.5714 7.26953 15.8526 7.26953 16.1455C7.2696 16.4384 7.38566 16.7196 7.59277 16.9268C7.79989 17.1339 8.08113 17.2499 8.37402 17.25C8.6669 17.25 8.94812 17.1338 9.15527 16.9268L15.6758 10.4062C15.7785 10.3038 15.8604 10.1819 15.916 10.0479C15.9716 9.91385 16 9.77009 16 9.625C16 9.47991 15.9716 9.33615 15.916 9.20215C15.8604 9.06813 15.7785 8.9462 15.6758 8.84375L9.15527 2.32324C8.94812 2.11623 8.6669 2 8.37402 2Z\" fill=\"currentColor\"/></svg>",
@@ -9816,7 +9843,7 @@ html.stg-lock, html.stg-lock body { overflow: hidden !important; }
         '<div class="stg-scroll" id="stgScroll"><div class="stg-body">' +
           GROUPS.map(function (g) {
             return '<section aria-labelledby="stgG' + g.id + '"><h2 class="stg-eyebrow" id="stgG' + g.id + '">' + esc(g.title) + '</h2>' +
-              '<ul class="stg-group">' + g.rows.map(row).join('') + '</ul></section>';
+              '<ul class="card stg-group">' + g.rows.map(row).join('') + '</ul></section>';
           }).join('') +
         '</div></div>' +
         '<div class="stg-foot"><button class="btn btn--secondary btn--destructive btn--lg btn--block" type="button" data-stg="logout">Log out</button></div>' +
