@@ -4408,10 +4408,11 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 }
 </style>
 <!-- ▲ COMPONENT · bottom-sheet -->
-<!-- ▼ COMPONENT · hamburger-menu v1.5.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.css — do not edit here -->
+<!-- ▼ COMPONENT · hamburger-menu v1.6.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.css — do not edit here -->
 <style data-component="hamburger-menu">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.5.0
+   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.6.0
+   v1.6.0 (user 2026-12-11) · option icons in content.neutral.base (black), not content.neutral.brand (blue) — the same as Company and Settings
    v1.5.0 (user 2026-12-09) · options one DS step smaller: label Body / md 14 → Body / sm 12 · icon size.icon.lg 20 → md 16 · chevron md 16 → sm 14 (rows unchanged)
    v1.4.0 (user 2026-12-09) · View profile in the app's black (the buttons atom's Primary: surface.inverse.base), a little wider (sides 22 → 30)
    v1.3.0 (user 2026-12-09) · profile block: sits lower (top 20 → 32), photo 25 % smaller (72 → 54), View profile pill wider (side padding 12 → 22)
@@ -4659,7 +4660,7 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
 .hm-ico {
   display: grid; place-items: center; flex: none; border-radius: var(--hm-radius-full);
   width: calc(var(--hm-icon-lg) + 2 * var(--hm-spacing-inset-md)); height: calc(var(--hm-icon-lg) + 2 * var(--hm-spacing-inset-md));   /* 36 = 20 + 8 · 2 — the disc keeps its size (v1.5.0) so the rows stay 60 */
-  background: var(--hm-surface-neutral-base); color: var(--hm-content-neutral-brand);
+  background: var(--hm-surface-neutral-base); color: var(--hm-content-neutral-base);   /* v1.6.0: content.neutral.base (was content.neutral.brand) — as Company and Settings */
 }
 .hm-ico svg { width: var(--hm-icon-md); height: var(--hm-icon-md); }   /* size.icon.md 16 (v1.5.0, was lg 20) */
 .hm-label { flex: 1; min-width: 0; }
@@ -6197,6 +6198,171 @@ html.cmp-lock, html.cmp-lock body { overflow: hidden !important; }
 @media (prefers-reduced-motion: reduce) { .cmp-page { transition: none; } }
 </style>
 <!-- ▲ COMPONENT · company -->
+<!-- ▼ COMPONENT · switch v1.0.0 · verbatim copy of App-components/atoms/switch/switch.css — do not edit here -->
+<style data-component="switch">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · SWITCH  (app component · App-login · atoms/)                                      v1.0.0
+   An on / off choice that applies at once — "I'm a fresher". A native checkbox (role="switch") under a 36 × 20 track
+   with a 16 knob. Moved out of the PU modal (its .apf-switch, 2026-12-02) on 2026-12-09 so every flow takes it from
+   here (user: flows are built from App-components only) — the same size, colours and motion.
+   No design-system spec yet: ⚠️ proposed size.toggle.track 36 × 20 · size.toggle.knob 16.
+
+     <label class="switch"><span class="switch-text">I’m a fresher</span>
+       <input type="checkbox" role="switch">
+       <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></label>
+
+   Classes   .switch (the label — 40 tall touch area) · .switch-text · .switch-track · .switch-knob
+   States    off · on (:checked) · keyboard focus (ring on the track) · disabled (input disabled)
+   Semantic tokens only — light and dark. CSS only: the page / flow reads input.checked (change event).
+   ▶ BEFORE CHANGING IT: read README.md here.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.switch {
+  /* COLOUR — DESIGN-SYSTEM.md §2.2 (light) */
+  --sw-text: #344054;                        /* content.neutral.muted — the label */
+  --sw-off: #E4E7EC;                         /* stroke.neutral.base — the track, off */
+  --sw-on: #1A56FF;                          /* surface.brand.brand-intense — the track, on */
+  --sw-knob: #FFFFFF;                        /* content.on-fill-dark.base — the knob */
+  --sw-knob-shadow: 0 1px 3px rgba(13, 17, 23, .28);   /* elevation.neutral.raised (tightened for a 16 knob) */
+  --sw-ring: 0 0 0 4px rgba(26, 86, 255, .10);         /* elevation.focus.default */
+  --sw-dis: rgba(13, 17, 23, .36);           /* content.neutral.disabled */
+  /* SIZE · SPACE · TYPE · MOTION */
+  --sw-gap: 8px;                             /* spacing.inline.md — text ↔ track */
+  --sw-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;   /* typeface.family.brand */
+  --sw-ease: cubic-bezier(.32, .72, 0, 1);   /* motion.sheet */
+
+  position: relative; display: inline-flex; align-items: center; gap: var(--sw-gap);
+  cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+}
+.switch, .switch *, .switch *::before, .switch *::after { box-sizing: border-box; }
+.switch::after { content: ""; position: absolute; inset: -10px -8px; }                       /* 40 tall touch area */
+.switch-text { font: 600 12px/18px var(--sw-font); color: var(--sw-text); white-space: nowrap; }   /* Body / sm semibold */
+.switch input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.switch-track {
+  position: relative; flex: none; width: 36px; height: 20px; border-radius: 1024px;          /* ⚠️ proposed size.toggle.track */
+  background: var(--sw-off); transition: background-color 200ms ease;
+}
+.switch-knob {
+  position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 1024px; /* ⚠️ proposed size.toggle.knob */
+  background: var(--sw-knob); box-shadow: var(--sw-knob-shadow); transition: transform 200ms var(--sw-ease);
+}
+.switch input:checked ~ .switch-track { background: var(--sw-on); }
+.switch input:checked ~ .switch-track .switch-knob { transform: translateX(16px); }
+.switch input:focus-visible ~ .switch-track { box-shadow: var(--sw-ring); }
+.switch:has(input:disabled) { cursor: not-allowed; }
+.switch:has(input:disabled) .switch-text { color: var(--sw-dis); }
+.switch input:disabled ~ .switch-track { opacity: .5; }
+
+/* the same tokens, dark column of §2.2 */
+[data-theme="dark"] .switch {
+  --sw-text: #C8CED7;                        /* content.neutral.muted */
+  --sw-off: #344054;                         /* stroke.neutral.base */
+  --sw-on: #1A56FF;                          /* surface.brand.brand-intense */
+  --sw-ring: 0 0 0 4px rgba(126, 163, 255, .24);   /* elevation.focus.default (dark) */
+  --sw-dis: rgba(255, 255, 255, .36);        /* content.neutral.disabled */
+}
+@media (prefers-reduced-motion: reduce) { .switch-knob, .switch-track { transition: none; } }
+</style>
+<!-- ▲ COMPONENT · switch -->
+<!-- ▼ COMPONENT · settings v1.0.0 · verbatim copy of App-flows/settings/settings.css — do not edit here -->
+<style data-component="settings">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · SETTINGS  (app flow · App-flows · App-login)                         v1.0.0
+   The hamburger menu's "Settings" — a PAGE that slides in over the tab, like Company (user 2026-12-11: sample 2
+   "Grouped list", refined). Pair with settings.js (ShineSettings) — it builds the markup into <body>; nothing to paste.
+   Read README.md before changing it.
+
+     ┌ title bar (top-app-bar · title · back) ─────────────────────────┐
+     │ (←)  Settings.                                                   │
+     ├──────────────────────────────────────────────────────────────────┤
+     │ ALERTS                                                           │  Eyebrow / md
+     │ ┌ card · radius 24 · inset 4 (the hamburger menu's card) ──────┐ │
+     │ │ (✉) Recruiter's Alerts · Choose the alerts you want to get › │ │  rows 80 · disc 36 · icon 16
+     │ │ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ │ │  the onboarding sheets' soft line
+     │ │ (◌) Privacy Status · Control who sees your contact …    (●) │ │  switch atom
+     │ │ (@) Promotional Alerts · Emails from Shine partners …   (○) │ │
+     │ └──────────────────────────────────────────────────────────────┘ │
+     │ ACCOUNT                                                          │
+     │ │ (▤) Change Password                                        › │ │
+     │ │ (♙) Blocked Recruiters                                     › │ │
+     ├──────────────────────────────────────────────────────────────────┤  the sheets' sticky bottom
+     │ [               Log out                 ]                         │  buttons atom · Secondary · destructive · lg
+     └──────────────────────────────────────────────────────────────────┘
+   Load AFTER: buttons · top-app-bar · switch · notify (css + js where they have one).
+   Tokens: scoped --stg-* (semantic, light + dark) — this file adds only the page layer, the grouped rows and the bar.
+   ═══════════════════════════════════════════════════════════════════════ */
+.stg-page {
+  /* COLOUR — DESIGN-SYSTEM.md §2.2 */
+  --stg-base: #FAF9F6;                 /* surface.neutral.base — the page, the icon discs, the bottom bar */
+  --stg-raised: #FFFFFF;               /* surface.neutral.raised — the cards */
+  --stg-hover: #EEF1F5;                /* surface.neutral-state.hover */
+  --stg-pressed: #E4E7EC;              /* surface.neutral-state.pressed */
+  --stg-ink: #0D1117;                  /* content.neutral.base — titles, icons (as the menu and Company) */
+  --stg-ink-faded: #667085;            /* content.neutral.faded — lines, eyebrows, chevrons */
+  --stg-line: #E4E7EC;                 /* stroke.neutral.base — the soft line between rows */
+  --stg-edge: #EEF1F5;                 /* stroke.neutral.muted — the bottom bar's top edge */
+  --stg-focus: #1A56FF;                /* stroke.neutral.focus */
+  --stg-raised-sh: 0 1px 3px rgba(13, 17, 23, .08), 0 1px 2px rgba(13, 17, 23, .04);   /* elevation.neutral.raised */
+  --stg-drawer: -16px 0 40px -8px rgba(13, 17, 23, .18), -4px 0 12px -2px rgba(13, 17, 23, .08);   /* elevation.neutral.drawer */
+  --stg-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;   /* typeface.family.brand */
+}
+[data-theme="dark"] .stg-page {
+  --stg-base: #0D1117; --stg-raised: #232A38; --stg-hover: #344054; --stg-pressed: #4A5260;
+  --stg-ink: #F7F9FB; --stg-ink-faded: #98A2B3; --stg-line: #344054; --stg-edge: #344054; --stg-focus: #7EA3FF;
+}
+
+/* ── the page — an app screen over the tab, from the right (= Company / Report an Issue: 300 in · 260 out · drawer edge) ── */
+html.stg-lock, html.stg-lock body { overflow: hidden !important; }
+.stg-page {
+  position: fixed; inset: 0; z-index: 110; display: flex; flex-direction: column;          /* above the menu (102), as Company */
+  background: var(--stg-base); color: var(--stg-ink); font-family: var(--stg-font);
+  -webkit-font-smoothing: antialiased; text-align: left; outline: none;
+  transform: translate3d(100%, 0, 0); transition: transform 260ms cubic-bezier(.32, .72, 0, 1), box-shadow 260ms ease;
+}
+.stg-page[hidden] { display: none !important; }
+.stg-page.is-open { transform: none; transition-duration: 300ms; box-shadow: var(--stg-drawer); }
+.stg-page.stg-instant { transition: none !important; }                                   /* already in place (the page-only file) */
+.stg-page > .stp { flex: none; }
+.stg-page * { box-sizing: border-box; }
+.stg-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: 8px 24px 24px; }                                                                /* the 24 gutter · the bar below carries the safe area */
+.stg-body { display: flex; flex-direction: column; gap: 32px; }                            /* spacing.section.lg */
+.stg-eyebrow { margin: 0 0 12px; font: 700 12px/12px var(--stg-font); letter-spacing: 1.5px; text-transform: uppercase; color: var(--stg-ink-faded); }   /* Eyebrow / md */
+
+/* ── the grouped rows — the hamburger menu's card and row (user: "Grouped list"), rows 80 (user: more gap) ── */
+.stg-group { margin: 0; padding: 4px; list-style: none; border-radius: 24px;              /* size.radius.2xl · spacing.inset.xs */
+  background: var(--stg-raised); box-shadow: var(--stg-raised-sh); }
+.stg-group > li { position: relative; }
+.stg-group > li + li::before {                                                             /* the onboarding sheets' soft line (combo box v4.6.0, as the menu) */
+  content: ""; position: absolute; top: 0; left: 4%; right: 4%; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--stg-line) 18%, var(--stg-line) 82%, transparent);
+}
+.stg-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 80px; margin: 0;
+  padding: 22px 12px; border: 0; border-radius: 20px;                                      /* radius 24 − 4: concentric with the card */
+  background: none; font: inherit; color: var(--stg-ink); text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: background-color 120ms ease; }
+.stg-row:active { background: var(--stg-pressed); }
+@media (hover: hover) { .stg-row:hover { background: var(--stg-hover); } }
+.stg-group > li:has(> .stg-row:active)::before, .stg-group > li:has(> .stg-row:active) + li::before { opacity: 0; }
+@media (hover: hover) { .stg-group > li:has(> .stg-row:hover)::before, .stg-group > li:has(> .stg-row:hover) + li::before { opacity: 0; } }
+.stg-row:focus-visible, .stg-tog:focus-within { outline: 2px solid var(--stg-focus); outline-offset: -2px; }
+.stg-ico { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 1024px;   /* the menu's disc */
+  background: var(--stg-base); color: var(--stg-ink); }                                    /* content.neutral.base (user 2026-12-11) */
+.stg-ico svg { display: block; width: 16px; height: 16px; }                                /* size.icon.md */
+.stg-tx { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.stg-t { font: 600 14px/20px var(--stg-font); }                                            /* Body / md semibold */
+.stg-s { font: 500 12px/18px var(--stg-font); color: var(--stg-ink-faded); }               /* Body / sm · faded */
+.stg-row > svg { flex: none; width: 14px; height: 14px; color: var(--stg-ink-faded); }     /* chevron · size.icon.sm (as the menu) */
+/* a switch row: the whole row is the switch's label — tap anywhere to flip it (the switch atom inside) */
+.stg-tog { cursor: pointer; }
+.stg-tog .switch::after { display: none; }                                                 /* the row is the touch area */
+
+/* ── Log out — pinned at the bottom of the screen, the sheets' sticky bottom (as Report an Issue) ── */
+.stg-foot { flex: none; padding: 16px 24px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: var(--stg-base); border-top: 1px solid var(--stg-edge); }
+@media (prefers-reduced-motion: reduce) { .stg-page, .stg-row { transition: none; } }
+</style>
+<!-- ▲ COMPONENT · settings -->
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shine Login"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-startup-image" href="icons/launch-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js")})</script>
 </head>
 <body>
@@ -9560,6 +9726,164 @@ html.cmp-lock, html.cmp-lock body { overflow: hidden !important; }
 })();
 </script>
 <!-- ▲ PAGE · Company's pages -->
+<!-- ▼ COMPONENT · settings v1.0.0 · verbatim copy of App-flows/settings/settings.js — do not edit here -->
+<script data-component="settings">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · SETTINGS  (app flow · App-flows · App-login)                         v1.0.0
+   The hamburger menu's "Settings" — a PAGE that slides in over the tab, like Company (user 2026-12-11: sample 2
+   "Grouped list", refined: rows 80, black icons, Log out pinned at the bottom, no version line). Built only from
+   App-components. Pair with settings.css. Read README.md before changing it.
+   No inner pages or flow yet (user): a row that opens a page shows a toast, Log out shows a toast. The two switches
+   apply at once and are remembered on the phone.
+
+     ShineSettings.open({ trigger, instant })   the page, from the right (instant: already in place) · focus to ←,
+                                                back to `trigger` on close
+     ShineSettings.close() · .isOpen() · .back()   back(): Android Back — closes Settings → true
+     ShineSettings.setup({ option, toggle, logout })
+                                                option(id) — a row that opens a page (id: 'alerts' | 'password' | 'blocked';
+                                                default: a toast "Opens …" until the pages exist)
+                                                toggle(id, on) — a switch changed (id: 'privacy' | 'promo'; the toast shows either way)
+                                                logout() — Log out (default: a toast until it's built)
+     ShineSettings.get(id) · .set(id, on)       a switch's state
+     ShineSettings.page()                       the page element (built on first use)
+     event shine:settings on document · detail { stage: 'open' | 'close' | 'option' | 'toggle' | 'logout', id, on }
+
+   Builds into <body> the first time it opens — nothing to paste:
+     PAGE  #stgPage  title bar ← "Settings." · ALERTS: Recruiter's Alerts › · Privacy Status (switch) · Promotional
+                     Alerts (switch) · ACCOUNT: Change Password › · Blocked Recruiters › · bottom bar: [Log out]
+   Needs (load first): buttons (css) · top-app-bar (css + js) · switch (css) · notify (css + js, the toasts).
+   Icons: the icons atom (verbatim below).
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+  var doc = global.document, VERSION = '1.0.0';
+  var AT = {
+    "ic_arrow-left-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_arrow-left-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M8.28818 4C8.06711 4 7.85504 4.08781 7.69869 4.24414L2.24414 9.69869C2.16676 9.77603 2.1058 9.86783 2.06392 9.96857C2.02209 10.0696 2 10.1786 2 10.2882C2.00002 10.3976 2.0213 10.506 2.06303 10.6069C2.1049 10.7077 2.16655 10.8002 2.24414 10.8777L7.69869 16.3322C7.85507 16.4885 8.06724 16.5763 8.28818 16.5763C8.50916 16.5763 8.7213 16.4885 8.87766 16.3322C9.03392 16.176 9.12171 15.9637 9.1218 15.7427C9.1218 15.5217 9.03387 15.3095 8.87766 15.1532L4.84624 11.1218H16.1664C16.3873 11.1218 16.5997 11.0337 16.7559 10.8777C16.9121 10.7214 17 10.5091 17 10.2882C17 10.0672 16.9121 9.85496 16.7559 9.69869C16.5996 9.54246 16.3873 9.45455 16.1664 9.45455H4.84535L8.87766 5.42312C9.03398 5.26679 9.1218 5.05473 9.1218 4.83363C9.1218 4.61252 9.03399 4.40046 8.87766 4.24414C8.72133 4.08782 8.50929 4 8.28818 4Z\" fill=\"currentColor\"/></svg>",
+    "ic_chevron-right-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_chevron-right-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M8.37402 2C8.08113 2.00007 7.79989 2.11613 7.59277 2.32324C7.38566 2.53036 7.2696 2.81159 7.26953 3.10449C7.26953 3.39736 7.38576 3.67859 7.59277 3.88574L13.332 9.62402L7.59277 15.3643C7.38576 15.5714 7.26953 15.8526 7.26953 16.1455C7.2696 16.4384 7.38566 16.7196 7.59277 16.9268C7.79989 17.1339 8.08113 17.2499 8.37402 17.25C8.6669 17.25 8.94812 17.1338 9.15527 16.9268L15.6758 10.4062C15.7785 10.3038 15.8604 10.1819 15.916 10.0479C15.9716 9.91385 16 9.77009 16 9.625C16 9.47991 15.9716 9.33615 15.916 9.20215C15.8604 9.06813 15.7785 8.9462 15.6758 8.84375L9.15527 2.32324C8.94812 2.11623 8.6669 2 8.37402 2Z\" fill=\"currentColor\"/></svg>",
+    "ic_message-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_message-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M17.0994 6.97548C17.0994 5.74285 16.7504 4.96368 16.2358 4.4858C15.7129 4.00024 14.9212 3.73453 13.8584 3.73453H6.14223C5.07943 3.73453 4.28774 4.00024 3.76483 4.4858C3.25023 4.96368 2.90128 5.74285 2.90128 6.97548V12.3768C2.90128 13.6094 3.25023 14.3886 3.76483 14.8664C4.28774 15.352 5.07943 15.6177 6.14223 15.6177H13.8584C14.9212 15.6177 15.7129 15.352 16.2358 14.8664C16.7504 14.3886 17.0994 13.6094 17.0994 12.3768V6.97548ZM13.4734 6.87902C13.7397 6.66634 14.1279 6.70988 14.3407 6.97623C14.5534 7.24261 14.5098 7.63081 14.2435 7.84355L11.8284 9.7726L11.8276 9.77335C10.8079 10.5851 9.18524 10.585 8.16547 9.77335L8.16396 9.77184L5.75642 7.84279L5.70895 7.80135C5.48568 7.58205 5.46083 7.22495 5.66072 6.97548C5.86058 6.72606 6.21412 6.67289 6.4768 6.84285L6.52804 6.87978L8.93407 8.80732L9.0456 8.88719C9.62537 9.25928 10.5249 9.23256 11.059 8.80732L13.4734 6.87902ZM18.3337 12.3768C18.3337 13.8448 17.911 14.9947 17.0753 15.7707C16.2478 16.539 15.1104 16.852 13.8584 16.852H6.14223C4.8902 16.852 3.75281 16.539 2.92539 15.7707C2.08969 14.9947 1.66699 13.8448 1.66699 12.3768V6.97548C1.66699 5.50749 2.08969 4.35757 2.92539 3.58156C3.75281 2.81328 4.8902 2.50024 6.14223 2.50024H13.8584C15.1104 2.50024 16.2478 2.81328 17.0753 3.58156C17.911 4.35757 18.3337 5.50749 18.3337 6.97548V12.3768Z\" fill=\"currentColor\"/></svg>",
+    "ic_eye-off-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_eye-off-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M16.1584 13.2609L17.2054 12.2029L17.9214 11.3719L18.2964 10.8779L18.6334 10.3259L18.7154 10.1139L18.7254 9.9999L18.6844 9.7759L18.6334 9.6739L18.2594 9.0689L17.5544 8.1879L16.5084 7.0739L15.8214 6.4309L15.1194 5.8429L14.0574 5.0839L12.9534 4.4729L12.2504 4.1809L11.8504 4.0499L11.1414 3.8799L10.7314 3.8179L10.0194 3.7749L9.60639 3.7879L8.89439 3.8739L8.48739 3.9589L7.78039 4.1709L7.07139 4.4619L7.97539 5.4349L8.49139 5.2529L9.09839 5.1069L10.0004 5.0249L10.6004 5.0619L11.2044 5.1709L12.1234 5.4719L12.7464 5.7659L13.6964 6.3439L14.6614 7.0809L15.6364 7.9699L16.6144 9.0119L17.2464 9.8029L17.3674 9.9999L16.9374 10.6009L16.2894 11.3529L15.6364 12.0299L14.8114 12.7889L15.6634 13.7049L16.1584 13.2609ZM13.3034 9.3119L13.1064 8.6799L12.7894 8.0999L12.3644 7.5919L11.8494 7.1769L11.2634 6.8709L10.6284 6.6849L9.96939 6.6259L9.63939 6.6449L9.17939 6.7299L10.2614 7.8939L10.6174 7.9669L11.0014 8.1269L11.3484 8.3579L11.5024 8.4979L11.7664 8.8199L11.9634 9.1869L12.0834 9.5859L12.1194 9.8929L13.2024 11.0579L13.3034 10.6879L13.3614 10.2999V9.6999L13.3034 9.3119ZM16.3404 17.6679L16.5774 17.7249L16.8184 17.6859L16.9284 17.6319L17.1074 17.4659L17.2084 17.2439L17.2254 17.1229L17.1864 16.8819L17.0584 16.6739L3.85839 2.4739L3.66039 2.3319L3.42339 2.2749L3.18239 2.3139L2.97439 2.4419L2.83239 2.6399L2.77539 2.8769L2.81439 3.1179L2.94239 3.3259L16.1424 17.5259L16.3404 17.6679ZM6.68539 9.3719L6.62639 9.9689L6.63939 10.2999L6.78039 11.0089L7.01039 11.5639L7.17739 11.8489L7.63639 12.4079L7.88339 12.6279L8.38239 12.9609L9.05039 13.2379L9.37239 13.3149L9.96939 13.3739L10.3614 13.3549L10.8214 13.2699L9.73939 12.1059L9.38339 12.0329L8.99939 11.8729L8.65239 11.6419L8.49839 11.5019L8.23439 11.1799L8.03739 10.8129L7.91739 10.4139L7.88139 10.1069L6.79839 8.9419L6.68539 9.3719ZM2.44639 11.8119L3.13239 12.5619L3.83039 13.2499L4.52939 13.8709L5.23339 14.4269L5.94339 14.9159L6.65939 15.3339L7.38439 15.6769L7.78039 15.8289L8.52139 16.0489L9.23239 16.1769L9.64439 16.2149H10.3564L10.7684 16.1769L11.5134 16.0409L12.2204 15.8289L12.9294 15.5379L12.0254 14.5649L11.5094 14.7469L10.9024 14.8929L10.3004 14.9659H9.70039L9.09839 14.8929L8.49139 14.7469L7.56639 14.3899L6.62239 13.8669L5.66239 13.1819L4.69039 12.3429L3.71139 11.3529L3.06339 10.6009L2.63339 9.9999L3.06339 9.3989L3.71139 8.6469L4.36439 7.9699L5.18939 7.2109L4.33739 6.2949L3.48139 7.0849L2.44639 8.1879L1.74139 9.0689L1.31639 9.7759L1.27539 9.9999L1.31639 10.2239L1.36739 10.3259L1.74139 10.9309L2.44639 11.8119Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"currentColor\"/></svg>",
+    "ic_at-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_at-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M10.3962 2.01059C12.3729 2.11066 14.2485 2.93922 15.6547 4.34534C17.1544 5.84511 17.9976 7.879 18 10C18 11.1885 17.7156 12.1352 17.2182 12.7818C16.7239 13.4243 16.0113 13.7817 15.1229 13.7818C14.1735 13.7818 13.4233 13.374 12.9269 12.6441L12.8337 12.5064L12.7172 12.6261C12.2186 13.1425 11.5833 13.5071 10.8856 13.6758C10.1879 13.8446 9.45596 13.811 8.77648 13.5794C8.09706 13.3479 7.49715 12.9272 7.04767 12.3676C6.59831 11.8079 6.3178 11.1318 6.23835 10.4184C6.15891 9.70506 6.28431 8.98382 6.59958 8.33898C6.91494 7.69417 7.40723 7.15184 8.01907 6.77648C8.63095 6.40119 9.33737 6.20817 10.0551 6.21928C10.7728 6.23046 11.4732 6.44486 12.0731 6.83898L12.2246 6.93962L12.2775 6.76483C12.3308 6.58855 12.4452 6.43671 12.6006 6.33792C12.7562 6.23909 12.9426 6.19987 13.125 6.2267C13.3074 6.25356 13.4738 6.34563 13.5943 6.48517C13.7148 6.6247 13.7818 6.80294 13.7818 6.98729V10C13.7818 10.7113 13.9099 11.3272 14.1547 11.7246L14.1557 11.7256C14.2645 11.9001 14.3936 12.0331 14.5572 12.1208C14.7204 12.2081 14.9077 12.2447 15.1229 12.2447C15.3379 12.2446 15.5245 12.208 15.6875 12.1208C15.8511 12.0331 15.9803 11.9001 16.089 11.7256L16.09 11.7246C16.3365 11.3268 16.4629 10.7108 16.4629 10C16.4629 8.72168 16.0841 7.47178 15.3739 6.4089C14.6638 5.34616 13.6544 4.51776 12.4735 4.0286C11.2926 3.53945 9.99307 3.41171 8.73941 3.66102C7.48565 3.9104 6.33399 4.52618 5.43008 5.43008C4.52618 6.33399 3.9104 7.48565 3.66102 8.73941C3.41171 9.99307 3.53945 11.2926 4.0286 12.4735C4.51776 13.6544 5.34616 14.6638 6.4089 15.3739C7.47178 16.0841 8.72168 16.4629 10 16.4629C11.3387 16.4629 12.7883 16.0521 13.7924 15.3856C13.9621 15.2728 14.1699 15.2321 14.3697 15.2722C14.5695 15.3125 14.7452 15.431 14.8581 15.6006C14.9709 15.7704 15.0116 15.9781 14.9714 16.178C14.9311 16.3777 14.8136 16.5534 14.6441 16.6663C13.3916 17.4991 11.6535 18 10 18C7.87827 18 5.84351 17.1571 4.34322 15.6568C2.84293 14.1565 2 12.1217 2 10C2 7.87827 2.84293 5.84351 4.34322 4.34322C5.84351 2.84293 7.87827 2 10 2L10.3962 2.01059ZM10.8591 7.92585C10.449 7.756 9.99784 7.71221 9.5625 7.79873C9.12705 7.88535 8.72708 8.09919 8.41314 8.41314C8.09919 8.72708 7.88535 9.12705 7.79873 9.5625C7.71221 9.99784 7.756 10.449 7.92585 10.8591C8.09575 11.2693 8.38402 11.6199 8.75318 11.8665C9.12228 12.1131 9.55611 12.2447 10 12.2447C10.5954 12.2447 11.1659 12.0078 11.5869 11.5869C12.0078 11.1659 12.2447 10.5954 12.2447 10C12.2447 9.55611 12.1131 9.12228 11.8665 8.75318C11.6199 8.38402 11.2693 8.09575 10.8591 7.92585Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"currentColor\"/></svg>",
+    "ic_id-card-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_id-card-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M5.87422 15.5C5.9399 15.5494 6.01468 15.5853 6.09426 15.6057C6.17385 15.6262 6.25669 15.6307 6.33803 15.6191C6.41937 15.6075 6.49763 15.58 6.56832 15.5381C6.63901 15.4962 6.70075 15.4408 6.75 15.375C7.12841 14.8705 7.61909 14.4609 8.1832 14.1789C8.7473 13.8968 9.36932 13.75 10 13.75C10.6307 13.75 11.2527 13.8968 11.8168 14.1789C12.3809 14.4609 12.8716 14.8705 13.25 15.375C13.2992 15.4407 13.3609 15.496 13.4316 15.5378C13.5022 15.5796 13.5804 15.6071 13.6616 15.6187C13.7429 15.6303 13.8256 15.6258 13.9051 15.6054C13.9846 15.5851 14.0593 15.5492 14.125 15.5C14.1907 15.4508 14.246 15.3891 14.2878 15.3184C14.3296 15.2478 14.3571 15.1696 14.3687 15.0884C14.3803 15.0071 14.3758 14.9244 14.3554 14.8449C14.3351 14.7654 14.2992 14.6907 14.25 14.625C13.6966 13.883 12.9586 13.2988 12.1094 12.9305C12.5748 12.5056 12.9008 11.9499 13.0447 11.3364C13.1887 10.7229 13.1438 10.0802 12.9159 9.49267C12.688 8.90514 12.2879 8.40023 11.7679 8.0442C11.248 7.68816 10.6325 7.49765 10.0023 7.49765C9.37218 7.49765 8.75673 7.68816 8.23678 8.0442C7.71682 8.40023 7.31666 8.90514 7.08879 9.49267C6.86093 10.0802 6.81602 10.7229 6.95995 11.3364C7.10388 11.9499 7.42993 12.5056 7.89531 12.9305C7.0444 13.2981 6.30472 13.8824 5.75 14.625C5.65046 14.7575 5.60763 14.9241 5.63092 15.0882C5.65422 15.2523 5.74173 15.4004 5.87422 15.5ZM10 8.75C10.3708 8.75 10.7334 8.85997 11.0417 9.06599C11.35 9.27202 11.5904 9.56486 11.7323 9.90747C11.8742 10.2501 11.9113 10.6271 11.839 10.9908C11.7666 11.3545 11.588 11.6886 11.3258 11.9508C11.0636 12.213 10.7295 12.3916 10.3658 12.464C10.0021 12.5363 9.62508 12.4992 9.28247 12.3573C8.93986 12.2154 8.64702 11.975 8.44099 11.6667C8.23497 11.3584 8.125 10.9958 8.125 10.625C8.125 10.1277 8.32254 9.65081 8.67417 9.29917C9.02581 8.94754 9.50272 8.75 10 8.75ZM15.625 1.875H4.375C4.04348 1.875 3.72554 2.0067 3.49112 2.24112C3.2567 2.47554 3.125 2.79348 3.125 3.125V16.875C3.125 17.2065 3.2567 17.5245 3.49112 17.7589C3.72554 17.9933 4.04348 18.125 4.375 18.125H15.625C15.9565 18.125 16.2745 17.9933 16.5089 17.7589C16.7433 17.5245 16.875 17.2065 16.875 16.875V3.125C16.875 2.79348 16.7433 2.47554 16.5089 2.24112C16.2745 2.0067 15.9565 1.875 15.625 1.875ZM15.625 16.875H4.375V3.125H15.625V16.875ZM6.875 5C6.875 4.83424 6.94085 4.67527 7.05806 4.55806C7.17527 4.44085 7.33424 4.375 7.5 4.375H12.5C12.6658 4.375 12.8247 4.44085 12.9419 4.55806C13.0592 4.67527 13.125 4.83424 13.125 5C13.125 5.16576 13.0592 5.32473 12.9419 5.44194C12.8247 5.55915 12.6658 5.625 12.5 5.625H7.5C7.33424 5.625 7.17527 5.55915 7.05806 5.44194C6.94085 5.32473 6.875 5.16576 6.875 5Z\" fill=\"currentColor\"/></svg>",
+    "ic_user-working-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_user-working-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M10.1552 12.472C11.0414 12.4722 11.7604 13.1801 11.7605 14.0537C11.7604 14.9273 11.0414 15.6353 10.1552 15.6355C9.31779 15.6355 8.63046 15.0034 8.55686 14.1968C8.5523 14.1497 8.5498 14.102 8.5498 14.0537C8.5498 14.0055 8.55232 13.9577 8.55686 13.9106C8.63019 13.1038 9.31759 12.472 10.1552 12.472Z\" fill=\"currentColor\"/><path d=\"M16.1677 10.3064C16.4505 10.3365 16.7185 10.4703 16.9092 10.68C17.1308 10.9233 17.2357 11.2463 17.1979 11.5687L16.531 17.5816H17.1194C17.3299 17.5819 17.5 17.7506 17.5 17.9583V17.9676L17.4945 18.0248L17.4929 18.0341C17.4571 18.2051 17.3035 18.3332 17.1194 18.3334H2.88134C2.69744 18.3331 2.54358 18.2051 2.50785 18.0341L2.50549 18.0163C2.50148 17.9974 2.5 17.9776 2.5 17.9575C2.50001 17.9371 2.50136 17.9171 2.50549 17.898C2.53454 17.7188 2.69161 17.5819 2.88134 17.5816H3.46982L2.80287 11.5687L2.79503 11.448C2.7928 11.1669 2.89758 10.893 3.09162 10.68C3.30953 10.4404 3.62796 10.3003 3.95473 10.3002H16.0461L16.1677 10.3064ZM3.95473 11.2283C3.91071 11.2284 3.86404 11.2447 3.82683 11.2709L3.79309 11.3003C3.76128 11.3353 3.74367 11.376 3.73895 11.4163L3.73973 11.4704L4.39805 17.4053H15.6027L16.2611 11.472C16.2633 11.4528 16.2635 11.4332 16.2618 11.414C16.2568 11.3736 16.2392 11.3341 16.2085 11.3003C16.169 11.257 16.1048 11.2285 16.0461 11.2283H3.95473Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"currentColor\"/><path d=\"M7.66756 8.52663C7.8005 8.64676 7.95063 8.75777 8.10853 8.86154C8.48257 9.10724 8.89249 9.285 9.32159 9.38982L9.29805 9.58705H5.81738L5.99235 9.41534C6.42547 8.99075 6.96719 8.67182 7.57184 8.5042L7.62598 8.4895L7.66756 8.52663Z\" fill=\"currentColor\"/><path d=\"M12.9445 8.5042C13.5491 8.67184 14.0909 8.99076 14.524 9.41534L14.6981 9.58705H11.2175L11.1924 9.38982C11.6228 9.28496 12.0321 9.10726 12.4039 8.86154L12.6345 8.70066C12.7088 8.64487 12.78 8.58628 12.8487 8.52585L12.8903 8.4895L12.9445 8.5042Z\" fill=\"currentColor\"/><path d=\"M10.4333 1.67139C12.2397 1.76166 13.6762 3.23444 13.6762 5.03752C13.6759 6.89824 12.146 8.40639 10.2583 8.40674C8.37047 8.40669 6.83924 6.89843 6.83887 5.03752C6.83887 3.17629 8.37024 1.6668 10.2583 1.66675L10.4333 1.67139ZM10.2583 2.72021C8.96046 2.72026 7.90755 3.75812 7.90755 5.03752C7.90792 6.3166 8.96069 7.35323 10.2583 7.35328C11.5557 7.35293 12.6072 6.31642 12.6076 5.03752C12.6076 3.7583 11.556 2.72056 10.2583 2.72021Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"currentColor\"/></svg>"
+  };   // from atoms/icons (icons.json, verbatim)
+  var GROUPS = [   // copy: the user's earlier Settings screen, tightened (2026-12-11)
+    { id: 'alerts', title: 'Alerts', rows: [
+      { id: 'alerts',  title: "Recruiter's Alerts", text: 'Choose the alerts you want to get', icon: 'ic_message-outline' },      /* stand-in: no bell yet */
+      { id: 'privacy', title: 'Privacy Status', text: 'Control who sees your contact details', icon: 'ic_eye-off-outline', toggle: true, on: true },
+      { id: 'promo',   title: 'Promotional Alerts', text: 'Emails from Shine partners and other updates', icon: 'ic_at-outline', toggle: true, on: false } ] },
+    { id: 'account', title: 'Account', rows: [
+      { id: 'password', title: 'Change Password', icon: 'ic_id-card-outline' },              /* stand-in: no lock yet */
+      { id: 'blocked',  title: 'Blocked Recruiters', icon: 'ic_user-working-outline' } ] }   /* stand-in: no block icon yet */
+  ];
+  var ROW = {}; GROUPS.forEach(function (g) { g.rows.forEach(function (r) { ROW[r.id] = r; }); });
+  var KEY = 'shine:settings';   // the switches, remembered on the phone
+  var cfg = { option: null, toggle: null, logout: null };
+  var P = null, cur = null, mem = {};
+
+  function $(s, r) { return (r || doc).querySelector(s); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function emit(stage, id, on) { try { doc.dispatchEvent(new CustomEvent('shine:settings', { detail: { stage: stage, id: id || null, on: on } })); } catch (e) {} }
+  function toast(t) { if (global.ShineNotify && ShineNotify.toast) ShineNotify.toast(t); }
+  function focus(el) { if (el) try { el.focus({ preventScroll: true }); } catch (e) {} }
+
+  /* ── the switches' state ── */
+  function load() { try { return JSON.parse(global.localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return mem; } }
+  function save(o) { mem = o; try { global.localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function get(id) { var s = load(); return id in s ? !!s[id] : !!(ROW[id] && ROW[id].on); }
+  function set(id, on) {
+    if (!ROW[id] || !ROW[id].toggle) return;
+    var s = load(); s[id] = !!on; save(s);
+    var i = P && $('input[data-stg-tog="' + id + '"]', P); if (i) i.checked = !!on;
+  }
+
+  /* ── markup ─────────────────────────────────────────────────────── */
+  function row(r) {
+    var ico = '<span class="stg-ico">' + AT[r.icon] + '</span>',
+        tx = '<span class="stg-tx"><span class="stg-t">' + esc(r.title) + '</span>' + (r.text ? '<span class="stg-s">' + esc(r.text) + '</span>' : '') + '</span>';
+    if (r.toggle) return '<li><label class="stg-row stg-tog">' + ico + tx +
+      '<span class="switch"><input type="checkbox" role="switch" data-stg-tog="' + r.id + '"' + (get(r.id) ? ' checked' : '') + '>' +
+      '<span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></span></label></li>';
+    return '<li><button class="stg-row" type="button" data-stg="' + r.id + '">' + ico + tx + AT['ic_chevron-right-outline'] + '</button></li>';
+  }
+  function build() {
+    if (P) return;
+    var host = doc.createElement('div'); host.setAttribute('data-stg-host', 'settings');
+    host.innerHTML =
+      '<section class="stg-page" id="stgPage" role="dialog" aria-modal="true" aria-labelledby="stgTitle" tabindex="-1" hidden>' +
+        '<header class="stp stp--title" data-shine-topbar data-stp-scroll="#stgScroll"><div class="stp-row">' +
+          '<button class="btn btn--muted btn--sm btn--icon btn--icon-lg btn--pill stp-back" type="button" aria-label="Back" data-stg="back">' + AT['ic_arrow-left-outline'] + '</button>' +
+          '<div class="stp-anchor"><h1 class="stp-title" id="stgTitle">Settings.</h1></div></div></header>' +
+        '<div class="stg-scroll" id="stgScroll"><div class="stg-body">' +
+          GROUPS.map(function (g) {
+            return '<section aria-labelledby="stgG' + g.id + '"><h2 class="stg-eyebrow" id="stgG' + g.id + '">' + esc(g.title) + '</h2>' +
+              '<ul class="stg-group">' + g.rows.map(row).join('') + '</ul></section>';
+          }).join('') +
+        '</div></div>' +
+        '<div class="stg-foot"><button class="btn btn--secondary btn--destructive btn--lg btn--block" type="button" data-stg="logout">Log out</button></div>' +
+      '</section>';
+    doc.body.appendChild(host);
+    P = $('#stgPage');
+    if (global.ShineTopBar) ShineTopBar.mount($('.stp', P));
+    P.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-stg]'); if (!b) return;
+      var k = b.getAttribute('data-stg');
+      if (k === 'back') close('back');
+      else if (k === 'logout') logout();
+      else if (ROW[k]) option(k);
+    });
+    P.addEventListener('change', function (e) {
+      var i = e.target.closest('input[data-stg-tog]'); if (!i) return;
+      var id = i.getAttribute('data-stg-tog'), on = i.checked;
+      var s = load(); s[id] = on; save(s);
+      emit('toggle', id, on); if (cfg.toggle) cfg.toggle(id, on);
+      toast(ROW[id].title + (on ? ' on' : ' off'));
+    });
+  }
+
+  /* ── a row that opens a page — the pages come later (user: no inner pages or flow for now) ── */
+  function option(id) { emit('option', id); if (cfg.option) cfg.option(id); else toast('Opens ' + ROW[id].title); }
+  function logout() { emit('logout'); if (cfg.logout) cfg.logout(); else toast('Logs you out (not built yet)'); }
+
+  /* ── the page: open / close (Company's motion: from the right, focus to ←, back to the opener) ── */
+  function open(o) {
+    o = o || {}; build(); if (cur && cur.open) return;
+    cur = { open: true, trigger: o.trigger || (doc.activeElement !== doc.body ? doc.activeElement : null) };
+    [].forEach.call(P.querySelectorAll('input[data-stg-tog]'), function (i) { i.checked = get(i.getAttribute('data-stg-tog')); });
+    $('#stgScroll', P).scrollTop = 0;
+    if (o.instant) P.classList.add('stg-instant');
+    P.hidden = false; void P.offsetHeight; P.classList.add('is-open');
+    if (o.instant) global.requestAnimationFrame(function () { global.requestAnimationFrame(function () { P.classList.remove('stg-instant'); }); });
+    doc.documentElement.classList.add('stg-lock');
+    setTimeout(function () { focus($('[data-stg="back"]', P)); }, 60);
+    emit('open');
+  }
+  function close(reason) {
+    if (!cur || !cur.open) return false;
+    var c = cur; c.open = false; P.classList.remove('is-open');
+    setTimeout(function () {
+      if (cur && cur.open) return; P.hidden = true; doc.documentElement.classList.remove('stg-lock');
+      var t = c.trigger; if (t && doc.contains(t) && t.offsetParent) focus(t);
+    }, 270);
+    emit('close'); return true;
+  }
+  function back() { if (!cur || !cur.open) return false; return close('back'); }
+  doc.addEventListener('keydown', function (e) {
+    if (!cur || !cur.open || (global.ShineSheet && ShineSheet.top && ShineSheet.top())) return;
+    if (e.key === 'Escape') { e.preventDefault(); back(); return; }
+    if (e.key !== 'Tab') return;                                     // Tab stays on the page
+    var f = [].filter.call(P.querySelectorAll('button:not([disabled]),a[href],input:not([disabled])'), function (n) { return n.offsetParent !== null || n.type === 'checkbox'; });
+    if (!f.length) return; var a = doc.activeElement;
+    if (e.shiftKey && (a === f[0] || a === P)) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
+
+  global.ShineSettings = { version: VERSION, open: open, close: close, back: back,
+    isOpen: function () { return !!(cur && cur.open); },
+    setup: function (o) { o = o || {}; ['option', 'toggle', 'logout'].forEach(function (k) { if (k in o) cfg[k] = o[k]; }); },
+    get: get, set: set, page: function () { build(); return P; } };
+})(window);
+</script>
+<!-- ▲ COMPONENT · settings -->
 <!-- ▼ COMPONENT · hamburger-menu v1.5.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.js — do not edit here -->
 <script data-component="hamburger-menu">
 /* ═══════════════════════════════════════════════════════════════════════
@@ -10657,6 +10981,9 @@ html.cmp-lock, html.cmp-lock body { overflow: hidden !important; }
         }
         if (key === 'company') {                                            // Company (company flow, 2026-12-10)
           setTimeout(function () { ShineCompany.open({ trigger: document.querySelector('.stp-menu') }); }, 180); return;
+        }
+        if (key === 'settings') {                                           // Settings (settings flow, 2026-12-11)
+          setTimeout(function () { ShineSettings.open({ trigger: document.querySelector('.stp-menu') }); }, 180); return;
         }
         if (key === 'report') {                                             // Report an Issue (report-issue component, 2026-12-09)
           setTimeout(function () { ShineReportIssue.open({ trigger: document.querySelector('.stp-menu') }); }, 180); return;
