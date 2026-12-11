@@ -940,15 +940,18 @@ html, body { margin: 0; background: #FAF9F6; -webkit-text-size-adjust: 100%; }  
 .ip-head { margin: 0 0 20px; }
 
 /* ── the card shadow — the cards on this page rest on the Settings page's first shadow (user 2026-12-11: "i liked the shadow … of setting page earlier") —
-      elevation.neutral.raised at rest, elevation.neutral.lifted on hover (the card container's own hover). Same edge, corners
-      and surface. Scoped to this page; the card container itself is unchanged. ── */
+      elevation.neutral.raised at rest, elevation.neutral.lifted on hover (the card container's own hover), and NO edge — exactly
+      the cards of settings-sample-2-grouped-list.html (user 2026-12-11: "go through … sample-2 … for shadow"). Same corners
+      and surface; the keyboard focus edge stays. Scoped to this page; the card container itself is unchanged. ── */
 .ip-page .card {
   --card-shadow: 0 1px 3px rgba(13, 17, 23, .08), 0 1px 2px rgba(13, 17, 23, .04);
   --card-shadow-hover: 0 4px 12px rgba(13, 17, 23, .08), 0 2px 4px rgba(13, 17, 23, .04);
+  --card-stroke: transparent; --card-stroke-hover: transparent;   /* no edge — as the Settings sample 2 (the 1 px stays: no layout shift) */
 }
 [data-theme="dark"] .ip-page .card {
   --card-shadow: 0 1px 3px rgba(13, 17, 23, .40), 0 1px 2px rgba(13, 17, 23, .25);
   --card-shadow-hover: 0 4px 12px rgba(13, 17, 23, .45), 0 2px 4px rgba(13, 17, 23, .30);
+  --card-stroke: transparent; --card-stroke-hover: transparent;   /* no edge — as the Settings sample 2 (the 1 px stays: no layout shift) */
 }
 
 </style>

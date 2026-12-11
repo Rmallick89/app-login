@@ -4715,10 +4715,10 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
 }
 </style>
 <!-- ▲ COMPONENT · notify -->
-<!-- ▼ COMPONENT · company v1.5.0 · verbatim copy of App-flows/company/company.css — do not edit here -->
+<!-- ▼ COMPONENT · company v1.5.1 · verbatim copy of App-flows/company/company.css — do not edit here -->
 <style data-component="company">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · COMPANY  (app flow · App-flows · App-login)                          v1.5.0
+   SHINE · COMPANY  (app flow · App-flows · App-login)                          v1.5.1
    The hamburger menu's "Company" — a PAGE that slides in over the tab (user 2026-12-10: sample 1 · help block
    "Panel", refined). Pair with company.js (ShineCompany) — it builds the markup into <body>; nothing to paste.
    Read README.md before changing it.
@@ -4743,6 +4743,7 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
    v1.3.1: no style change (the flow's notes: the options' pages sit beside company.html).
    v1.4.0: a smoother card shadow on this page (user) — the same one as Settings and the About Shine / FAQs pages.
    v1.5.0: the cards take the Settings page's first shadow, elevation.neutral.raised (user liked it best) — as Settings and About / FAQs.
+   v1.5.1: and no edge — the cards look exactly like Settings sample 2's (user) — as Settings and About / FAQs.
    Load AFTER: buttons · badges · top-app-bar · card-container · nav-card · bottom-sheet · notify (css + js where they have one).
    Tokens: scoped --cmp-* (semantic, light + dark) — this file adds only layout and the panel.
    ═══════════════════════════════════════════════════════════════════════ */
@@ -4799,16 +4800,19 @@ html.cmp-lock, html.cmp-lock body { overflow: hidden !important; }
 
 /* ── the call-back sheet over the page (110): 120, as Report an Issue's sheets ── */
 .bs.cmp-call, .bs-scrim:has(+ .cmp-call) { --bs-z: 120; }
-/* ── v1.5.0 — the cards on this page rest on the Settings page's first shadow (user 2026-12-11: "i liked the shadow … of setting page earlier") —
-      elevation.neutral.raised at rest, elevation.neutral.lifted on hover (the card container's own hover). Same edge, corners
-      and surface. Scoped to this page; the card container itself is unchanged. ── */
+/* ── v1.5.1 — the cards on this page rest on the Settings page's first shadow (user 2026-12-11: "i liked the shadow … of setting page earlier") —
+      elevation.neutral.raised at rest, elevation.neutral.lifted on hover (the card container's own hover), and NO edge — exactly
+      the cards of settings-sample-2-grouped-list.html (user 2026-12-11: "go through … sample-2 … for shadow"). Same corners
+      and surface; the keyboard focus edge stays. Scoped to this page; the card container itself is unchanged. ── */
 .cmp-page .card {
   --card-shadow: 0 1px 3px rgba(13, 17, 23, .08), 0 1px 2px rgba(13, 17, 23, .04);
   --card-shadow-hover: 0 4px 12px rgba(13, 17, 23, .08), 0 2px 4px rgba(13, 17, 23, .04);
+  --card-stroke: transparent; --card-stroke-hover: transparent;   /* no edge — as the Settings sample 2 (the 1 px stays: no layout shift) */
 }
 [data-theme="dark"] .cmp-page .card {
   --card-shadow: 0 1px 3px rgba(13, 17, 23, .40), 0 1px 2px rgba(13, 17, 23, .25);
   --card-shadow-hover: 0 4px 12px rgba(13, 17, 23, .45), 0 2px 4px rgba(13, 17, 23, .30);
+  --card-stroke: transparent; --card-stroke-hover: transparent;   /* no edge — as the Settings sample 2 (the 1 px stays: no layout shift) */
 }
 @media (prefers-reduced-motion: reduce) { .cmp-page { transition: none; } }
 </style>
@@ -4879,10 +4883,10 @@ html.cmp-lock, html.cmp-lock body { overflow: hidden !important; }
 @media (prefers-reduced-motion: reduce) { .switch-knob, .switch-track { transition: none; } }
 </style>
 <!-- ▲ COMPONENT · switch -->
-<!-- ▼ COMPONENT · settings v1.3.0 · verbatim copy of App-flows/settings/settings.css — do not edit here -->
+<!-- ▼ COMPONENT · settings v1.3.1 · verbatim copy of App-flows/settings/settings.css — do not edit here -->
 <style data-component="settings">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · SETTINGS  (app flow · App-flows · App-login)                         v1.3.0
+   SHINE · SETTINGS  (app flow · App-flows · App-login)                         v1.3.1
    The hamburger menu's "Settings" — a PAGE that slides in over the tab, like Company (user 2026-12-11: sample 2
    "Grouped list", refined). Pair with settings.js (ShineSettings) — it builds the markup into <body>; nothing to paste.
    Read README.md before changing it.
@@ -4908,6 +4912,7 @@ html.cmp-lock, html.cmp-lock body { overflow: hidden !important; }
           corners); the rows take the nav card's anatomy (disc 40 muted, icon 20, bold title, chevron 16, 22 inset, pressed hover).
    v1.2.0 (user 2026-12-11): a smoother card shadow — the same one as Company and the About Shine / FAQs pages.
    v1.3.0 (user 2026-12-11): back to this page's first shadow, elevation.neutral.raised (v1.0.x) — the same on Company and About / FAQs.
+   v1.3.1 (user 2026-12-11): and no edge — the cards look exactly like sample 2's (settings-sample-2-grouped-list.html).
    Load AFTER: buttons · top-app-bar · card-container · switch · notify (css + js where they have one).
    Tokens: scoped --stg-* (semantic, light + dark) — this file adds only the page layer, the grouped rows and the bar.
    ═══════════════════════════════════════════════════════════════════════ */
@@ -4980,16 +4985,19 @@ html.stg-lock, html.stg-lock body { overflow: hidden !important; }
 /* ── Log out — pinned at the bottom of the screen, the sheets' sticky bottom (as Report an Issue) ── */
 .stg-foot { flex: none; padding: 16px 24px calc(16px + env(safe-area-inset-bottom, 0px));
   background: var(--stg-base); border-top: 1px solid var(--stg-edge); }
-/* ── v1.3.0 — the cards on this page rest on the Settings page's first shadow (user 2026-12-11: "i liked the shadow … of setting page earlier") —
-      elevation.neutral.raised at rest, elevation.neutral.lifted on hover (the card container's own hover). Same edge, corners
-      and surface. Scoped to this page; the card container itself is unchanged. ── */
+/* ── v1.3.1 — the cards on this page rest on the Settings page's first shadow (user 2026-12-11: "i liked the shadow … of setting page earlier") —
+      elevation.neutral.raised at rest, elevation.neutral.lifted on hover (the card container's own hover), and NO edge — exactly
+      the cards of settings-sample-2-grouped-list.html (user 2026-12-11: "go through … sample-2 … for shadow"). Same corners
+      and surface; the keyboard focus edge stays. Scoped to this page; the card container itself is unchanged. ── */
 .stg-page .card {
   --card-shadow: 0 1px 3px rgba(13, 17, 23, .08), 0 1px 2px rgba(13, 17, 23, .04);
   --card-shadow-hover: 0 4px 12px rgba(13, 17, 23, .08), 0 2px 4px rgba(13, 17, 23, .04);
+  --card-stroke: transparent; --card-stroke-hover: transparent;   /* no edge — as the Settings sample 2 (the 1 px stays: no layout shift) */
 }
 [data-theme="dark"] .stg-page .card {
   --card-shadow: 0 1px 3px rgba(13, 17, 23, .40), 0 1px 2px rgba(13, 17, 23, .25);
   --card-shadow-hover: 0 4px 12px rgba(13, 17, 23, .45), 0 2px 4px rgba(13, 17, 23, .30);
+  --card-stroke: transparent; --card-stroke-hover: transparent;   /* no edge — as the Settings sample 2 (the 1 px stays: no layout shift) */
 }
 @media (prefers-reduced-motion: reduce) { .stg-page, .stg-row { transition: none; } }
 </style>
