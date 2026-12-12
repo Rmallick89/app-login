@@ -3470,10 +3470,11 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 @media (prefers-reduced-motion: reduce) { .shs-link { transition: none; } }
 </style>
 <!-- ▲ PAGE · share-sheet -->
-<!-- ▼ COMPONENT · hamburger-menu v1.7.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.css — do not edit here -->
+<!-- ▼ COMPONENT · hamburger-menu v1.8.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.css — do not edit here -->
 <style data-component="hamburger-menu">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.7.0
+   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.8.0
+   v1.8.0 (user 2026-12-12) · an option keeps its white when tapped — no pressed / hover fill, the lines stay (as Settings and Company)
    v1.7.0 (user 2026-12-12) · motion rule 06 (App-components/Motion): grows out of ☰ — down 12 px, 97 → 100 %, 240 in · 180 out,
             from motion-tokens.css (was: dropped from the top centre, 320 / 260)
    v1.6.0 (user 2026-12-11) · option icons in content.neutral.base (black), not content.neutral.brand (blue) — the same as Company and Settings
@@ -3706,7 +3707,6 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
   display: flex; align-items: center; gap: var(--hm-spacing-inline-lg); width: 100%;
   padding: var(--hm-row-py) var(--hm-spacing-inset-lg); border-radius: var(--hm-row-radius);
   font: var(--hm-weight-semibold) var(--hm-body-sm-size)/var(--hm-body-sm-lh) var(--hm-typeface-brand);   /* Body / sm 12 (v1.5.0; v1.1.0 Body / md 14; v1.0 Body / lg 16) */
-  transition: background-color 120ms ease;
 }
 /* v1.1.0 · the separator between two options — the onboarding sheets' soft line (combo box v4.6.0 `data-combo-divided`,
    App-logout › App signup: Notice period, Employment type, Grading system …): 1 px stroke.neutral.base, fading out at both
@@ -3716,11 +3716,8 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
   content: ""; position: absolute; top: 0; left: 4%; right: 4%; height: var(--hm-stroke-thin); pointer-events: none;
   background: linear-gradient(90deg, transparent, var(--hm-stroke-neutral-base) 18%, var(--hm-stroke-neutral-base) 82%, transparent);
 }
-.hm-row:active { background: var(--hm-surface-neutral-state-pressed); }
-/* a pressed (or hovered) row's grey reaches its edges — the lines on either side step aside, as in the sheet's lists */
-.hm-card > li:has(> .hm-row:active)::before, .hm-card > li:has(> .hm-row:active) + li::before { opacity: 0; }
-@media (hover: hover) { .hm-card > li:has(> .hm-row:hover)::before, .hm-card > li:has(> .hm-row:hover) + li::before { opacity: 0; } }
-@media (hover: hover) { .hm-row:hover { background: var(--hm-surface-neutral-state-hover); } }
+/* v1.8.0 (user 2026-12-12: "color change on tap looks odd", as Settings and Company): no pressed or hover fill — a tapped
+   option stays white and the lines either side stay put; the page it opens is the feedback. Keyboard focus keeps its ring. */
 .hm-ico {
   display: grid; place-items: center; flex: none; border-radius: var(--hm-radius-full);
   width: calc(var(--hm-icon-lg) + 2 * var(--hm-spacing-inset-md)); height: calc(var(--hm-icon-lg) + 2 * var(--hm-spacing-inset-md));   /* 36 = 20 + 8 · 2 — the disc keeps its size (v1.5.0) so the rows stay 60 */
