@@ -24,6 +24,7 @@
   var last = 0;
   function buzz(kind) { var t = Date.now(); if ((kind === 'tap' || kind === 'tick') && t - last < 60) return; last = t; try { N.haptic(kind); } catch (e) {} }   // success / error always play (an error right after a tap must still be felt)
   document.addEventListener('click', function (e) {
+    if (window.ShineHaptics) return;                 // the page carries App-components/Haptics: its rules decide every tap (v2.57)
     var el = e.target.closest('button, a[href], [role="tab"], [role="switch"], [role="radio"], .acct');
     if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
     var r = el.getAttribute('role');

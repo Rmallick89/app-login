@@ -4101,6 +4101,91 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
 })(window);
 </script>
 <!-- ▲ COMPONENT · motion -->
+<!-- ▼ COMPONENT · haptics v1.0.0 · verbatim copy of App-components/Haptics/haptics.js — a light tick on every tap that acts (do not edit here) -->
+<script data-component="haptics">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · HAPTICS  (App-components/Haptics · ShineHaptics)               v1.0.0
+   v1.0.0 (user 2026-12-12) · "when user tap they should feel a subtle vibration … subtle enough"
+   One light tick when a tap DOES something — every page and every sheet, nothing to wire on a page. Rules (README.md):
+     · felt on a tap that acts: buttons, links, tabs, chips, options, switches / checkboxes / radios (and the rows that
+       hold them), tappable cards and rows (anything drawn with cursor: pointer)
+     · never on: typing (text fields, the keyboard has its own), sliders, a scrim tap that only closes, a disabled
+       control, scrolling or dragging (no click), a script's own click, data-haptic="off" (and its children)
+     · one at a time: taps closer than 80 ms share one tick (a label and its switch, a double tap)
+     · the lightest the phone has: iPhone — the system's selection tick (iOS 18+; Settings › Sounds & Haptics ›
+       System Haptics off = nothing); Android app — the system's keyboard tap / clock tick (the phone's own "Touch
+       feedback" setting applies); anywhere else (a desktop or a phone browser) — nothing, never a buzz
+   API: ShineHaptics.tap() · .tick() — the same feel from a script, inside a tap's handler (iPhone needs the tap).
+        ShineHaptics.version · .supported
+   Load in <head> (any order). Zero dependencies.
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+  if (global.ShineHaptics) return;
+  var doc = global.document, VERSION = '1.0.0', GAP = 80, last = 0, firing = false, engine = null;
+  var N = global.ShineNative && typeof global.ShineNative.haptic === 'function' ? global.ShineNative : null;   // the Android app
+  var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  /* iPhone (Safari and the home-screen app, iOS 18+): flipping a switch control plays the system's selection tick —
+     a hidden one, flipped from inside the tap. Its own click never reaches the page (stopped first, below). */
+  function iosTick() {
+    if (!engine) {
+      engine = doc.createElement('label'); engine.setAttribute('aria-hidden', 'true'); engine.style.display = 'none';
+      var i = doc.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1;
+      engine.appendChild(i); (doc.head || doc.documentElement).appendChild(engine);
+    }
+    firing = true; try { engine.click(); } catch (e) {} firing = false;
+  }
+  function play(kind) {
+    var t = Date.now(); if (t - last < GAP) return false; last = t;
+    if (N) { try { N.haptic(kind === 'tick' ? 'tick' : 'tap'); } catch (e) {} return true; }
+    if (IOS) { iosTick(); return true; }
+    return false;                                                        // no buzzing motor anywhere else
+  }
+
+  /* what a tap landed on */
+  var ACT = 'button, a[href], summary, select, [role="button"], [role="link"], [role="tab"], [role="switch"], [role="checkbox"], ' +
+            '[role="radio"], [role="option"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], .card--interactive, [data-haptic]';
+  var SELECT = '[role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"], [aria-pressed], [aria-selected]';
+  function off(el) { return el.disabled || el.getAttribute('aria-disabled') === 'true'; }
+  function kindOf(target) {
+    if (!target || !target.closest || target.closest('[data-haptic="off"], .bs-scrim')) return null;
+    var tag = target.tagName;
+    if (tag === 'INPUT') {
+      var ty = (target.type || '').toLowerCase();
+      if (ty === 'checkbox' || ty === 'radio') return off(target) ? null : 'tick';
+      if (ty === 'button' || ty === 'submit' || ty === 'reset') return off(target) ? null : 'tap';
+      return null;                                                       // typing, file pickers' own field, sliders
+    }
+    if (tag === 'TEXTAREA' || target.isContentEditable) return null;
+    var lab = target.closest('label');                                   // a row that holds a switch / checkbox / radio
+    if (lab && lab.control && /^(checkbox|radio)$/i.test(lab.control.type || '')) return off(lab.control) ? null : 'tick';
+    var el = target.closest(ACT);
+    if (el) return off(el) ? null : (el.matches(SELECT) || el.closest('[role="tablist"], [role="radiogroup"], [role="listbox"], [data-shine-tabbar]') ? 'tick' : 'tap');
+    for (var n = target, k = 0; n && n !== doc.body && k < 8; n = n.parentElement, k++) {   // a card or row with its own tap
+      if (n.nodeType === 1 && global.getComputedStyle(n).cursor === 'pointer') return 'tap';
+    }
+    return null;
+  }
+  global.addEventListener('click', function (e) {
+    if (engine && engine.contains(e.target)) { e.stopImmediatePropagation(); return; }   // the iPhone switch's own click
+    if (firing || !e.isTrusted) return;                                  // a script's click is not a tap
+    var k = kindOf(e.target); if (k) play(k);
+  }, true);
+
+  ['input', 'change'].forEach(function (t) {                            // …nor its input / change
+    global.addEventListener(t, function (e) { if (engine && engine.contains(e.target)) e.stopImmediatePropagation(); }, true);
+  });
+
+  global.ShineHaptics = {
+    version: VERSION,
+    supported: !!(N || IOS),
+    tap: function () { return play('tap'); },
+    tick: function () { return play('tick'); }
+  };
+})(window);
+</script>
+<!-- ▲ COMPONENT · haptics -->
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shine Login"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-startup-image" href="icons/launch-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js")})</script>
 </head>
 <body data-sj-variant="open">
