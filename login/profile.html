@@ -12,7 +12,7 @@
   })();
 </script>
 <meta name="theme-color" content="#161B22" />
-<!-- SHINE APP · PROFILE (Me tab) — App-login/Profile/  · v1.46 (2026-11-08) — Verify contact: the OTP fields are Large (48) — the sheet has nothing else to fill in (user; App-logout's OTP sheets the same) · v1.45 (2026-11-06) — Job type Full Time · Part Time · Internship · Contractual · Freelance; work mode Remote · In Office · Hybrid; notice period Immediate Joiner · Serving Notice Period · 15 Days · 1 Month · 2 Months · 3 Months; the last working day (Serving Notice Period only — hidden = cleared) is today … 6 months ahead, picked Day › Month › Year from a sheet (out-of-range values faded), errors "April has only 30 days" · "February 2027 has only 28 days" · "Last working day can’t be in the past" · "Last working day must be within 6 months" · "Select your last working day" · v1.44 (2026-11-05) — the current annual salary (Professional details · the "Add your new salary" sheet) is the input fields atom's amount field: Indian commas as you type, digits only, the amount in words in green ("Seventy-Eight Lakh … Rupees"), ₹1 lakh – ₹1 crore, errors "₹3 is too low. Annual salary must be at least ₹1 lakh." · "Enter your annual salary." · v1.43 (2026-11-04) — Professional details card: the current salary is the number only, 15,00,000 (no ₹ before, no "a year" after) · v1.42 (2026-11-04) — the salary helper starts with a capital ("Nine lakh eighty five thousand eight hundred ninety nine rupees"); Job preferences › Expected salary is a list in lakhs picked from a bottom sheet (1 Lac · 1.5 Lacs … 50 Lacs · 51 … 99 Lacs · 1 Cr+, with search) and the card reads "₹35 Lacs" — the same as sign-up · v1.41 (2026-11-04) — standard fields (user, App-login + App-logout): the salary helper is the amount in words, lowercase, no hyphens ("nine lakh eighty five thousand eight hundred ninety nine rupees"); the Professional details card shows the current salary in full (₹9,85,899, was ₹15 LPA); job type chips Full time · Part time · Contractual · Freelance · Internship; work mode Remote · In Office · Hybrid; disability = the combo box (sheet) as in sign-up — None · Loco Motor Disability · Visual Impairment · Hearing Impairment · Other, with their subtext · v1.40 (2026-11-03) — OTP (user): 4 digits; the OTP field one size up (Medium 44 — the input fields' next size; other fields unchanged); a verified code closes the sheet with a toast (or moves to the next contact to verify) — no green "verified" alert in the sheet · v1.39 (2026-11-03) — the strength widget follows <Shine Revamp>/Shine Profile/C1-S1-U.html (user): the PRD weightage (Primary 65 · Secondary 30 · Tertiary 5, score = Σ captured × weight − the 180-day penalty) and scenario C1-S1-U — fresh, every onboarding step done, the email not verified. Starts at 87; one nudge at a time, copy as C1-S1-U: Verify now +3 (email only · the phone is always verified) → Add photo +5 → Add link +5 → Add details +3 (DOB · languages · disability) → You’re all set, Rakesh · See recommended jobs. What a nudge asks for is missing on the page (initials, the Links empty state, no DOB / languages / disability rows, no tick on the email); the beam and the nudge words are blue while a nudge is open and green when all set. The personal sheet gains the disability chips; the verify sheet asks only what is unverified; the contact rows carry the verified tick (profile-info-card v1.4.0) · v1.38 (2026-11-03) — tags Extra small (28) again (user: Small looks odd) · v1.37 (2026-11-03) — the atoms (user 2026-11-03: chips Small / Medium by screen · tags Small · badges Small · pills Small / Medium): every choice chip in the sheets and full-screen editors is the chips atom, Medium (ShineChips); skills, languages and locations the tags atom, Extra small (v1.38: Small looked odd); the hero's +22 / +10 and the links card's promise the badges atom, Small; the Me tab's Docket dot the pills atom, Small · v1.36 (2026-11-02) — the Professional details card reads "Serving notice till 24th Feb" (user: no year — it is in the coming year, so it is assumed); the hero asks "Still leaving on 24th Feb?" · v1.35 (2026-11-02) — date of birth and last working day are picked, not typed (user: "both field will have 3 boxes … each boxes will function as dropdown … a bottom sheet will appear", the App-logout sign-up's last working day): DD ⌄ · MM ⌄ · YYYY ⌄, a tap opens the day / month / year sheet, which moves on to the next empty part and closes when the date is complete (multi input v3.3.0). Date of birth: 1950 to 15 years ago, newest year first · last working day: today to a year ahead · v1.34 (2026-11-02) — notice period (user): six options — Immediate Joiner · Serving Notice Period · 15 Days · 1 Month · 2 Months · 3 Months — in the job search status, the Professional details editor and the recruiter-ready ask; Serving Notice Period asks for the last working day in three boxes with a caret (multi input v3.2.0, data-pick="sheet"): a tap opens the bottom sheet's day / month / year grid, today or later, impossible dates can't be made. Card: "1 Month Notice Period" · "Serving till 15 Dec 2026" · v1.33 (2026-10-25) — top app bar v3.2.0 (byline type; Profile has no byline, nothing changes on screen) · v1.32: bottom sheets get the new look: the × floats above the sheet, corners 32, darker scrim (bottom-sheet v3.0.0 · combo box v4.1.1) · v1.31: the field you tap lands one field gap (20) below the lifted heading, not flush against it (bottom-sheet v2.12.0) · v1.30: every input field is Small (40 tall · label 12), the app's size · v1.29: input fields v3.2.0 (a Small field's label is 12) · v1.28: tapping a field puts a thin caret after its text instead of selecting it (input fields v3.1.0) · v1.27: the field you tap glides up to the first field's place and stays there (bottom-sheet v2.11.0 focus anchor) · v1.26: Small dropdown shows 3½ rows (inline-dropdown v1.5.0) · v1.25: Small dropdown rows get room for a finger (38, inline-dropdown v1.4.1) · v1.24: every inline list is the inline dropdown component (Small · combo box v4.0.0); chips fields show “Added” · v1.23: full-screen headings: Display · Large (modal v2.10.0) · v1.22: full-screens fade through (modal v2.9.0, the user's option C) · v1.21: iPhone status bar on full-screens (modal v2.8.3: page pinned at scroll 0 while a full-screen is up · strip hit-testable) · status-bar strip (modal v2.8.2) · short lists without search · lists never behind the keyboard (combo box v3.1.0)
+<!-- SHINE APP · PROFILE (Me tab) — App-login/Profile/  · v1.47 (2026-12-12) — Profile photo looks and moves like every full-height editor: heading on top, the photo from the top, the step's actions pinned at the bottom with the trust line ("Choose a photo" · "Retake / Save photo" · "Remove / Change photo"), no drag-here box; a step fades in place (motion row 02, user) · v1.46 (2026-11-08) — Verify contact: the OTP fields are Large (48) — the sheet has nothing else to fill in (user; App-logout's OTP sheets the same) · v1.45 (2026-11-06) — Job type Full Time · Part Time · Internship · Contractual · Freelance; work mode Remote · In Office · Hybrid; notice period Immediate Joiner · Serving Notice Period · 15 Days · 1 Month · 2 Months · 3 Months; the last working day (Serving Notice Period only — hidden = cleared) is today … 6 months ahead, picked Day › Month › Year from a sheet (out-of-range values faded), errors "April has only 30 days" · "February 2027 has only 28 days" · "Last working day can’t be in the past" · "Last working day must be within 6 months" · "Select your last working day" · v1.44 (2026-11-05) — the current annual salary (Professional details · the "Add your new salary" sheet) is the input fields atom's amount field: Indian commas as you type, digits only, the amount in words in green ("Seventy-Eight Lakh … Rupees"), ₹1 lakh – ₹1 crore, errors "₹3 is too low. Annual salary must be at least ₹1 lakh." · "Enter your annual salary." · v1.43 (2026-11-04) — Professional details card: the current salary is the number only, 15,00,000 (no ₹ before, no "a year" after) · v1.42 (2026-11-04) — the salary helper starts with a capital ("Nine lakh eighty five thousand eight hundred ninety nine rupees"); Job preferences › Expected salary is a list in lakhs picked from a bottom sheet (1 Lac · 1.5 Lacs … 50 Lacs · 51 … 99 Lacs · 1 Cr+, with search) and the card reads "₹35 Lacs" — the same as sign-up · v1.41 (2026-11-04) — standard fields (user, App-login + App-logout): the salary helper is the amount in words, lowercase, no hyphens ("nine lakh eighty five thousand eight hundred ninety nine rupees"); the Professional details card shows the current salary in full (₹9,85,899, was ₹15 LPA); job type chips Full time · Part time · Contractual · Freelance · Internship; work mode Remote · In Office · Hybrid; disability = the combo box (sheet) as in sign-up — None · Loco Motor Disability · Visual Impairment · Hearing Impairment · Other, with their subtext · v1.40 (2026-11-03) — OTP (user): 4 digits; the OTP field one size up (Medium 44 — the input fields' next size; other fields unchanged); a verified code closes the sheet with a toast (or moves to the next contact to verify) — no green "verified" alert in the sheet · v1.39 (2026-11-03) — the strength widget follows <Shine Revamp>/Shine Profile/C1-S1-U.html (user): the PRD weightage (Primary 65 · Secondary 30 · Tertiary 5, score = Σ captured × weight − the 180-day penalty) and scenario C1-S1-U — fresh, every onboarding step done, the email not verified. Starts at 87; one nudge at a time, copy as C1-S1-U: Verify now +3 (email only · the phone is always verified) → Add photo +5 → Add link +5 → Add details +3 (DOB · languages · disability) → You’re all set, Rakesh · See recommended jobs. What a nudge asks for is missing on the page (initials, the Links empty state, no DOB / languages / disability rows, no tick on the email); the beam and the nudge words are blue while a nudge is open and green when all set. The personal sheet gains the disability chips; the verify sheet asks only what is unverified; the contact rows carry the verified tick (profile-info-card v1.4.0) · v1.38 (2026-11-03) — tags Extra small (28) again (user: Small looks odd) · v1.37 (2026-11-03) — the atoms (user 2026-11-03: chips Small / Medium by screen · tags Small · badges Small · pills Small / Medium): every choice chip in the sheets and full-screen editors is the chips atom, Medium (ShineChips); skills, languages and locations the tags atom, Extra small (v1.38: Small looked odd); the hero's +22 / +10 and the links card's promise the badges atom, Small; the Me tab's Docket dot the pills atom, Small · v1.36 (2026-11-02) — the Professional details card reads "Serving notice till 24th Feb" (user: no year — it is in the coming year, so it is assumed); the hero asks "Still leaving on 24th Feb?" · v1.35 (2026-11-02) — date of birth and last working day are picked, not typed (user: "both field will have 3 boxes … each boxes will function as dropdown … a bottom sheet will appear", the App-logout sign-up's last working day): DD ⌄ · MM ⌄ · YYYY ⌄, a tap opens the day / month / year sheet, which moves on to the next empty part and closes when the date is complete (multi input v3.3.0). Date of birth: 1950 to 15 years ago, newest year first · last working day: today to a year ahead · v1.34 (2026-11-02) — notice period (user): six options — Immediate Joiner · Serving Notice Period · 15 Days · 1 Month · 2 Months · 3 Months — in the job search status, the Professional details editor and the recruiter-ready ask; Serving Notice Period asks for the last working day in three boxes with a caret (multi input v3.2.0, data-pick="sheet"): a tap opens the bottom sheet's day / month / year grid, today or later, impossible dates can't be made. Card: "1 Month Notice Period" · "Serving till 15 Dec 2026" · v1.33 (2026-10-25) — top app bar v3.2.0 (byline type; Profile has no byline, nothing changes on screen) · v1.32: bottom sheets get the new look: the × floats above the sheet, corners 32, darker scrim (bottom-sheet v3.0.0 · combo box v4.1.1) · v1.31: the field you tap lands one field gap (20) below the lifted heading, not flush against it (bottom-sheet v2.12.0) · v1.30: every input field is Small (40 tall · label 12), the app's size · v1.29: input fields v3.2.0 (a Small field's label is 12) · v1.28: tapping a field puts a thin caret after its text instead of selecting it (input fields v3.1.0) · v1.27: the field you tap glides up to the first field's place and stays there (bottom-sheet v2.11.0 focus anchor) · v1.26: Small dropdown shows 3½ rows (inline-dropdown v1.5.0) · v1.25: Small dropdown rows get room for a finger (38, inline-dropdown v1.4.1) · v1.24: every inline list is the inline dropdown component (Small · combo box v4.0.0); chips fields show “Added” · v1.23: full-screen headings: Display · Large (modal v2.10.0) · v1.22: full-screens fade through (modal v2.9.0, the user's option C) · v1.21: iPhone status bar on full-screens (modal v2.8.3: page pinned at scroll 0 while a full-screen is up · strip hit-testable) · status-bar strip (modal v2.8.2) · short lists without search · lists never behind the keyboard (combo box v3.1.0)
      Built from the mobile view (≤ 480 px) of <Shine Revamp>/profile-index.html, on the design system
      (design-system/DESIGN-SYSTEM.md + component-system.md): semantic tokens only, the buttons atom (atoms/buttons), DS atoms (A.04 Badge,
      A.05 Tag, A.08 Avatar, A.09 Toast). No menu / title on this tab (v1.1, user): the full-bleed hero starts at the top
@@ -2927,41 +2927,33 @@ html.in-app { --pf-safe-top: 0px; }
 .pf-radio:has(input:checked) .pf-radio-dot { box-shadow: inset 0 0 0 6px var(--stroke-brand); }
 .pf-radio:has(input:focus-visible) { box-shadow: inset 0 0 0 1.5px var(--stroke-neutral-focus), var(--elevation-focus-default); }
 
-/* PAGE-LOCAL · photo (v1.19 — rebuilt to profile-index.html's mobile photo modal; no component in the DS yet):
-   preview disc · dashed drop target · circular crop + zoom slider · outlined Remove. The three states sit centred in the
-   screen (#pfPhoto's body is a column; .pf-photo takes margin auto). Upload + committed have no bottom section. */
+/* PAGE-LOCAL · photo (v1.19 — rebuilt to profile-index.html's mobile photo modal; v1.47 — the full-height anatomy of every
+   editor, user 2026-12-12: "doesn't look like full height sheet"): content from the top (preview disc · the file line ·
+   the error), the bottom always pinned with the step's actions + the trust line. A step (choose → adjust → yours) fades
+   in place: heading, content and actions together (--motion-tab-fade, as motion rule 03 — nothing slides). */
 #pfPhoto > .bs-body { display: flex; flex-direction: column; }
-.pf-photo { display: flex; flex-direction: column; align-items: stretch; width: 100%; margin: auto 0; }
+.pf-photo { display: flex; flex-direction: column; align-items: center; width: 100%; padding-top: var(--spacing-stack-xl); }
 .pf-photo-preview {
-  position: relative; display: grid; place-items: center; align-self: center; width: 88px; height: 88px; flex: none; overflow: hidden;
-  margin-bottom: var(--spacing-stack-xxl); border-radius: var(--size-radius-full);
+  position: relative; display: grid; place-items: center; width: 128px; height: 128px; flex: none; overflow: hidden;
+  border-radius: var(--size-radius-full);
   background: var(--surface-brand-brand-intense); color: var(--content-on-fill-dark-base);   /* the app's avatar (A.08 · brand) */
-  border: var(--size-stroke-default) solid var(--surface-neutral-raised); box-shadow: var(--elevation-neutral-lifted);
-  font: var(--weight-extrabold) 28px/1 var(--font-brand); letter-spacing: var(--type-display-sm-track);
+  border: var(--size-stroke-thick) solid var(--surface-neutral-raised); box-shadow: var(--elevation-neutral-lifted);
+  font: var(--weight-extrabold) 40px/1 var(--font-brand); letter-spacing: var(--type-display-sm-track);
+  transition: box-shadow 150ms ease;
 }
 .pf-photo-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.pf-photo-drop {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-stack-xs); width: 100%;
-  padding: var(--spacing-inset-xxl) var(--spacing-inset-xl); margin: 0;
-  background: var(--surface-neutral-muted); border: var(--size-stroke-default) dashed var(--stroke-neutral-base); border-radius: var(--size-radius-lg);
-  font-family: var(--font-brand); text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: background-color 150ms ease, border-color 150ms ease;
-}
-.pf-photo-drop:hover, .pf-photo-drop:active { background: var(--surface-neutral-state-hover); }
-.pf-photo-drop:focus-visible { outline: none; border-color: var(--stroke-neutral-focus); box-shadow: var(--elevation-focus-default); }
-.pf-photo-drop.is-dragover { background: var(--surface-brand-brand-subtle); border-color: var(--stroke-brand); border-style: solid; }
-.pf-photo-drop svg { width: var(--size-icon-2xl); height: var(--size-icon-2xl); margin-bottom: 2px; color: var(--content-neutral-faded); }
-.pf-photo-drop-title { font: var(--weight-semibold) var(--type-body-md-size)/var(--type-body-md-line) var(--font-brand); color: var(--content-neutral-base); }
-.pf-photo-drop-link { color: var(--content-neutral-brand); text-decoration: underline; text-underline-offset: 2px; }
-.pf-photo-drop-hint { font: var(--weight-medium) var(--type-body-sm-size)/var(--type-body-sm-line) var(--font-brand); color: var(--content-neutral-faded); }
-.pf-photo-err { margin: var(--spacing-stack-md) 0 0; font: var(--weight-medium) var(--type-body-sm-size)/var(--type-body-sm-line) var(--font-brand); color: var(--content-status-negative); }
+.pf-photo.is-dragover .pf-photo-preview { box-shadow: var(--elevation-neutral-lifted), 0 0 0 6px var(--surface-brand-brand-subtle); }   /* desktop: a file over it */
+.pf-photo-hint { margin: var(--spacing-stack-lg) 0 0; font: var(--weight-medium) var(--type-body-sm-size)/var(--type-body-sm-line) var(--font-brand); color: var(--content-neutral-faded); text-align: center; }
+.pf-photo-err { margin: var(--spacing-stack-md) 0 0; font: var(--weight-medium) var(--type-body-sm-size)/var(--type-body-sm-line) var(--font-brand); color: var(--content-status-negative); text-align: center; }
 .pf-photo-err:empty { display: none; }
-.pf-photo-remove { margin-top: var(--spacing-stack-md); }
+.pf-ph-step.is-stepping { animation: pf-ph-in var(--motion-tab-fade, 150ms) ease both; }
+@keyframes pf-ph-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pf-ph-step.is-stepping { animation: none; } }
 /* crop: dark circular viewport with a white ring (the ring is the port; the clip inside it is a real circle —
    iOS ignores overflow + radius for a transformed child, so the clip also takes clip-path + a mask) */
 .pf-photo-crop { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-stack-lg); width: 100%; }
 .pf-photo-port {
-  position: relative; width: min(240px, 70vw); aspect-ratio: 1; flex: none; border-radius: var(--size-radius-full);
+  position: relative; width: min(272px, 72vw); aspect-ratio: 1; flex: none; border-radius: var(--size-radius-full);
   background: var(--surface-inverse-base); border: var(--size-stroke-thick) solid var(--surface-neutral-raised); box-shadow: var(--elevation-neutral-lifted);
   cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
 }
@@ -2972,7 +2964,7 @@ html.in-app { --pf-safe-top: 0px; }
   -webkit-mask-image: -webkit-radial-gradient(white, black); mask-image: radial-gradient(white, black);
 }
 .pf-photo-port img { position: absolute; left: 50%; top: 50%; max-width: none; transform-origin: center; pointer-events: none; will-change: transform; }
-.pf-photo-zoom { display: block; width: min(240px, 70vw); }
+.pf-photo-zoom { display: block; width: min(272px, 72vw); }
 /* zoom slider — track 4 · stroke.neutral.base, thumb 20 · content.neutral.base with a 2 white ring (profile-index) */
 .pf-range { display: block; width: 100%; height: 20px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
 .pf-range::-webkit-slider-runnable-track { height: 4px; border-radius: var(--size-radius-full); background: var(--stroke-neutral-base); }
@@ -4654,11 +4646,12 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
     <div class="bs-bottom"><div class="bs-actions"><button class="btn btn--primary btn--lg btn--block" type="button" data-act="status-next">Continue</button></div></div>
   </div>
 
-  <!-- ▼ FULL-SCREEN · Profile photo — the top bar's photo. upload → crop → committed -->
+  <!-- ▼ FULL-SCREEN · Profile photo — the top bar's photo. upload → crop → committed (v1.47: the same full-height anatomy as
+       every editor — heading on top, content from the top, the bottom pinned with the actions; a step fades in place) -->
   <div class="bs bs--full" id="pfPhoto" data-photo-state="upload" hidden>
     <div class="bs-top">
       <div class="bs-head bs-head--display bs-head--lg">
-        <div class="bs-heading">
+        <div class="bs-heading pf-ph-step">
           <h2 class="bs-title" id="pfPhTitle">Add a face to your <span class="accent">profile</span></h2>
           <p class="bs-sub" id="pfPhSub">Profiles with a photo get 3&times; more recruiter messages. Use a recent, clear photo where you&rsquo;re easy to recognise.</p>
         </div>
@@ -4666,24 +4659,22 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
       </div>
     </div>
     <div class="bs-body bs-body--gutter">
-      <div class="pf-photo">
+      <div class="pf-photo pf-ph-step" id="pfPhStage">
         <div class="pf-photo-preview" data-ph="upload committed"><span class="pf-photo-initials" id="pfPhInitials">RM</span><img id="pfPhPreview" alt="" hidden></div>
+        <p class="pf-photo-hint" data-ph="upload committed">PNG, JPG or WebP &middot; Max 5 MB</p>
         <div class="pf-photo-crop" data-ph="crop" hidden>
           <div class="pf-photo-port" id="pfPhPort"><div class="pf-photo-clip"><img id="pfPhCropImg" alt="Your photo — drag to reposition" draggable="false"></div></div>
           <label class="pf-photo-zoom"><span class="pf-sr">Zoom</span><input type="range" class="pf-range" id="pfPhZoom" min="0" max="100" value="0"></label>
         </div>
-        <button class="pf-photo-drop" type="button" id="pfPhDrop" data-act="photo-pick" data-ph="upload committed">
-          <svg aria-hidden="true" focusable="false" data-icon="ic_upload-outline" viewBox="0 0 20 20" fill="none"><path d="M17 11.438V16.438C17 16.6038 16.9342 16.7627 16.8169 16.8799C16.6997 16.9971 16.5408 17.063 16.375 17.063H2.625C2.45924 17.063 2.30027 16.9971 2.18306 16.8799C2.06585 16.7627 2 16.6038 2 16.438V11.438C2 11.2722 2.06585 11.1133 2.18306 10.996C2.30027 10.8788 2.45924 10.813 2.625 10.813C2.79076 10.813 2.94973 10.8788 3.06694 10.996C3.18415 11.1133 3.25 11.2722 3.25 11.438V15.813H15.75V11.438C15.75 11.2722 15.8158 11.1133 15.9331 10.996C16.0503 10.8788 16.2092 10.813 16.375 10.813C16.5408 10.813 16.6997 10.8788 16.8169 10.996C16.9342 11.1133 17 11.2722 17 11.438ZM6.375 7.37549H8.875V12.3755C8.875 12.5413 8.94085 12.7002 9.05806 12.8174C9.17527 12.9346 9.33424 13.0005 9.5 13.0005C9.66576 13.0005 9.82473 12.9346 9.94194 12.8174C10.0592 12.7002 10.125 12.5413 10.125 12.3755V7.37549H12.625C12.7487 7.37559 12.8696 7.33899 12.9725 7.27032C13.0754 7.20165 13.1555 7.104 13.2029 6.98974C13.2502 6.87547 13.2626 6.74973 13.2385 6.62842C13.2143 6.50712 13.1547 6.39571 13.0672 6.3083L9.94219 3.1833C9.88414 3.12519 9.81521 3.07909 9.73934 3.04764C9.66346 3.01619 9.58213 3 9.5 3C9.41787 3 9.33654 3.01619 9.26066 3.04764C9.18479 3.07909 9.11586 3.12519 9.05781 3.1833L5.93281 6.3083C5.84531 6.39571 5.7857 6.50712 5.76154 6.62842C5.73739 6.74973 5.74977 6.87547 5.79711 6.98974C5.84446 7.104 5.92464 7.20165 6.02751 7.27032C6.13038 7.33899 6.25132 7.37559 6.375 7.37549Z" fill="currentColor"/></svg>
-          <span class="pf-photo-drop-title" id="pfPhDropTitle">Drag a photo here or <span class="pf-photo-drop-link">browse files</span></span>
-          <span class="pf-photo-drop-hint">PNG, JPG or WebP · Max 5 MB</span>
-        </button>
         <p class="pf-photo-err" id="pfPhErr" role="alert"></p>
-        <button class="btn btn--secondary btn--destructive btn--md btn--block pf-photo-remove" type="button" data-act="photo-remove" data-ph="committed" hidden>Remove photo</button>
       </div>
       <input type="file" id="pfPhFile" accept="image/png,image/jpeg,image/webp" hidden>
     </div>
-    <div class="bs-bottom" data-ph="crop" hidden>
-      <div class="bs-actions bs-actions--row"><button class="btn btn--secondary btn--lg btn--fill" type="button" data-act="photo-retake">Retake</button><button class="btn btn--primary btn--lg btn--fill" type="button" data-act="photo-save">Save photo</button></div>
+    <div class="bs-bottom">
+      <div class="bs-actions pf-ph-step" data-ph="upload"><button class="btn btn--primary btn--lg btn--block" type="button" data-act="photo-pick"><svg aria-hidden="true" focusable="false" data-icon="ic_upload-outline" viewBox="0 0 20 20" fill="none"><path d="M17 11.438V16.438C17 16.6038 16.9342 16.7627 16.8169 16.8799C16.6997 16.9971 16.5408 17.063 16.375 17.063H2.625C2.45924 17.063 2.30027 16.9971 2.18306 16.8799C2.06585 16.7627 2 16.6038 2 16.438V11.438C2 11.2722 2.06585 11.1133 2.18306 10.996C2.30027 10.8788 2.45924 10.813 2.625 10.813C2.79076 10.813 2.94973 10.8788 3.06694 10.996C3.18415 11.1133 3.25 11.2722 3.25 11.438V15.813H15.75V11.438C15.75 11.2722 15.8158 11.1133 15.9331 10.996C16.0503 10.8788 16.2092 10.813 16.375 10.813C16.5408 10.813 16.6997 10.8788 16.8169 10.996C16.9342 11.1133 17 11.2722 17 11.438ZM6.375 7.37549H8.875V12.3755C8.875 12.5413 8.94085 12.7002 9.05806 12.8174C9.17527 12.9346 9.33424 13.0005 9.5 13.0005C9.66576 13.0005 9.82473 12.9346 9.94194 12.8174C10.0592 12.7002 10.125 12.5413 10.125 12.3755V7.37549H12.625C12.7487 7.37559 12.8696 7.33899 12.9725 7.27032C13.0754 7.20165 13.1555 7.104 13.2029 6.98974C13.2502 6.87547 13.2626 6.74973 13.2385 6.62842C13.2143 6.50712 13.1547 6.39571 13.0672 6.3083L9.94219 3.1833C9.88414 3.12519 9.81521 3.07909 9.73934 3.04764C9.66346 3.01619 9.58213 3 9.5 3C9.41787 3 9.33654 3.01619 9.26066 3.04764C9.18479 3.07909 9.11586 3.12519 9.05781 3.1833L5.93281 6.3083C5.84531 6.39571 5.7857 6.50712 5.76154 6.62842C5.73739 6.74973 5.74977 6.87547 5.79711 6.98974C5.84446 7.104 5.92464 7.20165 6.02751 7.27032C6.13038 7.33899 6.25132 7.37559 6.375 7.37549Z" fill="currentColor"/></svg>Choose a photo</button></div>
+      <div class="bs-actions bs-actions--row pf-ph-step" data-ph="crop" hidden><button class="btn btn--secondary btn--lg btn--fill" type="button" data-act="photo-retake">Retake</button><button class="btn btn--primary btn--lg btn--fill" type="button" data-act="photo-save">Save photo</button></div>
+      <div class="bs-actions bs-actions--row pf-ph-step" data-ph="committed" hidden><button class="btn btn--secondary btn--destructive btn--lg btn--fill" type="button" data-act="photo-remove">Remove</button><button class="btn btn--primary btn--lg btn--fill" type="button" data-act="photo-pick">Change photo</button></div>
+      <p class="bs-trust"><svg aria-hidden="true" focusable="false" data-icon="ic_check-circle-solid" viewBox="0 0 20 20" fill="none"><path d="M18 9.48516L17.8636 8.44631L17.7446 7.93559L17.5927 7.43401L17.1918 6.46656L16.9447 6.00435L16.3626 5.133L16.0303 4.72845L15.2889 3.98707L14.8844 3.65483L14.013 3.07271L13.5508 2.82558L12.5834 2.42469L12.0818 2.27275L11.0539 2.06865L10.0087 2L9.48516 2.01739L8.44631 2.15377L7.93559 2.27275L7.43401 2.42469L6.46656 2.82558L5.55952 3.35004L5.133 3.65483L4.72845 3.98707L3.98707 4.72845L3.65483 5.133L3.07271 6.00435L2.82558 6.46656L2.42469 7.43401L2.27275 7.93559L2.06865 8.96345L2 10.0087L2.01739 10.5322L2.15377 11.5711L2.27275 12.0818L2.42469 12.5834L2.82558 13.5508L3.35004 14.4579L3.65483 14.8844L3.98707 15.2889L4.72845 16.0303L5.55952 16.6674L6.00435 16.9447L6.46656 17.1918L7.43401 17.5927L8.44631 17.8636L8.96345 17.9487L9.48516 18H10.5322L11.5711 17.8636L12.0818 17.7446L13.073 17.4078L13.5508 17.1918L14.013 16.9447L14.8844 16.3626L15.2889 16.0303L16.0303 15.2889L16.6674 14.4579L16.9447 14.013L17.1918 13.5508L17.5927 12.5834L17.8636 11.5711L17.9487 11.0539L18.0174 10.0087L18 9.48516ZM8.41336 13.2149L5.85058 10.7016L5.72427 10.4059L5.70688 10.2458L5.76637 9.92998L5.84143 9.78628L6.06659 9.55746L6.36222 9.43115L6.68348 9.42841L6.98187 9.54831L7.10726 9.64899L8.85636 11.3633L13.0712 7.12923L13.3678 7.00475L13.689 7.00292L13.9865 7.12465L14.1119 7.22716L14.2922 7.49351L14.3398 7.64727L14.3416 7.96854L14.2949 8.12322L14.1174 8.3914L9.44946 13.1051L9.18494 13.2845L9.03118 13.3321L8.71083 13.3348L8.41336 13.2149Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>Data shared only with recruiter. Always secure.</p>
     </div>
   </div>
 
@@ -7991,20 +7982,20 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
   /* ════ PROFILE PHOTO · the top bar's photo ══════════════════════════════════════════════════════════════ */
   var PH = $('#pfPhoto'), phFile = $('#pfPhFile'), phPort = $('#pfPhPort'), phImg = $('#pfPhCropImg'), phZoom = $('#pfPhZoom');
   var staged = null, crop = { min: 1, max: 3, scale: 1, tx: 0, ty: 0, w: 0, h: 0, port: 240 };
-  var PH_COPY = {                                           // profile-index's per-state copy (v1.19: + the drop target's line)
-    upload: ['Add a face to your <span class="accent">profile</span>', 'Profiles with a photo get 3× more recruiter messages. Use a recent, clear photo where you’re easy to recognise.', 'Drag a photo here or <span class="pf-photo-drop-link">browse files</span>'],
-    crop: ['Adjust your <span class="accent">photo</span>', '', ''],
-    committed: ['Your <span class="accent">profile photo</span>', 'Looking sharp. You can upload a different photo any time or remove this one to go back to your initials.', 'Upload a new photo or <span class="pf-photo-drop-link">browse files</span>']
+  var PH_COPY = {                                           // profile-index's per-state copy (v1.47: every step keeps a line under the title)
+    upload: ['Add a face to your <span class="accent">profile</span>', 'Profiles with a photo get 3× more recruiter messages. Use a recent, clear photo where you’re easy to recognise.'],
+    crop: ['Adjust your <span class="accent">photo</span>', 'Drag to move it. Slide to zoom.'],
+    committed: ['Your <span class="accent">profile photo</span>', 'Looking sharp. Change it any time, or remove it to go back to your initials.']
   };
-  function phState(s) {
+  function phState(s, step) {                               // step: a move inside the open screen → the step fades in place
     PH.setAttribute('data-photo-state', s);
     $$('[data-ph]', PH).forEach(function (el) { el.hidden = el.getAttribute('data-ph').split(' ').indexOf(s) < 0; });
     $('#pfPhTitle').innerHTML = PH_COPY[s][0];
-    var sub = $('#pfPhSub'); sub.textContent = PH_COPY[s][1]; sub.hidden = !PH_COPY[s][1];   // crop: no subtitle (profile-index)
-    if (PH_COPY[s][2]) $('#pfPhDropTitle').innerHTML = PH_COPY[s][2];
-    PH.classList.toggle('bs--pad-bottom', s !== 'crop');    // upload + committed: no bottom section → clear the home indicator
+    $('#pfPhSub').textContent = PH_COPY[s][1];
+    if (step) $$('.pf-ph-step', PH).forEach(function (el) { el.classList.remove('is-stepping'); void el.offsetWidth; el.classList.add('is-stepping'); });
     S.refresh(PH);
   }
+  $$('.pf-ph-step', PH).forEach(function (el) { el.addEventListener('animationend', function () { el.classList.remove('is-stepping'); }); });
   function phErr(t) { $('#pfPhErr').textContent = t || ''; }   // a red line under the drop target (profile-index)
   function initials() { return window.ShineTopBar ? ShineTopBar.initials(avatar.getAttribute('data-name')) : ''; }
   function phPreview() {
@@ -8027,7 +8018,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
     if (f.size > 5 * 1024 * 1024) { phErr('This file is ' + (f.size / 1048576).toFixed(1) + ' MB. The maximum size is 5 MB.'); return; }
     phErr(''); unstage(); staged = URL.createObjectURL(f);
     phImg.onload = function () {
-      phState('crop');
+      phState('crop', true);
       crop.w = phImg.naturalWidth; crop.h = phImg.naturalHeight; crop.port = phPort.clientWidth || 240;
       phImg.style.width = crop.w + 'px'; phImg.style.height = crop.h + 'px';
       crop.min = crop.port / Math.min(crop.w, crop.h); crop.max = crop.min * 3; crop.scale = crop.min; crop.tx = crop.ty = 0; phZoom.value = 0;
@@ -8037,7 +8028,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
     phImg.src = staged;
   }
   (function () {                                            // desktop: drop a file on the drop target
-    var dz = $('#pfPhDrop'); if (!dz) return;
+    var dz = $('#pfPhStage'); if (!dz) return;
     ['dragenter', 'dragover'].forEach(function (t) { dz.addEventListener(t, function (e) { e.preventDefault(); dz.classList.add('is-dragover'); }); });
     ['dragleave', 'dragend'].forEach(function (t) { dz.addEventListener(t, function () { dz.classList.remove('is-dragover'); }); });
     dz.addEventListener('drop', function (e) { e.preventDefault(); dz.classList.remove('is-dragover'); phTake(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); });
