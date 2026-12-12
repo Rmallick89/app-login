@@ -3767,10 +3767,12 @@ html.bs-lock .stp-strip { display: none; }                 /* a bottom sheet's s
 }
 </style>
 <!-- ▲ COMPONENT · top-app-bar -->
-<!-- ▼ COMPONENT · bottom-sheet v3.4.0 · verbatim copy of App-components/Modals/bottom-sheet/bottom-sheet.css — do not edit here -->
+<!-- ▼ COMPONENT · bottom-sheet v3.4.2 · verbatim copy of App-components/Modals/bottom-sheet/bottom-sheet.css — do not edit here -->
 <style data-component="bottom-sheet">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · BOTTOM SHEET  (app component · App-login)            v3.4.0
+   SHINE · BOTTOM SHEET  (app component · App-login)            v3.4.2
+   v3.4.2 · the full-screen's white cover above it (box-shadow) only once it is UP (.is-up, set by the script) — while it
+            slides the page shows above it, as the motion rule says (it painted the screen white at once before)
    v3.4.0 · motion rules (App-components/Motion, user 2026-12-12): timings from motion-tokens.css — rises 380 · slides down 300 ·
             scrim 280 — and the full-screen on a phone SLIDES UP like the sheet (no more fade through)
    v3.3.0 · every scrim blurs the page behind a little (effect.blur.scrim 3) — strong keeps its 4
@@ -4353,7 +4355,7 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
    shadow is off while it moves, or it would paint the page white. */
 @media (max-width: 767px) {
   .bs.bs--full:not(.bs--nested) { will-change: transform; }
-  .bs.bs--full:not(.bs--nested).is-open:not(.is-closing) { box-shadow: 0 -100vh 0 0 var(--bs-surface-neutral-raised); }
+  .bs.bs--full:not(.bs--nested).is-open.is-up:not(.is-closing) { box-shadow: 0 -100vh 0 0 var(--bs-surface-neutral-raised); }   /* v3.4.2: once up */
 }
 
 /* ── On-screen keyboard — ShineSheet sets html.bs-kb + --bs-kb / --bs-vvh / --bs-vvt / --bs-kbh (iOS + Android, v2.8.1) ──
@@ -8108,10 +8110,11 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
 })(window);
 </script>
 <!-- ▲ COMPONENT · tab-nudge -->
-<!-- ▼ COMPONENT · bottom-sheet v3.4.1 · verbatim copy of App-components/Modals/bottom-sheet/bottom-sheet.js — do not edit here -->
+<!-- ▼ COMPONENT · bottom-sheet v3.4.2 · verbatim copy of App-components/Modals/bottom-sheet/bottom-sheet.js — do not edit here -->
 <script data-component="bottom-sheet">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · BOTTOM SHEET  (app component · App-login)            v3.4.1
+   SHINE · BOTTOM SHEET  (app component · App-login)            v3.4.2
+   v3.4.2 · a phone full-screen gets .is-up once it has risen — its white cover (css) waits for it, so the page shows while it slides
    v3.4.1 · auto bottom: an open dropdown inside a short sheet no longer flips the bottom inline ⇄ sticky every frame
    v3.4.0 · motion rules (App-components/Motion): the phone full-screen slides up (timings from motion-tokens.css)
    v3.3.0 · every scrim blurs the page behind a little (effect.blur.scrim 3) — strong keeps its 4
@@ -8621,6 +8624,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
   function cover(el, on) {
     var st = el.__bs; if (!st) return;
     st.up = !!on && fullScreen(el);
+    el.classList.toggle('is-up', st.up);           // v3.4.2: up (risen, not leaving) — the css paints the cover above it only then
     if (st.scrim && !fullScreen(el)) st.scrim.classList.remove('bs-scrim--covered');
     pin(stack.some(function (x) { return x.__bs && x.__bs.up; }));
   }
@@ -8689,6 +8693,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
     var fs = fullScreen(el);                       // v3.4.0: a phone full-screen slides up — no scrim
     if (fs) fsTiming();
     clearTimeout(st.upT); clearTimeout(st.downT); untrack(el); el.classList.remove('is-closing');
+    if (fs && st.up) { st.up = false; el.classList.remove('is-up'); }   // v3.4.2: reopened while sliding down — up again only once risen
     var scrim = scrimFor(el);
     if (scrim) { clearTimeout(scrim.__t); scrim.hidden = false; scrim.classList.toggle('bs-scrim--covered', fs); }
     el.hidden = false; el.style.transform = '';
