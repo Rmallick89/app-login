@@ -4227,87 +4227,168 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
 })(window);
 </script>
 <!-- ▲ COMPONENT · motion -->
-<!-- ▼ COMPONENT · haptics v1.0.0 · verbatim copy of App-components/Haptics/haptics.js — a light tick on every tap that acts (do not edit here) -->
+<!-- ▼ COMPONENT · haptics v1.1.0 · verbatim copy of App-components/Haptics/haptics.js — a light tick on every tap that acts (do not edit here) -->
 <script data-component="haptics">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · HAPTICS  (App-components/Haptics · ShineHaptics)               v1.0.0
+   SHINE · HAPTICS  (App-components/Haptics · ShineHaptics)               v1.1.0
+   v1.1.0 (user 2026-12-13) · iPhone: the tick comes from an invisible switch UNDER THE FINGER on every tappable thing —
+            the only way iOS 26.5+ still allows (the user's menu test on iOS 27.2.1: only "Jobseeker Services", which had
+            one, ticked). The tap is handed on to what was under the finger, as if the switch were not there.
+            Android app: one step stronger (user: "increase the intensity a little") — a tap is the system's virtual-key
+            click, a selection the keyboard tap.
    v1.0.0 (user 2026-12-12) · "when user tap they should feel a subtle vibration … subtle enough"
-   One light tick when a tap DOES something — every page and every sheet, nothing to wire on a page. Rules (README.md):
+   One tick when a tap DOES something — every page and every sheet, nothing to wire on a page. Rules (README.md):
      · felt on a tap that acts: buttons, links, tabs, chips, options, switches / checkboxes / radios (and the rows that
        hold them), tappable cards and rows (anything drawn with cursor: pointer)
      · never on: typing (text fields, the keyboard has its own), sliders, a scrim tap that only closes, a disabled
        control, scrolling or dragging (no click), a script's own click, data-haptic="off" (and its children)
-     · one at a time: taps closer than 80 ms share one tick (a label and its switch, a double tap)
-     · the lightest the phone has: iPhone — the system's selection tick (iOS 18+; Settings › Sounds & Haptics ›
-       System Haptics off = nothing); Android app — the system's keyboard tap / clock tick (the phone's own "Touch
-       feedback" setting applies); anywhere else (a desktop or a phone browser) — nothing, never a buzz
-   API: ShineHaptics.tap() · .tick() — the same feel from a script, inside a tap's handler (iPhone needs the tap).
-        ShineHaptics.version · .supported
+     · iPhone (iOS 17.4+) — the system's switch tick, one fixed strength (Settings › Sounds & Haptics › System Haptics
+       off = nothing); Android app — the system's virtual-key click / keyboard tap (the phone's "Touch feedback"
+       setting applies; taps closer than 80 ms share one); anywhere else (desktop, a phone browser) — nothing, never a buzz
+   How the iPhone switch stays out of the page's way: it lives in a closed shadow root inside a <shine-haptic> element
+   (the last child of the tappable thing, absolutely over it at z-index 1 — above its own pseudo hit areas — opacity 0) — page code never finds it (no input, no
+   :checked, no change event) and its click is stopped at the window before any page script sees it; the page then gets
+   a normal click on the element that was under the finger. Disabled things lose it; it never takes focus.
+   API: ShineHaptics.tap() · .tick() — the same feel from a script inside a tap's handler (Android only: iPhone ticks only
+        under a finger) · .version · .supported · .refresh() (re-scan now)
    Load in <head> (any order). Zero dependencies.
    ═══════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
   if (global.ShineHaptics) return;
-  var doc = global.document, VERSION = '1.0.0', GAP = 80, last = 0, firing = false, engine = null;
+  var doc = global.document, VERSION = '1.1.0', GAP = 80, last = 0;
   var N = global.ShineNative && typeof global.ShineNative.haptic === 'function' ? global.ShineNative : null;   // the Android app
   var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var OVERLAY = IOS && !N && !!global.customElements && !!doc.documentElement.attachShadow;
 
-  /* iPhone (Safari and the home-screen app, iOS 18+): flipping a switch control plays the system's selection tick —
-     a hidden one, flipped from inside the tap. Its own click never reaches the page (stopped first, below). */
-  function iosTick() {
-    if (!engine) {
-      engine = doc.createElement('label'); engine.setAttribute('aria-hidden', 'true'); engine.style.display = 'none';
-      var i = doc.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1;
-      engine.appendChild(i); (doc.head || doc.documentElement).appendChild(engine);
-    }
-    firing = true; try { engine.click(); } catch (e) {} firing = false;
-  }
-  function play(kind) {
+  function play(kind) {                                                  // Android app
     var t = Date.now(); if (t - last < GAP) return false; last = t;
-    if (N) { try { N.haptic(kind === 'tick' ? 'tick' : 'tap'); } catch (e) {} return true; }
-    if (IOS) { iosTick(); return true; }
-    return false;                                                        // no buzzing motor anywhere else
+    if (N) { try { N.haptic(kind === 'tick' ? 'tap' : 'key'); } catch (e) {} return true; }   // v1.1.0: one step stronger
+    return false;
   }
 
-  /* what a tap landed on */
-  var ACT = 'button, a[href], summary, select, [role="button"], [role="link"], [role="tab"], [role="switch"], [role="checkbox"], ' +
+  /* what counts as a tappable thing */
+  var ACT = 'button, a[href], summary, [role="button"], [role="link"], [role="tab"], [role="switch"], [role="checkbox"], ' +
             '[role="radio"], [role="option"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], .card--interactive, [data-haptic]';
   var SELECT = '[role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"], [aria-pressed], [aria-selected]';
+  var TYPING = 'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]), textarea, select, [contenteditable=""], [contenteditable="true"]';
+  var NO_KIDS = /^(INPUT|SELECT|TEXTAREA|IMG|IFRAME|VIDEO|AUDIO|CANVAS|BR|HR|OBJECT|EMBED|HTML|BODY|HEAD|SHINE-HAPTIC)$/;
   function off(el) { return el.disabled || el.getAttribute('aria-disabled') === 'true'; }
-  function kindOf(target) {
+  function kindOf(target) {                                              // Android: what a tap landed on
     if (!target || !target.closest || target.closest('[data-haptic="off"], .bs-scrim')) return null;
     var tag = target.tagName;
     if (tag === 'INPUT') {
       var ty = (target.type || '').toLowerCase();
       if (ty === 'checkbox' || ty === 'radio') return off(target) ? null : 'tick';
       if (ty === 'button' || ty === 'submit' || ty === 'reset') return off(target) ? null : 'tap';
-      return null;                                                       // typing, file pickers' own field, sliders
+      return null;
     }
     if (tag === 'TEXTAREA' || target.isContentEditable) return null;
-    var lab = target.closest('label');                                   // a row that holds a switch / checkbox / radio
+    var lab = target.closest('label');
     if (lab && lab.control && /^(checkbox|radio)$/i.test(lab.control.type || '')) return off(lab.control) ? null : 'tick';
     var el = target.closest(ACT);
     if (el) return off(el) ? null : (el.matches(SELECT) || el.closest('[role="tablist"], [role="radiogroup"], [role="listbox"], [data-shine-tabbar]') ? 'tick' : 'tap');
-    for (var n = target, k = 0; n && n !== doc.body && k < 8; n = n.parentElement, k++) {   // a card or row with its own tap
+    for (var n = target, k = 0; n && n !== doc.body && k < 8; n = n.parentElement, k++) {
       if (n.nodeType === 1 && global.getComputedStyle(n).cursor === 'pointer') return 'tap';
     }
     return null;
   }
-  global.addEventListener('click', function (e) {
-    if (engine && engine.contains(e.target)) { e.stopImmediatePropagation(); return; }   // the iPhone switch's own click
-    if (firing || !e.isTrusted) return;                                  // a script's click is not a tap
-    var k = kindOf(e.target); if (k) play(k);
-  }, true);
 
-  ['input', 'change'].forEach(function (t) {                            // …nor its input / change
-    global.addEventListener(t, function (e) { if (engine && engine.contains(e.target)) e.stopImmediatePropagation(); }, true);
-  });
+  var scan = function () {};
+  if (!OVERLAY) {
+    global.addEventListener('click', function (e) { if (!e.isTrusted) return; var k = kindOf(e.target); if (k) play(k); }, true);
+  } else {
+    /* ── iPhone: an invisible switch under the finger ─────────────────────────────────────────────────────────── */
+    var SHADOW_CSS = ':host{all:initial;position:absolute;left:0;top:0;right:0;bottom:0;display:block;border-radius:inherit;' +
+      '-webkit-tap-highlight-color:transparent}' +
+      'input{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;border-radius:inherit;' +
+      'cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}';
+    class ShineHaptic extends HTMLElement {}
+    try { if (!customElements.get('shine-haptic')) customElements.define('shine-haptic', ShineHaptic); } catch (e) {}
+    var css = doc.createElement('style');                               // the page side: where it sits, when it is off
+    css.textContent = 'shine-haptic{position:absolute;inset:0;display:block;z-index:1;margin:0;padding:0;border:0;' +
+      'border-radius:inherit;pointer-events:auto!important;visibility:visible;-webkit-tap-highlight-color:transparent}' +
+      ':disabled>shine-haptic,[aria-disabled="true"]>shine-haptic,[data-haptic="off"] shine-haptic{display:none!important}';
+    (doc.head || doc.documentElement).appendChild(css);
+
+    var SW = new WeakMap(), hosts = new Set();
+    var make = function (host) {
+      var hx = doc.createElement('shine-haptic'); hx.setAttribute('aria-hidden', 'true');
+      var root = hx.attachShadow({ mode: 'closed' });
+      var st = doc.createElement('style'); st.textContent = SHADOW_CSS; root.appendChild(st);
+      var i = doc.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1;
+      i.addEventListener('focus', function () { try { i.blur(); } catch (e) {} });          // never takes focus
+      i.addEventListener('click', function () { requestAnimationFrame(function () { i.checked = false; }); });   // off again between taps
+      root.appendChild(i);
+      SW.set(hx, host); return hx;
+    };
+    var isHost = function (el) {                                         // a tappable thing that can hold the switch
+      if (!el || el.nodeType !== 1 || NO_KIDS.test(el.tagName) || !(el instanceof HTMLElement)) return false;
+      if (el.closest('[data-haptic="off"], .bs-scrim')) return false;
+      if (el.querySelector(TYPING)) return false;                       // never over a field you type in (the keyboard needs the real tap)
+      if (el.tagName === 'LABEL') { var c = el.control; return !!c && /^(checkbox|radio)$/i.test(c.type || ''); }
+      if (el.matches(ACT)) return true;
+      var cs = global.getComputedStyle(el);                              // the outermost thing drawn with a pointer
+      if (cs.cursor !== 'pointer' || cs.display === 'contents') return false;
+      var p = el.parentElement; return !p || global.getComputedStyle(p).cursor !== 'pointer';
+    };
+    var arm = function (host) {
+      var hx = null;
+      for (var c = host.lastElementChild; c; c = c.previousElementSibling) if (c.tagName === 'SHINE-HAPTIC') { hx = c; break; }
+      if (hx && hx === host.lastElementChild) { hosts.add(host); return; }
+      if (hx) hx.remove();
+      if (global.getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      host.appendChild(make(host)); hosts.add(host);
+    };
+    var lift = function (host) {                                         // a tappable inside a tappable sits above the outer switch (z 1)
+      var cs = global.getComputedStyle(host), z = parseInt(cs.zIndex, 10);
+      if (cs.zIndex === 'auto' || z < 2) { if (cs.position === 'static') host.style.position = 'relative'; host.style.zIndex = '2'; }
+    };
+    scan = function (root) {
+      var list = [];
+      if (root.nodeType === 1 && root.tagName !== 'SHINE-HAPTIC' && isHost(root)) list.push(root);
+      var all = root.querySelectorAll ? root.querySelectorAll('*') : [];
+      for (var k = 0; k < all.length; k++) if (all[k].tagName !== 'SHINE-HAPTIC' && isHost(all[k])) list.push(all[k]);
+      list.forEach(arm);
+      list.forEach(function (h) { for (var p = h.parentElement; p && p !== doc.body; p = p.parentElement) if (hosts.has(p)) { lift(h); break; } });
+    };
+    var queued = [], q = 0;
+    var later = function (n) { queued.push(n); if (!q) q = requestAnimationFrame(function () { q = 0; var l = queued; queued = []; l.forEach(function (x) { if (x.isConnected) scan(x); }); }); };
+    var start = function () {
+      scan(doc.body);
+      new MutationObserver(function (ms) {
+        ms.forEach(function (m) {
+          m.addedNodes.forEach(function (a) { if (a.nodeType === 1 && a.tagName !== 'SHINE-HAPTIC') later(a); });
+          if (m.removedNodes.length && hosts.has(m.target)) later(m.target);   // a host's content redrawn: re-arm its switch
+        });
+      }).observe(doc.body, { childList: true, subtree: true });
+    };
+    if (doc.body) start(); else doc.addEventListener('DOMContentLoaded', start);
+
+    /* a tap on the switch: the page never sees it — it gets a plain click on what was under the finger */
+    global.addEventListener('click', function (e) {
+      var hx = e.target; if (!hx || hx.tagName !== 'SHINE-HAPTIC') return;
+      e.stopImmediatePropagation();
+      var host = SW.get(hx) || hx.parentElement, t = null;
+      if (e.clientX || e.clientY) {
+        hx.style.pointerEvents = 'none';
+        try { t = doc.elementFromPoint(e.clientX, e.clientY); } catch (x) {}
+        hx.style.pointerEvents = '';
+      }
+      if (!t || !host || !host.contains(t) || t.tagName === 'SHINE-HAPTIC') t = host;
+      if (t) { if (typeof t.click === 'function') t.click(); else t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: global })); }
+    }, true);
+    ['input', 'change', 'focus', 'focusin', 'blur', 'focusout'].forEach(function (type) {
+      global.addEventListener(type, function (e) { if (e.target && e.target.tagName === 'SHINE-HAPTIC') e.stopImmediatePropagation(); }, true);
+    });
+  }
 
   global.ShineHaptics = {
     version: VERSION,
-    supported: !!(N || IOS),
+    supported: !!(N || OVERLAY),
     tap: function () { return play('tap'); },
-    tick: function () { return play('tick'); }
+    tick: function () { return play('tick'); },
+    refresh: function () { if (OVERLAY && doc.body) scan(doc.body); }
   };
 })(window);
 </script>
