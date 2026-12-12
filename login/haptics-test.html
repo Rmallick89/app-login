@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF9F6">
+<title>Haptics test</title>
+<!-- SHINE APP · HAPTICS TEST (temporary, 2026-12-12) — which way of making an iPhone tick still works on this phone.
+     Not linked from the app. Delete it once the answer is in. -->
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: max(20px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+    background: #FAF9F6; color: #0D1117; font: 500 15px/22px -apple-system, "Plus Jakarta Sans", system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+  h1 { margin: 4px 0 6px; font: 800 26px/32px -apple-system, system-ui, sans-serif; letter-spacing: -.4px; }
+  .lead { margin: 0 0 14px; color: #4A5260; }
+  .info { margin: 0 0 20px; padding: 10px 12px; border-radius: 12px; background: #EEF1F5; color: #344054; font-size: 12px; line-height: 18px; }
+  .t { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; padding: 16px; border-radius: 16px; background: #fff;
+    box-shadow: 0 1px 3px rgba(13,17,23,.08), 0 1px 2px rgba(13,17,23,.04); }
+  .n { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 999px; background: #0D1117; color: #fff; font-weight: 800; }
+  .txt { flex: 1; min-width: 0; }
+  .txt b { display: block; font-size: 15px; }
+  .txt small { display: block; color: #667085; font-size: 12px; line-height: 17px; }
+  .c { flex: none; min-width: 28px; text-align: right; color: #98A2B3; font-size: 12px; }
+  button.go { position: relative; flex: none; padding: 12px 18px; border: 0; border-radius: 999px; background: #0D1117; color: #fff;
+    font: 700 14px/18px -apple-system, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  .foot { margin-top: 18px; color: #4A5260; font-size: 13px; }
+  .hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; left: -9999px; }
+</style>
+</head>
+<body>
+<h1>Haptics test</h1>
+<p class="lead">Tap each <b>Tap</b> button (or the switch in 1) two or three times. Note the numbers where you <b>feel</b> a tick.</p>
+<p class="info" id="info"></p>
+
+<div class="t"><span class="n">1</span><span class="txt"><b>A real iPhone switch</b><small>Flip it yourself — does iOS tick here at all?</small></span><input type="checkbox" switch id="t1" aria-label="Test 1"><span class="c" id="c1"></span></div>
+
+<div class="t"><span class="n">2</span><span class="txt"><b>Invisible switch under the button</b><small>Your finger lands on a hidden switch</small></span><button class="go" id="t2" type="button">Tap</button><span class="c" id="c2"></span></div>
+
+<div class="t"><span class="n">3</span><span class="txt"><b>Hidden switch, flipped during the tap</b><small>What the app does today (v1.0.0)</small></span><button class="go" id="t3" type="button">Tap</button><span class="c" id="c3"></span></div>
+
+<div class="t"><span class="n">4</span><span class="txt"><b>Hidden switch, flipped on finger-up</b><small>Same as 3, at touchend</small></span><button class="go" id="t4" type="button">Tap</button><span class="c" id="c4"></span></div>
+
+<div class="t"><span class="n">5</span><span class="txt"><b>Hidden switch, clicked directly</b><small>input.click() instead of its label</small></span><button class="go" id="t5" type="button">Tap</button><span class="c" id="c5"></span></div>
+
+<div class="t"><span class="n">6</span><span class="txt"><b>Off-screen switch, flipped during the tap</b><small>Not display:none — moved off the screen</small></span><button class="go" id="t6" type="button">Tap</button><span class="c" id="c6"></span></div>
+
+<div class="t"><span class="n">7</span><span class="txt"><b>Vibration API</b><small>navigator.vibrate(10)</small></span><button class="go" id="t7" type="button">Tap</button><span class="c" id="c7"></span></div>
+
+<p class="foot">Tell Claude the numbers that ticked — for example "1, 2". If none do, iOS 27 still blocks haptics from web pages.</p>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var count = {};
+  function hit(n) { count[n] = (count[n] || 0) + 1; $('c' + n).textContent = count[n] + '×'; }
+  var ua = navigator.userAgent, m = /OS (\d+)[_.](\d+)(?:[_.](\d+))?/.exec(ua);
+  var sw = document.createElement('input'); sw.type = 'checkbox'; sw.setAttribute('switch', '');
+  $('info').textContent = 'iOS ' + (m ? m[1] + '.' + m[2] + (m[3] ? '.' + m[3] : '') : '?') +
+    ' · home-screen app: ' + (navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'yes' : 'no') +
+    ' · switch control: ' + (sw.switch !== undefined || 'switch' in sw ? 'yes' : 'not reported') +
+    ' · navigator.vibrate: ' + ('vibrate' in navigator ? 'yes' : 'no');
+
+  // 1 · a real switch
+  $('t1').addEventListener('change', function () { hit(1); });
+
+  // 2 · an invisible switch laid over the button (the tap lands on it)
+  (function () {
+    var b = $('t2'), i = document.createElement('input');
+    i.type = 'checkbox'; i.setAttribute('switch', ''); i.setAttribute('aria-hidden', 'true'); i.tabIndex = -1;
+    Object.assign(i.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', margin: '0', opacity: '0', cursor: 'pointer',
+      clipPath: 'inset(0 round 999px)', touchAction: 'manipulation', webkitTapHighlightColor: 'transparent' });
+    b.appendChild(i);
+    b.addEventListener('click', function () { hit(2); });
+  })();
+
+  // 3 · 4 · 5 · a hidden switch (display:none, in <head>)
+  function hidden() {
+    var l = document.createElement('label'); l.setAttribute('aria-hidden', 'true'); l.style.display = 'none';
+    var i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); l.appendChild(i);
+    document.head.appendChild(l); return l;
+  }
+  var h3 = hidden(), h4 = hidden(), h5 = hidden();
+  $('t3').addEventListener('click', function () { h3.click(); hit(3); });
+  $('t4').addEventListener('touchend', function () { h4.click(); hit(4); });
+  $('t5').addEventListener('click', function () { h5.querySelector('input').click(); hit(5); });
+
+  // 6 · an off-screen switch (rendered, just not visible)
+  var h6 = document.createElement('label'); h6.className = 'hide'; h6.setAttribute('aria-hidden', 'true');
+  var i6 = document.createElement('input'); i6.type = 'checkbox'; i6.setAttribute('switch', ''); i6.tabIndex = -1; h6.appendChild(i6);
+  document.body.appendChild(h6);
+  $('t6').addEventListener('click', function () { h6.click(); hit(6); });
+
+  // 7 · the Vibration API
+  $('t7').addEventListener('click', function () { var ok = false; try { ok = navigator.vibrate ? navigator.vibrate(10) : false; } catch (e) {} hit(7); if (!ok) $('c7').textContent += ' (none)'; });
+})();
+</script>
+</body>
+</html>
