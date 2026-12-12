@@ -3767,10 +3767,12 @@ html.bs-lock .stp-strip { display: none; }                 /* a bottom sheet's s
 }
 </style>
 <!-- ▲ COMPONENT · top-app-bar -->
-<!-- ▼ COMPONENT · bottom-sheet v3.4.2 · verbatim copy of App-components/Modals/bottom-sheet/bottom-sheet.css — do not edit here -->
+<!-- ▼ COMPONENT · bottom-sheet v3.4.3 · verbatim copy of App-components/Modals/bottom-sheet/bottom-sheet.css — do not edit here -->
 <style data-component="bottom-sheet">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · BOTTOM SHEET  (app component · App-login)            v3.4.2
+   SHINE · BOTTOM SHEET  (app component · App-login)            v3.4.3
+   v3.4.3 · the full-screen's white cover is its own (covered) scrim, turned white under it once it is up — not the
+            sheet's box-shadow: changing the sheet's paint as it arrived made iPhone re-tile it (one frame showed the page)
    v3.4.2 · the full-screen's white cover above it (box-shadow) only once it is UP (.is-up, set by the script) — while it
             slides the page shows above it, as the motion rule says (it painted the screen white at once before)
    v3.4.0 · motion rules (App-components/Motion, user 2026-12-12): timings from motion-tokens.css — rises 380 · slides down 300 ·
@@ -4350,12 +4352,19 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 /* v3.4.0 · phone: SLIDE UP (motion rule 02, user 2026-12-12 — replaces v2.9.0's fade through). The full-screen rises
    from the bottom edge like a bottom sheet (380, the sheet's curve) and slides back down (300); no scrim — it covers the
    page. The status bar turns white when it is up (set by the script, at the end of the rise: iOS reads the bar's colour
-   only from an untransformed fixed box) and back as it starts down. Once up, its surface runs on 100vh above its top
-   edge (a box-shadow — overflow doesn't clip it) so the page never peeks above it while the keyboard goes away; the
-   shadow is off while it moves, or it would paint the page white. */
+   only from an untransformed fixed box) and back as it starts down. Once up, white runs on 100vh above its top edge
+   (its scrim, v3.4.3) so the page never peeks above it while the keyboard goes away; off while it moves, or it would
+   paint the page white. */
 @media (max-width: 767px) {
   .bs.bs--full:not(.bs--nested) { will-change: transform; }
-  .bs.bs--full:not(.bs--nested).is-open.is-up:not(.is-closing) { box-shadow: 0 -100vh 0 0 var(--bs-surface-neutral-raised); }   /* v3.4.2: once up */
+  /* v3.4.3 · the cover = the screen's own scrim (always covered by it, a separate layer under it), white and reaching
+     100vh above the top, only while the screen is up. Nothing on the sheet changes as it arrives — on iPhone a change to
+     the sheet's paint there (v3.4.2's box-shadow) re-tiled it and a frame showed the page through it (user's video). */
+  .bs-scrim.bs-scrim--covered:has(+ .bs.bs--full:not(.bs--nested).is-up:not(.is-closing)) {
+    visibility: visible; opacity: 1; top: -100vh; transition: none;
+    background: linear-gradient(var(--bs-surface-neutral-raised), var(--bs-surface-neutral-raised));   /* an image, never background-color (iOS 26 bar) */
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
 }
 
 /* ── On-screen keyboard — ShineSheet sets html.bs-kb + --bs-kb / --bs-vvh / --bs-vvt / --bs-kbh (iOS + Android, v2.8.1) ──
