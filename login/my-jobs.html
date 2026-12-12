@@ -4719,10 +4719,11 @@ html.ri-lock, html.ri-lock body { overflow: hidden !important; }
 }
 </style>
 <!-- ▲ COMPONENT · notify -->
-<!-- ▼ COMPONENT · company v1.6.0 · verbatim copy of App-flows/company/company.css — do not edit here -->
+<!-- ▼ COMPONENT · company v1.7.0 · verbatim copy of App-flows/company/company.css — do not edit here -->
 <style data-component="company">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · COMPANY  (app flow · App-flows · App-login)                          v1.6.0
+   SHINE · COMPANY  (app flow · App-flows · App-login)                          v1.7.0
+   v1.7.0 (user 2026-12-12) · a card keeps its white when tapped — the nav card's pressed fill is off on this page
    v1.6.0 (user 2026-12-12) · motion rule 04 (App-components/Motion): slides in 320 · out 260 from motion-tokens.css (was 300 / 260)
    The hamburger menu's "Company" — a PAGE that slides in over the tab (user 2026-12-10: sample 1 · help block
    "Panel", refined). Pair with company.js (ShineCompany) — it builds the markup into <body>; nothing to paste.
@@ -4819,6 +4820,9 @@ html.cmp-lock, html.cmp-lock body { overflow: hidden !important; }
   --card-shadow-hover: 0 4px 12px rgba(13, 17, 23, .45), 0 2px 4px rgba(13, 17, 23, .30);
   --card-stroke: transparent; --card-stroke-hover: transparent;   /* no edge — as the Settings sample 2 (the 1 px stays: no layout shift) */
 }
+/* v1.7.0 (user 2026-12-12: "color change on tap looks odd") — no pressed fill on this page's cards (the nav card's
+   .ncard:active grey): a tapped card stays white; the page it opens is the feedback. Keyboard focus keeps its ring. */
+.cmp-page .ncard:active { background: var(--card-surface); }
 @media (prefers-reduced-motion: reduce) { .cmp-page { transition: none; } }
 </style>
 <!-- ▲ COMPONENT · company -->
@@ -4888,10 +4892,11 @@ html.cmp-lock, html.cmp-lock body { overflow: hidden !important; }
 @media (prefers-reduced-motion: reduce) { .switch-knob, .switch-track { transition: none; } }
 </style>
 <!-- ▲ COMPONENT · switch -->
-<!-- ▼ COMPONENT · settings v1.5.0 · verbatim copy of App-flows/settings/settings.css — do not edit here -->
+<!-- ▼ COMPONENT · settings v1.6.0 · verbatim copy of App-flows/settings/settings.css — do not edit here -->
 <style data-component="settings">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · SETTINGS  (app flow · App-flows · App-login)                         v1.5.0
+   SHINE · SETTINGS  (app flow · App-flows · App-login)                         v1.6.0
+   v1.6.0 (user 2026-12-12) · a row keeps its white when tapped — no pressed / hover fill ("color change on tap looks odd")
    v1.5.0 (user 2026-12-12) · motion rule 04 (App-components/Motion): slides in 320 · out 260 from motion-tokens.css (was 300 / 260)
    The hamburger menu's "Settings" — a PAGE that slides in over the tab, like Company (user 2026-12-11: sample 2
    "Grouped list", refined). Pair with settings.js (ShineSettings) — it builds the markup into <body>; nothing to paste.
@@ -4972,11 +4977,9 @@ html.stg-lock, html.stg-lock body { overflow: hidden !important; }
 .stg-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 80px; margin: 0;   /* rows 80 (user: more gap) · gap = the nav card's inline.lg */
   padding: 20px 18px; border: 0; border-radius: 12px;                                      /* 4 + 18 = the card's 22 inset · radius 16 − 4, concentric with the card */
   background: none; font: inherit; color: var(--stg-ink); text-align: left; cursor: pointer;
-  -webkit-tap-highlight-color: transparent; transition: background-color 120ms ease; }
-.stg-row:active { background: var(--stg-hover); }                                          /* = the nav card's pressed state */
-@media (hover: hover) { .stg-row:hover { background: var(--stg-hover); } }
-.stg-group > li:has(> .stg-row:active)::before, .stg-group > li:has(> .stg-row:active) + li::before { opacity: 0; }
-@media (hover: hover) { .stg-group > li:has(> .stg-row:hover)::before, .stg-group > li:has(> .stg-row:hover) + li::before { opacity: 0; } }
+  -webkit-tap-highlight-color: transparent; }
+/* v1.6.0 (user 2026-12-12): no pressed or hover fill — a tapped row stays white, its dividers stay put; the page it
+   opens (or the switch) is the feedback. Keyboard focus keeps its ring (below). */
 .stg-row:focus-visible, .stg-tog:focus-within { outline: 2px solid var(--stg-focus); outline-offset: -2px; }
 .stg-ico { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 1024px;   /* the nav card's disc (A.08 lg · subtle) */
   background: var(--stg-muted); color: var(--stg-ink); }                                   /* surface.neutral.muted · content.neutral.base */

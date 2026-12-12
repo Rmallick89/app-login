@@ -1794,12 +1794,9 @@ html, body { margin: 0; background: #FAF9F6; -webkit-text-size-adjust: 100%; }  
 .sp-group > li + li::before { content: ""; position: absolute; top: 0; left: 4%; right: 4%; height: 1px; pointer-events: none;
   background: linear-gradient(90deg, transparent, #E4E7EC 18%, #E4E7EC 82%, transparent); }          /* stroke.neutral.base, fading */
 .sp-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 80px; margin: 0; padding: 20px 18px; border: 0; border-radius: 12px;
-  background: none; font: inherit; color: #0D1117; text-align: left; -webkit-tap-highlight-color: transparent; transition: background-color 120ms ease; }
+  background: none; font: inherit; color: #0D1117; text-align: left; -webkit-tap-highlight-color: transparent; }
 button.sp-row, label.sp-row { cursor: pointer; }
-button.sp-row:active, label.sp-row:active { background: #EEF1F5; }                                  /* surface.neutral-state.hover */
-@media (hover: hover) { button.sp-row:hover, label.sp-row:hover { background: #EEF1F5; } }
-.sp-group > li:has(> .sp-row:active)::before, .sp-group > li:has(> .sp-row:active) + li::before { opacity: 0; }
-@media (hover: hover) { .sp-group > li:has(> button.sp-row:hover, > label.sp-row:hover)::before, .sp-group > li:has(> button.sp-row:hover, > label.sp-row:hover) + li::before { opacity: 0; } }
+/* user 2026-12-12: no pressed or hover fill — a tapped row stays white (the switch / the page it opens is the feedback) */
 .sp-row:focus-visible, .sp-tog:focus-within { outline: 2px solid #1A56FF; outline-offset: -2px; }  /* stroke.neutral.focus */
 .sp-ico { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 1024px; background: #EEF1F5; color: #0D1117; }
 .sp-ico svg { display: block; width: 20px; height: 20px; }                                          /* size.icon.lg */
@@ -1818,8 +1815,6 @@ button.sp-row:active, label.sp-row:active { background: #EEF1F5; }              
 /* 1 · header — All alerts, on its own background: surface.neutral.muted — the Company page's help panel (user 2026-12-11) */
 .sp-alerts-head { padding: 4px; background: #EEF1F5; }
 .sp-alerts-head .sp-row { min-height: 76px; padding: 18px 18px; }
-.sp-alerts-head .sp-row:active { background: #E4E7EC; }                                              /* a press on the panel: surface.neutral-state.pressed */
-@media (hover: hover) { .sp-alerts-head .sp-row:hover { background: #E4E7EC; } }
 /* 2 · body — the four options, 88 tall with 24 above / below (user: more space between the options) */
 .sp-alerts-body { margin: 0; padding: 4px; list-style: none; }
 .sp-alerts-body .sp-row { min-height: 88px; padding: 24px 18px; }
