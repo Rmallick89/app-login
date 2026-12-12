@@ -956,10 +956,12 @@ html.bs-lock .stp-strip { display: none; }                 /* a bottom sheet's s
 }
 </style>
 <!-- ▲ COMPONENT · card-container -->
-<!-- ▼ COMPONENT · bottom-sheet v3.3.0 · verbatim copy of App-components/Modals/bottom-sheet/bottom-sheet.css — do not edit here -->
+<!-- ▼ COMPONENT · bottom-sheet v3.4.0 · verbatim copy of App-components/Modals/bottom-sheet/bottom-sheet.css — do not edit here -->
 <style data-component="bottom-sheet">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · BOTTOM SHEET  (app component · App-login)            v3.3.0
+   SHINE · BOTTOM SHEET  (app component · App-login)            v3.4.0
+   v3.4.0 · motion rules (App-components/Motion, user 2026-12-12): timings from motion-tokens.css — rises 380 · slides down 300 ·
+            scrim 280 — and the full-screen on a phone SLIDES UP like the sheet (no more fade through)
    v3.3.0 · every scrim blurs the page behind a little (effect.blur.scrim 3) — strong keeps its 4
    v3.2.0 · the top section can hold the sheet's search box (.bs-search) — title + search are one heading block
    The one container behind every slide-up panel in the logged-in app — in TWO VARIATIONS:
@@ -1139,11 +1141,10 @@ html.bs-lock .stp-strip { display: none; }                 /* a bottom sheet's s
   --bs-full-w: 560px;                                    /* desktop dialog width — profile-index .li-pf-modal--md */
 
   /* motion — PROPOSED motion.sheet-* (DS has no motion section yet) */
-  --bs-ease: cubic-bezier(.32,.72,0,1);
+  --bs-ease: var(--motion-ease-standard, cubic-bezier(.32,.72,0,1));   /* v3.4.0: motion-tokens.css */
   --bs-ease-std: cubic-bezier(.2,0,0,1);                 /* v2.9.0 · full-screen fade (Material standard) */
   --bs-ease-in: cubic-bezier(.4,0,1,1);                  /* v2.9.0 · full-screen content leaving */
-  --bs-full-fade: 150ms; --bs-full-rise: 240ms; --bs-full-rise-delay: 90ms;   /* v2.9.0 · fade through (user's pick, option C) */
-  --bs-dur-in: 320ms; --bs-dur-out: 260ms; --bs-dur-scrim: 240ms; --bs-dur-kb: 240ms;
+  --bs-dur-in: var(--motion-sheet-in, 380ms); --bs-dur-out: var(--motion-sheet-out, 300ms); --bs-dur-scrim: var(--motion-scrim, 280ms); --bs-dur-kb: 240ms;   /* v3.4.0: motion-tokens.css */
   --bs-lift-up: -1px;                                    /* motion.lift.up (proposed in A.02) */
   --bs-blur-overlay: 4px;                                /* PROPOSED effect.blur.overlay      */
   --bs-blur-scrim: 3px;                                  /* PROPOSED effect.blur.scrim (v3.3.0) — every scrim */
@@ -1533,30 +1534,15 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
   .bs--full > .bs-top { padding-top: 0; }
   .bs--full > .bs-bottom { padding-bottom: var(--bs-sticky-pad); }
 }
-/* v2.9.0 · phone: FADE THROUGH (the user's pick of four, 2026-10-25 — "option C"). The full-screen no longer slides:
-   its white surface fades in over the page in 150 ms (no scrim), the status bar turns white halfway through (75 ms,
-   set by the script), then the content (top, body, bottom) rises 20 px into place over 240 ms, starting at 90 ms.
-   Closing: the content fades out in 90 ms, the surface fades 150 ms from 60 ms, the bar turns back at 135 ms.
-   One move: the bar changes inside the whole-screen change, so a frame of iOS lag can't be seen.
-   It never has a transform (iOS reads the status-bar colour only from an untransformed fixed box), and its surface
-   runs on 100vh above its top edge (a box-shadow — overflow doesn't clip it), so the page never peeks above it
-   while the keyboard goes away. */
+/* v3.4.0 · phone: SLIDE UP (motion rule 02, user 2026-12-12 — replaces v2.9.0's fade through). The full-screen rises
+   from the bottom edge like a bottom sheet (380, the sheet's curve) and slides back down (300); no scrim — it covers the
+   page. The status bar turns white when it is up (set by the script, at the end of the rise: iOS reads the bar's colour
+   only from an untransformed fixed box) and back as it starts down. Once up, its surface runs on 100vh above its top
+   edge (a box-shadow — overflow doesn't clip it) so the page never peeks above it while the keyboard goes away; the
+   shadow is off while it moves, or it would paint the page white. */
 @media (max-width: 767px) {
-  .bs.bs--full:not(.bs--nested) {
-    transform: none; opacity: 0; will-change: opacity;
-    transition: opacity var(--bs-full-fade) var(--bs-ease-std), padding-bottom var(--bs-dur-kb) var(--bs-ease), max-height var(--bs-dur-kb) var(--bs-ease);
-    box-shadow: 0 -100vh 0 0 var(--bs-surface-neutral-raised);
-  }
-  .bs.bs--full:not(.bs--nested).is-open { transform: none; opacity: 1; will-change: auto; transition-duration: var(--bs-full-fade), var(--bs-dur-kb), var(--bs-dur-kb); }
-  .bs.bs--full:not(.bs--nested) > .bs-top, .bs.bs--full:not(.bs--nested) > .bs-body, .bs.bs--full:not(.bs--nested) > .bs-bottom {
-    opacity: 0; transform: translate3d(0, 20px, 0);
-    transition: opacity var(--bs-full-rise) var(--bs-ease) var(--bs-full-rise-delay), transform var(--bs-full-rise) var(--bs-ease) var(--bs-full-rise-delay);
-  }
-  .bs.bs--full:not(.bs--nested).is-open > .bs-top, .bs.bs--full:not(.bs--nested).is-open > .bs-body, .bs.bs--full:not(.bs--nested).is-open > .bs-bottom { opacity: 1; transform: none; }
-  .bs.bs--full:not(.bs--nested).is-closing { transition-delay: 60ms, 0s, 0s; }
-  .bs.bs--full:not(.bs--nested).is-closing > .bs-top, .bs.bs--full:not(.bs--nested).is-closing > .bs-body, .bs.bs--full:not(.bs--nested).is-closing > .bs-bottom {
-    transform: translate3d(0, 8px, 0); transition: opacity 90ms var(--bs-ease-in), transform 90ms var(--bs-ease-in);
-  }
+  .bs.bs--full:not(.bs--nested) { will-change: transform; }
+  .bs.bs--full:not(.bs--nested).is-open:not(.is-closing) { box-shadow: 0 -100vh 0 0 var(--bs-surface-neutral-raised); }
 }
 
 /* ── On-screen keyboard — ShineSheet sets html.bs-kb + --bs-kb / --bs-vvh / --bs-vvt / --bs-kbh (iOS + Android, v2.8.1) ──
@@ -1590,18 +1576,20 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 
 @media (prefers-reduced-motion: reduce) {
   .bs, .bs--nested, .bs-scrim, .bs--full > .bs-top, .bs--full > .bs-body, .bs--full > .bs-bottom { transition-duration: 1ms !important; transition-delay: 0s !important; }
-  /* full-screen on a phone: a plain 120 ms cross-fade, the bar switching halfway (script) */
-  .bs.bs--full:not(.bs--nested) { transition-duration: 120ms !important; }
+  /* full-screen on a phone: a plain 150 ms fade (motion rule: Reduce Motion), the bar switching at its end (script) */
+  .bs.bs--full:not(.bs--nested) { transform: none !important; opacity: 0; transition: opacity 150ms ease !important; }
+  .bs.bs--full:not(.bs--nested).is-open { opacity: 1; }
   .bs--full > .bs-top, .bs--full > .bs-body, .bs--full > .bs-bottom { transform: none !important; }
   .bs-btn { transition: none; }
   .bs-btn:hover { transform: none !important; }
 }
 </style>
 <!-- ▲ COMPONENT · bottom-sheet -->
-<!-- ▼ COMPONENT · notify v1.0.1 · verbatim copy of App-components/notify/notify.css — do not edit here -->
+<!-- ▼ COMPONENT · notify v1.1.0 · verbatim copy of App-components/notify/notify.css — do not edit here -->
 <style data-component="notify">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · NOTIFY  (app component)                              v1.0.1
+   SHINE · NOTIFY  (app component)                              v1.1.0
+   v1.1.0 (user 2026-12-12) · motion rule 07 (App-components/Motion): in 320 on the app's curve · out 200 — motion-tokens.css
    Two floating nudges for every screen of the Shine app:
 
      Toast   — small dark pill at the BOTTOM. One background (inverse black);
@@ -1651,8 +1639,8 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
   --sn-disc: 32px; --sn-cta-h: 32px;
   --sn-elev-overlay: 0 16px 36px -10px rgba(13,17,23,.30), 0 4px 10px -2px rgba(13,17,23,.10);
   --sn-elev-toast: 0 10px 24px rgba(16,24,40,.20);
-  --sn-ease-out: cubic-bezier(.22,1,.36,1);
-  --sn-ease-in: cubic-bezier(.4,0,1,1);
+  --sn-ease-out: var(--motion-ease-standard, cubic-bezier(.32,.72,0,1));   /* v1.1.0: the app's one curve */
+  --sn-ease-in: var(--motion-ease-exit, cubic-bezier(.4,0,1,1));
 
   /* placement — pages can override with ShineNotify.configure({ toastBottom, alertTop }) */
   --sn-toast-bottom: 32px;
@@ -1680,10 +1668,10 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
   font-size: var(--sn-body-md); line-height: var(--sn-body-md-lh); font-weight: var(--sn-w-semibold);
   white-space: nowrap;
   opacity: 0; transform: translateY(12px);
-  transition: opacity 200ms ease, transform 260ms var(--sn-ease-out);
+  transition: opacity 200ms ease, transform var(--motion-notify-in, 320ms) var(--sn-ease-out);
 }
 .sn-toast.is-in { opacity: 1; transform: none; }
-.sn-toast.is-out { opacity: 0; transform: translateY(8px); transition: opacity 180ms ease, transform 200ms var(--sn-ease-in); }
+.sn-toast.is-out { opacity: 0; transform: translateY(8px); transition: opacity 160ms ease, transform var(--motion-notify-out, 200ms) var(--sn-ease-in); }
 .sn-toast-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* one line, never wraps */
 .sn-toast-icon { display: inline-flex; flex: none; color: var(--sn-content-on-dark); }
 .sn-toast-icon svg { width: var(--sn-icon-sm); height: var(--sn-icon-sm); }
@@ -1703,11 +1691,11 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
   box-shadow: var(--sn-elev-overlay);
   font-size: var(--sn-body-sm); line-height: var(--sn-body-sm-lh); color: var(--sn-content-muted);
   opacity: 0; transform: translateY(-16px) scale(.98);
-  transition: opacity 220ms ease, transform 340ms var(--sn-ease-out);
+  transition: opacity 200ms ease, transform var(--motion-notify-in, 320ms) var(--sn-ease-out);
   cursor: default;
 }
 .sn-alert.is-in { opacity: 1; transform: none; }
-.sn-alert.is-out { opacity: 0; transform: translateY(-12px) scale(.98); transition: opacity 180ms ease, transform 220ms var(--sn-ease-in); }
+.sn-alert.is-out { opacity: 0; transform: translateY(-12px); transition: opacity 160ms ease, transform var(--motion-notify-out, 200ms) var(--sn-ease-in); }
 .sn-alert.is-dragging { transition: none; }
 .sn-alert[data-tone="success"] { --sn-a-bg: var(--sn-green-50);  --sn-a-stroke: rgba(14,154,90,.28);  --sn-a-title: var(--sn-green-700); --sn-a-icon: var(--sn-green-700); }
 .sn-alert[data-tone="warning"] { --sn-a-bg: var(--sn-amber-100); --sn-a-stroke: rgba(217,119,6,.30);  --sn-a-title: var(--sn-amber-700); --sn-a-icon: var(--sn-amber-700); }
@@ -1834,6 +1822,398 @@ button.sp-row:active, label.sp-row:active { background: #EEF1F5; }              
 
 </style>
 <!-- ▲ PAGE · layout -->
+<!-- ▼ COMPONENT · motion-tokens v1.1.0 · verbatim copy of App-components/Motion/motion-tokens.css — do not edit here (rules: Motion/motion-spec.html) -->
+<style data-component="motion-tokens">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · MOTION TOKENS  (App-components/Motion)                     v1.1.0
+   v1.1.0 (2026-12-12, rollout) · step-back dims .8 / .75 → .6 / .5 so the sheet in front (and its floating ×) reads first
+   The one place the app's motion values live — App-login and App-logout, Android and iPhone.
+   The rules they serve are in motion-spec.html (play them) and README.md (read first).
+
+   PROPOSED tokens: the design system has no motion section yet (DESIGN-SYSTEM.md). Components read these
+   instead of their own numbers — change a timing here, never in a component or on a page.
+   Load this file before any component that moves (bottom sheet, hamburger menu, notify, motion.css).
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  /* curves — one for everything that moves; fades use plain ease */
+  --motion-ease-standard: cubic-bezier(.32, .72, 0, 1);   /* motion.ease.standard — in and out */
+  --motion-ease-exit: cubic-bezier(.4, 0, 1, 1);          /* motion.ease.exit — an alert or a toast leaving */
+
+  /* 01 · 02 bottom sheet + full-height sheet (rises / slides down) and the scrim */
+  --motion-sheet-in: 380ms;
+  --motion-sheet-out: 300ms;
+  --motion-scrim: 280ms;
+
+  /* 03 tabs (level 1): the new tab fades in, nothing slides */
+  --motion-tab-fade: 150ms;
+
+  /* 04 · 05 level 2 / 3 pages: slide in from the right, Back slides them out */
+  --motion-page-in: 320ms;
+  --motion-page-out: 260ms;
+  --motion-page-swipe-out: 220ms;     /* finishing a swipe from the left edge (it is already moving) */
+
+  /* 06 hamburger menu: grows out of ☰ */
+  --motion-menu-in: 240ms;
+  --motion-menu-out: 180ms;
+  --motion-menu-drop: -12px;
+  --motion-menu-scale: .97;
+
+  /* 07 alert (top) and toast (bottom) */
+  --motion-notify-in: 320ms;
+  --motion-notify-out: 200ms;
+  --motion-alert-drop: -16px;
+  --motion-toast-rise: 12px;
+
+  /* 09 · 10 · 11 a sheet behind another sheet steps back */
+  --motion-stepback-scale: .94;
+  --motion-stepback-lift: -12px;       /* a normal sheet: lifted so its top edge peeks out above the new one */
+  --motion-stepback-drop-full: 14px;   /* a full-height sheet: down, round top corners, over a dark backdrop */
+  --motion-stepback-dim: .6;           /* brightness */
+  --motion-stepback-dim-full: .5;
+  --motion-sink: 320ms;                /* 11 card swap: the first sheet sinks behind the new one */
+
+  /* 09 · 10 the pick flashes where it went */
+  --motion-flash: 1100ms;
+
+  /* Reduce Motion (the phone's setting): every movement becomes this fade */
+  --motion-reduced: 150ms;
+}
+</style>
+<!-- ▲ COMPONENT · motion-tokens -->
+<!-- ▼ COMPONENT · motion v1.1.0 · verbatim copy of App-components/Motion/motion.css — do not edit here -->
+<style data-component="motion">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · MOTION  (App-components/Motion)                            v1.1.0
+   v1.1.0 (2026-12-12, rollout) · 09 · 10 automatic — motion.js marks a sheet opened over another [data-motion-stacked]
+   The moves no other component owns — pair with motion.js (ShineMotion). Load motion-tokens.css first.
+     · in-page pages (level 2 / 3 layers): .sm-page — slide in from the right, Back slides them out
+     · separate-file pages: the browser's page-to-page transition, set to the same rules (forward · back · tab)
+     · sheets together: a sheet behind another steps back (automatic), card swap, hand-off
+   Rules: motion-spec.html (rows 03–05, 08–11). Never restyle these on a page — change this file.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── 04 · 05 in-page pages: hidden until ShineMotion.page.open() — then the script slides them ── */
+.sm-page {
+  position: fixed; inset: 0; z-index: 92;                    /* above the tab bar (90), under the sheets (100+) */
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--sm-page-bg, #FAF9F6);                    /* surface.neutral.base */
+  box-shadow: -16px 0 40px -8px rgba(13, 17, 23, .18), -4px 0 12px -2px rgba(13, 17, 23, .08);   /* elevation.neutral.drawer */
+  transform: translate3d(100%, 0, 0);
+  outline: none;
+}
+.sm-page[hidden] { display: none !important; }
+
+/* ── 03 · 04 · 05 separate-file pages (App-login / App-logout pages that are their own HTML file) ─────────────
+   The browser animates from one page to the next (cross-document view transitions — Android WebView, Chrome 126+,
+   iPhone iOS 18.2+; older phones simply swap). motion.js names each move:
+     sm-forward  a deeper page slides in from the right over the page it came from (which stays still)
+     sm-back     Back: the page slides out to the right, revealing the one underneath
+     sm-tab      tab to tab (level 1 → level 1): the new tab fades in; the tab bar stays still
+     sm-none     the splash, a reload — no motion */
+@view-transition { navigation: auto; }
+::view-transition-group(root) { animation-duration: var(--motion-page-in); animation-timing-function: var(--motion-ease-standard); }
+html:active-view-transition-type(sm-forward)::view-transition-old(root) { animation: none; }
+html:active-view-transition-type(sm-forward)::view-transition-new(root) {
+  animation: sm-from-right var(--motion-page-in) var(--motion-ease-standard) both; }
+html:active-view-transition-type(sm-back)::view-transition-new(root) { animation: none; }
+html:active-view-transition-type(sm-back)::view-transition-old(root) {
+  z-index: 1; animation: sm-to-right var(--motion-page-out) var(--motion-ease-standard) both; }
+html:active-view-transition-type(sm-tab)::view-transition-old(root) { animation: none; opacity: 0; }
+html:active-view-transition-type(sm-tab)::view-transition-new(root) { animation: sm-fade-in var(--motion-tab-fade) cubic-bezier(.2, 0, 0, 1) both; }
+/* the tab bar, when named for a move (tab to tab, a sub-view), stays exactly where it is */
+::view-transition-old(sm-tabbar) { display: none; }
+::view-transition-new(sm-tabbar), ::view-transition-group(sm-tabbar) { animation: none; }
+html:active-view-transition-type(sm-none)::view-transition-old(root),
+html:active-view-transition-type(sm-none)::view-transition-new(root) { animation: none; }
+@keyframes sm-from-right { from { transform: translate3d(100%, 0, 0); box-shadow: -16px 0 40px -8px rgba(13, 17, 23, .18); } to { transform: none; box-shadow: -16px 0 40px -8px rgba(13, 17, 23, .18); } }
+@keyframes sm-to-right { from { transform: none; box-shadow: -16px 0 40px -8px rgba(13, 17, 23, .18); } to { transform: translate3d(100%, 0, 0); box-shadow: -16px 0 40px -8px rgba(13, 17, 23, .18); } }
+@keyframes sm-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── 09 · 10 a sheet opened over another sheet (motion.js marks it): one scrim only — the sheet behind steps back ── */
+html .bs-scrim:has(+ .bs[data-motion-stacked]) { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html .bs.sm-stepping { transition: transform var(--motion-sheet-in) var(--motion-ease-standard), filter var(--motion-sheet-in) var(--motion-ease-standard),
+  border-radius var(--motion-sheet-in) var(--motion-ease-standard) !important; }
+html .bs.is-open.sm-behind { transform: translate3d(0, var(--motion-stepback-lift), 0) scale(var(--motion-stepback-scale)) !important; transform-origin: 50% 0;
+  filter: brightness(var(--motion-stepback-dim)); }
+html .bs.bs--full.is-open.sm-behind { transform: translate3d(0, var(--motion-stepback-drop-full), 0) scale(var(--motion-stepback-scale)) !important;
+  border-radius: 20px 20px 0 0; filter: brightness(var(--motion-stepback-dim-full)); }
+html .bs-scrim:has(+ .bs.sm-behind) { visibility: visible !important; opacity: 1 !important; }
+html .bs-scrim:has(+ .bs--full.sm-behind) { background: #0D1117 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }   /* the dark backdrop round a full-height sheet stepped back */
+
+/* ── 08 hand-off: the sheet drops away and fades under the page sliding in ── */
+html .bs.sm-handoff { opacity: 0 !important; transition: transform var(--motion-sheet-out) var(--motion-ease-standard), opacity var(--motion-sheet-out) ease !important; }
+html .bs-scrim:has(+ .bs.sm-handoff) { opacity: 0 !important; }
+html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
+
+/* ── Reduce Motion: every movement becomes a short fade ── */
+@media (prefers-reduced-motion: reduce) {
+  html:active-view-transition-type(sm-forward)::view-transition-new(root),
+  html:active-view-transition-type(sm-back)::view-transition-old(root) { animation: sm-fade-in var(--motion-reduced) ease both; }
+  html:active-view-transition-type(sm-back)::view-transition-old(root) { animation-direction: reverse; }
+  html .bs.is-open.sm-behind, html .bs.bs--full.is-open.sm-behind { transform: none !important; }
+}
+</style>
+<!-- ▲ COMPONENT · motion -->
+<!-- ▼ COMPONENT · motion v1.1.0 · verbatim copy of App-components/Motion/motion.js — in <head>: it names the page-to-page move before the first paint -->
+<script data-component="motion">
+/* ═══════════════════════════════════════════════════════════════════════
+   SHINE · MOTION  (App-components/Motion)                            v1.1.0
+   v1.1.0 (2026-12-12, rollout) · 09 · 10 are automatic: any sheet opened while another is open steps that one back
+   ShineMotion — the moves no other component owns, to the rules in motion-spec.html. Pair with motion.css;
+   load motion-tokens.css first; the sheet helpers need the bottom-sheet component (ShineSheet).
+
+     ShineMotion.page.open(el | '#id', { trigger, over, history })   04 · 05  an in-page page slides in from the right
+     ShineMotion.page.back()        → true if a page went back      the top page slides out (← · Back · Escape · swipe)
+     ShineMotion.page.top() · .isOpen(el) · .stack()
+     ShineMotion.back()             → true if handled               for the app's Back key: pages (call after sheets)
+     ShineMotion.handoff(sheet, '#page' | 'url')                     08  a sheet's button opens a page
+     ShineMotion.replace(fromSheet, toSheet) · .replaceBack(toSheet) 11  card swap (to the next step and back)
+     ShineMotion.flash(el)                                           09 · 10  the pick flashes where it went
+     ShineMotion.swap(update, 'forward' | 'back')                    04 · 05  a view drawn in place (a sub-view: Docket ›
+                                    Expired) moves like a page — the browser's same-page transition; no support → no motion
+     ShineMotion.ms('page-in') · .ease() · .reduced()                the tokens, for scripts
+
+   Declarative:
+     data-motion-open="#id"         opens that in-page page          data-motion-back   goes back (top page)
+     (09 · 10 need nothing: a sheet opened while another is open steps that one back — no second scrim)
+     <meta name="shine-motion" content="level-1 | level-2 | level-3 | none">   a separate-file page's level
+                                    (tabs: level-1; no meta = level-2) — picks forward · back · tab for the browser's
+                                    page-to-page transition (motion.css)
+   Events (document): shine:motion-page-open · shine:motion-page-close  detail { page }
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+  if (global.ShineMotion) return;
+  var doc = global.document, root = doc.documentElement, VERSION = '1.1.0';
+  var mq = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function reduced() { return !!(mq && mq.matches); }
+  function $(t) { return typeof t === 'string' ? doc.querySelector(t) : t; }
+  function token(name) { return getComputedStyle(root).getPropertyValue('--motion-' + name).trim(); }
+  var FALLBACK = { 'page-in': 320, 'page-out': 260, 'page-swipe-out': 220, 'sheet-in': 380, 'sheet-out': 300, 'sink': 320, 'flash': 1100, 'reduced': 150, 'tab-fade': 150 };
+  function ms(name) {
+    if (reduced() && name !== 'flash') return parseFloat(token('reduced')) || 150;
+    var v = token(name); if (!v) return FALLBACK[name] || 300;
+    return /ms$/.test(v) ? parseFloat(v) : /s$/.test(v) ? parseFloat(v) * 1000 : parseFloat(v);
+  }
+  function ease() { return token('ease-standard') || 'cubic-bezier(.32, .72, 0, 1)'; }
+  function emit(name, detail) { try { doc.dispatchEvent(new CustomEvent('shine:motion-' + name, { detail: detail || {} })); } catch (e) {} }
+  function cancel(el) { if (el.getAnimations) el.getAnimations().forEach(function (a) { a.cancel(); }); }
+  // move an element to `to` from where it is now (also mid-animation) — the end state stays as inline style
+  function tween(el, to, dur, opacity) {
+    var cs = getComputedStyle(el), from = cs.transform === 'none' ? 'translate3d(0,0,0)' : cs.transform, o0 = cs.opacity;
+    cancel(el); el.style.transform = to;
+    var k = [{ transform: from }, { transform: to }];
+    if (opacity != null) { k[0].opacity = o0; k[1].opacity = opacity; el.style.opacity = opacity; }
+    return el.animate ? el.animate(k, { duration: dur, easing: ease() }) : { set onfinish(f) { setTimeout(f, 0); } };
+  }
+  function sheetOpen() { return !!(global.ShineSheet && global.ShineSheet.top && global.ShineSheet.top()); }
+  function menuOpen() { return !!(global.ShineHamburgerMenu && global.ShineHamburgerMenu.isOpen && global.ShineHamburgerMenu.isOpen()); }
+
+  /* ── 04 · 05 in-page pages ─────────────────────────────────────────── */
+  var stack = [];
+  function z(el) { return String(91 + 2 * (stack.indexOf(el) + 1)); }
+  function openPage(target, o) {
+    var el = $(target); o = o || {};
+    if (!el || stack.indexOf(el) > -1) return false;
+    stack.push(el); el.style.zIndex = o.over ? '130' : z(el);   // over: above a closing menu / sheet, then back to its place
+    el.__sm = { trigger: o.trigger || (doc.activeElement !== doc.body ? doc.activeElement : null), hist: o.history !== false };
+    el.hidden = false; if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+    if (el.__sm.hist) try { global.history.pushState({ shineMotion: stack.length }, ''); } catch (e) { el.__sm.hist = false; }
+    var a;
+    if (reduced()) { el.style.transform = 'translate3d(0,0,0)'; el.style.opacity = '0'; a = tween(el, 'translate3d(0,0,0)', ms('reduced'), '1'); }
+    else { el.style.transform = 'translate3d(100%,0,0)'; a = tween(el, 'translate3d(0,0,0)', ms('page-in')); }
+    a.onfinish = function () { if (o.over) el.style.zIndex = z(el); try { el.focus({ preventScroll: true }); } catch (e) {} };
+    emit('page-open', { page: el });
+    return true;
+  }
+  function popPage(swipe) {
+    var el = stack.pop(); if (!el) return false;
+    var st = el.__sm || {}, dur = swipe ? ms('page-swipe-out') : ms('page-out');
+    var a = reduced() ? tween(el, 'translate3d(0,0,0)', ms('reduced'), '0') : tween(el, 'translate3d(100%,0,0)', dur);
+    a.onfinish = function () {
+      if (stack.indexOf(el) > -1) return;                     // opened again meanwhile
+      el.hidden = true; cancel(el); el.style.transform = 'translate3d(100%,0,0)'; el.style.opacity = '';
+    };
+    if (st.trigger && doc.contains(st.trigger)) try { st.trigger.focus({ preventScroll: true }); } catch (e) {}
+    emit('page-close', { page: el });
+    return true;
+  }
+  function back(swipe) {
+    if (!stack.length) return false;
+    var el = stack[stack.length - 1];
+    if (el.__sm && el.__sm.hist) { el.__sm.swipe = !!swipe; global.history.back(); } else popPage(swipe);
+    return true;
+  }
+  global.addEventListener('popstate', function (e) {
+    if (!stack.length) return;
+    var n = e.state && e.state.shineMotion || 0;
+    if (n >= stack.length) return;                            // a later entry (forward) — not ours to undo
+    var top = stack[stack.length - 1]; popPage(top.__sm && top.__sm.swipe);
+  });
+
+  // swipe from the left edge → back (the page follows the finger)
+  var drag = null, EDGE = 24;
+  doc.addEventListener('pointerdown', function (e) {
+    if (!stack.length || e.clientX > EDGE || sheetOpen() || menuOpen()) return;
+    var el = stack[stack.length - 1]; if (!el.contains(e.target)) return;
+    drag = { el: el, x0: e.clientX, x: e.clientX, t: e.timeStamp, v: 0, w: el.offsetWidth, on: false, id: e.pointerId };
+  }, true);
+  doc.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = Math.max(0, e.clientX - drag.x0);
+    if (!drag.on) { if (dx < 6) return; drag.on = true; cancel(drag.el); try { drag.el.setPointerCapture(e.pointerId); } catch (x) {} }
+    drag.v = (e.clientX - drag.x) / Math.max(1, e.timeStamp - drag.t); drag.x = e.clientX; drag.t = e.timeStamp;
+    drag.el.style.transform = 'translate3d(' + dx + 'px,0,0)';
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  function endDrag(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    var d = drag; drag = null; if (!d.on) return;
+    if (d.x - d.x0 > d.w * .35 || d.v > .5) back(true);
+    else tween(d.el, 'translate3d(0,0,0)', 240);
+  }
+  doc.addEventListener('pointerup', endDrag); doc.addEventListener('pointercancel', endDrag);
+
+  // Escape · declarative open / back
+  doc.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || e.defaultPrevented || !stack.length || sheetOpen() || menuOpen()) return;
+    e.preventDefault(); back();
+  });
+  doc.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-motion-open], [data-motion-back]'); if (!t) return;
+    if (t.hasAttribute('data-motion-back')) { e.preventDefault(); back(); return; }
+    e.preventDefault(); openPage(t.getAttribute('data-motion-open'), { trigger: t });
+  });
+
+  /* ── 03 · 04 · 05 separate-file pages: name the browser's page-to-page move (motion.css draws it) ── */
+  function level(d) {
+    var m = (d || doc).querySelector('meta[name="shine-motion"]'), v = m && m.getAttribute('content') || 'level-2';
+    return v;
+  }
+  var KEY = 'shine-motion:from';
+  global.addEventListener('pageswap', function (e) {        // the page we leave
+    try { global.sessionStorage.setItem(KEY, level()); } catch (x) {}
+    // tab to tab: the tab bar keeps its own place in the picture (it does not fade with the page)
+    var dest = e.activation && e.activation.entry && e.activation.entry.url, bar = doc.querySelector('[data-shine-tabbar]');
+    if (bar && dest && level() === 'level-1') {
+      var routes = [].slice.call(bar.attributes).filter(function (a) { return /^data-href-/.test(a.name); })
+        .map(function (a) { try { return new URL(a.value, global.location.href).href.split('#')[0]; } catch (x) { return ''; } });
+      if (routes.indexOf(dest.split('#')[0]) > -1) bar.style.viewTransitionName = 'sm-tabbar';
+    }
+  });
+  global.addEventListener('pagereveal', function (e) {      // the page we arrive on
+    var vt = e.viewTransition; if (!vt) return;
+    var from = 'level-2'; try { from = global.sessionStorage.getItem(KEY) || 'level-2'; } catch (x) {}
+    var to = level(), nav = global.navigation && global.navigation.activation, type = 'sm-forward';
+    if (from === 'none' || to === 'none' || (nav && nav.navigationType === 'reload')) type = 'sm-none';
+    else if (from === 'level-1' && to === 'level-1') type = 'sm-tab';
+    else if (nav && nav.navigationType === 'traverse' && nav.from && nav.entry && nav.entry.index < nav.from.index) type = 'sm-back';
+    if (type === 'sm-tab') { var bar = doc.querySelector('[data-shine-tabbar]'); if (bar) { bar.style.viewTransitionName = 'sm-tabbar'; vt.finished.then(function () { bar.style.viewTransitionName = ''; }); } }
+    try { vt.types.add(type); } catch (x) {}
+  });
+  global.addEventListener('pageshow', function () { var bar = doc.querySelector('[data-shine-tabbar]'); if (bar) bar.style.viewTransitionName = ''; });
+
+  /* ── 09 · 10 a sheet opened over another sheet: the one below steps back (automatic — nested sheets excepted) ── */
+  function stepBack(el, on) {
+    if (!el) return;
+    el.classList.add('sm-stepping'); clearTimeout(el.__smStep);
+    el.classList.toggle('sm-behind', on);
+    el.__smStep = setTimeout(function () { el.classList.remove('sm-stepping'); }, ms('sheet-in') + 60);
+  }
+  doc.addEventListener('shine:sheet-open', function (e) {
+    var el = e.target; if (!el.classList || !el.classList.contains('bs') || el.classList.contains('bs--nested')) return;
+    var under = global.ShineSheet && global.ShineSheet.top(); if (!under || under === el || under.classList.contains('bs--nested')) return;
+    el.setAttribute('data-motion-stacked', '');                // its scrim stays clear (motion.css) — one scrim only
+    el.__smUnder = under; stepBack(under, true);
+  });
+  doc.addEventListener('shine:sheet-close', function (e) {
+    var el = e.target, r = e.detail && e.detail.reason || '';
+    if (el.__smFrom) { closeSwap(el, r); return; }
+    if (el.__smUnder) { stepBack(el.__smUnder, false); el.__smUnder = null; }
+  });
+  doc.addEventListener('shine:sheet-closed', function (e) {
+    var el = e.target; if (!el.classList) return;
+    el.classList.remove('sm-behind', 'sm-handoff'); el.removeAttribute('data-motion-stacked'); cancel(el); el.__smSunk = false;
+  });
+
+  /* ── 11 card swap: the next sheet rises in front, the first steps back and sinks behind it ── */
+  function replace(from, to) {
+    from = $(from); to = $(to); if (!from || !to || !global.ShineSheet) return false;
+    to.__smFrom = from; global.ShineSheet.open(to);
+    setTimeout(function () {
+      if (!global.ShineSheet.isOpen(to) || !global.ShineSheet.isOpen(from)) return;
+      from.classList.remove('sm-behind'); from.__smSunk = true;   // (the class's !important transform would win over the animation)
+      if (from.animate && !reduced()) from.animate([
+        { transform: 'translate3d(0,' + token('stepback-lift') + ',0) scale(' + token('stepback-scale') + ')', filter: 'brightness(' + token('stepback-dim') + ')' },
+        { transform: 'translate3d(0,100%,0) scale(' + token('stepback-scale') + ')', filter: 'brightness(' + token('stepback-dim') + ')' }],
+        { duration: ms('sink'), easing: token('ease-exit') || 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+      else from.style.visibility = 'hidden';
+    }, ms('sheet-in') + 40);
+    return true;
+  }
+  function replaceBack(to) { to = $(to); if (to && to.__smFrom) { to.__smBack = true; global.ShineSheet.close(to, 'back'); return true; } return false; }
+  function closeSwap(to, reason) {
+    var from = to.__smFrom; to.__smFrom = null; to.__smUnder = null;
+    if (reason === 'parent') return;
+    if (to.__smBack || reason === 'back' || reason === 'escape') {   // Back: the front drops, the first rises again
+      to.__smBack = false; from.__smSunk = false; from.style.visibility = '';
+      var up = from.animate ? from.animate([{ transform: 'translate3d(0,100%,0)' }, { transform: 'translate3d(0,0,0)' }], { duration: ms('sheet-in'), easing: ease() }) : null;
+      if (from.getAnimations) from.getAnimations().forEach(function (a) { if (a !== up) a.cancel(); });
+      from.classList.remove('sm-behind');
+    } else setTimeout(function () { global.ShineSheet.close(from, reason); }, 0);   // tap outside · drag · ✕ — both close
+  }
+
+  /* ── 08 hand-off: a sheet's button opens a page ── */
+  function handoff(sheet, target) {
+    sheet = $(sheet); if (!sheet) return false;
+    if (typeof target === 'string' && !/^[#.]/.test(target)) {            // a separate-file page: the browser slides it in
+      sheet.__smLeave = true; global.location.href = target; return true;   // (the sheet closes behind it — see pagehide)
+    }
+    openPage(target, { over: true });
+    sheet.classList.add('sm-handoff'); if (global.ShineSheet) global.ShineSheet.close(sheet, 'handoff');
+    return true;
+  }
+  global.addEventListener('pagehide', function () {                       // back on this page later: the sheet is closed
+    [].forEach.call(doc.querySelectorAll('.bs'), function (s) {
+      if (!s.__smLeave) return; s.__smLeave = false; s.classList.add('sm-instant');
+      var sc = s.previousElementSibling; if (sc && sc.classList.contains('bs-scrim')) sc.classList.add('sm-instant');
+      global.ShineSheet.close(s, 'handoff');
+      setTimeout(function () { s.classList.remove('sm-instant'); if (sc) sc.classList.remove('sm-instant'); }, 600);
+    });
+  });
+
+  /* ── 04 · 05 a view redrawn in place moves like a page (same-document view transition, typed like the page moves) ── */
+  var TYPES = !!(global.ViewTransition && 'types' in global.ViewTransition.prototype);
+  function swap(update, dir) {
+    if (!doc.startViewTransition || !TYPES) { update(); return null; }
+    var bar = doc.querySelector('[data-shine-tabbar]'); if (bar) bar.style.viewTransitionName = 'sm-tabbar';   // the tab bar stays still
+    var vt;
+    try { vt = doc.startViewTransition({ update: update, types: [dir === 'back' ? 'sm-back' : dir === 'tab' ? 'sm-tab' : 'sm-forward'] }); }
+    catch (e) { if (bar) bar.style.viewTransitionName = ''; update(); return null; }
+    vt.finished.then(clear, clear);
+    function clear() { if (bar) bar.style.viewTransitionName = ''; }
+    return vt;
+  }
+
+  /* ── 09 · 10 the pick flashes where it went ── */
+  function flash(el) {
+    el = $(el); if (!el || !el.animate) return;
+    var bg = getComputedStyle(el).backgroundColor;
+    el.animate([{ boxShadow: '0 0 0 4px rgba(26, 86, 255, .28)', backgroundColor: '#F0F4FF' }, { boxShadow: '0 0 0 4px rgba(26, 86, 255, 0)', backgroundColor: bg }],
+      { duration: ms('flash'), easing: 'ease-out' });
+  }
+
+  global.ShineMotion = {
+    version: VERSION,
+    page: { open: openPage, back: back, top: function () { return stack[stack.length - 1] || null; },
+      isOpen: function (el) { return stack.indexOf($(el)) > -1; }, stack: function () { return stack.slice(); } },
+    back: function () { return back(); },
+    handoff: handoff, replace: replace, replaceBack: replaceBack, flash: flash, swap: swap,
+    ms: ms, ease: ease, reduced: reduced
+  };
+})(window);
+</script>
+<!-- ▲ COMPONENT · motion -->
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shine Login"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-startup-image" href="icons/launch-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="icons/launch-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js")})</script>
 </head>
 <body>
@@ -2025,10 +2405,12 @@ button.sp-row:active, label.sp-row:active { background: #EEF1F5; }              
 })(window);
 </script>
 <!-- ▲ COMPONENT · notify -->
-<!-- ▼ COMPONENT · bottom-sheet v3.3.0 · verbatim copy of App-components/Modals/bottom-sheet/bottom-sheet.js — do not edit here -->
+<!-- ▼ COMPONENT · bottom-sheet v3.4.1 · verbatim copy of App-components/Modals/bottom-sheet/bottom-sheet.js — do not edit here -->
 <script data-component="bottom-sheet">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · BOTTOM SHEET  (app component · App-login)            v3.3.0
+   SHINE · BOTTOM SHEET  (app component · App-login)            v3.4.1
+   v3.4.1 · auto bottom: an open dropdown inside a short sheet no longer flips the bottom inline ⇄ sticky every frame
+   v3.4.0 · motion rules (App-components/Motion): the phone full-screen slides up (timings from motion-tokens.css)
    v3.3.0 · every scrim blurs the page behind a little (effect.blur.scrim 3) — strong keeps its 4
    Pair with bottom-sheet.css. Zero dependencies, no build step.
    Engine = App-logout's ShineSheet v1.2.1; v2.0 adds the three-section anatomy;
@@ -2085,7 +2467,7 @@ button.sp-row:active, label.sp-row:active { background: #EEF1F5; }              
      .bs--inverse              dark sheet
      .bs--full                 VARIATION 2 · FULL-SCREEN (v2.8.0): the whole screen on a phone, a centred
                                dialog on desktop — no handle, no drag, bottom always sticky, status bar
-                               takes its surface (see bottom-sheet.css); fades through (v2.9.0); takes the
+                               takes its surface (see bottom-sheet.css); slides up like a sheet (v3.4.0); takes the
                                same heading choices as a bottom sheet (v2.10.0)
 
    Events (dispatched on the sheet, bubbling):
@@ -2200,7 +2582,10 @@ button.sp-row:active, label.sp-row:active { background: #EEF1F5; }              
     if (!st || !st.bottom || st.cta !== 'auto' || el.hidden) return;
     var b = st.body, bt = st.bottom, state = el.getAttribute('data-bs-cta-state');
     if (state !== 'sticky') {
-      if (b.scrollHeight > b.clientHeight + 1) placeCta(el, 'sticky');
+      // v3.4.1: only real overflow counts — the sheet already at its tallest. A short sheet grows with its content, so
+      // overflow below that is a floating panel (an open dropdown); pinning the bottom for it shrank the body, which then
+      // fitted again → inline → sticky … every frame (Profile › current location jumped 24 px).
+      if (b.scrollHeight > b.clientHeight + 1 && el.offsetHeight >= maxSheetHeight(el) - 1) placeCta(el, 'sticky');
     } else {
       var cs = getComputedStyle(bt), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
       var content = bt.offsetHeight - pt - pb;
@@ -2536,8 +2921,14 @@ button.sp-row:active, label.sp-row:active { background: #EEF1F5; }              
     if (st.scrim && !fullScreen(el)) st.scrim.classList.remove('bs-scrim--covered');
     pin(stack.some(function (x) { return x.__bs && x.__bs.up; }));
   }
-  /* v2.9.0 · full-screen timing (fade through) — kept in step with bottom-sheet.css (--bs-full-*) */
-  var FS = { barIn: 75, inMs: 330, barOut: 135, outMs: 210 };
+  /* v3.4.0 · full-screen timing (slide up) — from motion-tokens.css (--motion-sheet-in / -out), read when it moves:
+     the bar turns white when the screen is up (the end of the rise) and back a quarter into the slide down */
+  var FS = { barIn: 380, inMs: 380, barOut: 75, outMs: 300 };
+  function fsTiming() {
+    var cs = getComputedStyle(doc.documentElement);
+    var i = parseFloat(cs.getPropertyValue('--motion-sheet-in')) || 380, o = parseFloat(cs.getPropertyValue('--motion-sheet-out')) || 300;
+    FS.barIn = i; FS.inMs = i; FS.outMs = o; FS.barOut = Math.round(o * .25);
+  }
   var closing = [];                                  // full-screens fading out whose bar has not switched back yet
   function untrack(el) { var i = closing.indexOf(el); if (i > -1) closing.splice(i, 1); }
   function motion(ms) { return reduced && reduced.matches ? Math.round(ms * 120 / FS.inMs) : ms; }
@@ -2592,7 +2983,8 @@ button.sp-row:active, label.sp-row:active { background: #EEF1F5; }              
 
     stack.push(el);
     if (stack.length === 1) lock(true);
-    var fs = fullScreen(el);                       // v2.9.0: a phone full-screen fades through — no scrim, no slide
+    var fs = fullScreen(el);                       // v3.4.0: a phone full-screen slides up — no scrim
+    if (fs) fsTiming();
     clearTimeout(st.upT); clearTimeout(st.downT); untrack(el); el.classList.remove('is-closing');
     var scrim = scrimFor(el);
     if (scrim) { clearTimeout(scrim.__t); scrim.hidden = false; scrim.classList.toggle('bs-scrim--covered', fs); }
@@ -2604,7 +2996,7 @@ button.sp-row:active, label.sp-row:active { background: #EEF1F5; }              
     if (scrim) scrim.classList.add('is-open');
     syncScroll(el);
     tint(); keyboard(true);
-    // the status bar turns white halfway through the surface's fade (75 ms) — the one moment it changes
+    // the status bar turns white when the screen is up (the end of its rise) — the one moment it changes
     if (fs) st.upT = setTimeout(function () { if (stack.indexOf(el) > -1) { cover(el, true); tint(); } }, motion(FS.barIn));
 
     var af = el.querySelector('[data-bs-autofocus]');
@@ -2624,7 +3016,7 @@ button.sp-row:active, label.sp-row:active { background: #EEF1F5; }              
 
     stack.splice(stack.indexOf(el), 1);
     if (anc.body && el.contains(anc.body)) ancDrop();   // v2.11.0
-    var fs = fullScreen(el) && el.__bs.up;         // v2.9.0: fade back — the bar stays white until halfway (135 ms)
+    var fs = fullScreen(el) && el.__bs.up;         // v3.4.0: slide down — the bar turns back a quarter of the way
     clearTimeout(st.upT);
     if (fs) {
       closing.push(el); el.classList.add('is-closing');
