@@ -67,4 +67,7 @@ creates missing ones), then delete the home-screen icon and add it again (iOS sa
 Courses open learning.shine.com inside the app (the web-view component — ← · title · ⋮, a thin loading line under the bar).
 Built from the pages the same way as above; the Android APK is rebuilt to v2.29 too.
 
+**2026-12-13 · Job Alerts (v2.67 content):** ☰ › Job Alerts opens `job-alerts.html` — alert cards (name · added date · ⋯
+View details / Edit / Delete · "N new jobs found" · View jobs), create up to 5, several keywords and cities per alert.
+
 Limits on iPhone: no tap vibration (iOS doesn't allow it for web apps); the status bar is the standard light bar.

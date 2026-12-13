@@ -9387,6 +9387,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
      (App-login/Settings/…, beside settings.html); back from one, Settings is open again over this tab. The routes are
      data-href-* so the Android / iPhone bundle relinks them to its own file names. -->
 <i hidden id="stgPages" data-href-alerts="recruiter-alerts.html" data-href-password="change-password.html" data-href-blocked="blocked-recruiters.html"></i>
+<i hidden id="jaPage" data-href-jobalerts="job-alerts.html"></i>   <!-- ☰ › Job Alerts (2026-12-13) — a level 2 page in its own file (motion 04) -->
 <script>
 (function () {
   var el = document.getElementById('stgPages'), pages = {};
@@ -9947,6 +9948,9 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
       }
       if (key === 'company') {                                            // Company (company flow, 2026-12-10)
         ShineCompany.open({ trigger: document.querySelector('.stp-menu') });   /* motion 06: at once, over the closing menu */ return;
+      }
+      if (key === 'alerts') {                                             // Job Alerts (its own page, 2026-12-13)
+        var ja = document.getElementById('jaPage'); location.href = ja.getAttribute('data-href-jobalerts');   /* motion 04: the browser slides the page in */ return;
       }
       if (key === 'settings') {                                           // Settings (settings flow, 2026-12-11)
         ShineSettings.open({ trigger: document.querySelector('.stp-menu') });   /* motion 06: at once, over the closing menu */ return;
