@@ -10401,10 +10401,10 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
 })();
 </script>
 <!-- ▲ PAGE · Company's pages -->
-<!-- ▼ COMPONENT · settings v1.4.0 · verbatim copy of App-flows/settings/settings.js — do not edit here -->
+<!-- ▼ COMPONENT · settings v1.4.1 · verbatim copy of App-flows/settings/settings.js — do not edit here -->
 <script data-component="settings">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · SETTINGS  (app flow · App-flows · App-login)                         v1.4.0
+   SHINE · SETTINGS  (app flow · App-flows · App-login)                         v1.4.1
    The hamburger menu's "Settings" — a PAGE that slides in over the tab, like Company (user 2026-12-11: sample 2
    "Grouped list", refined: rows 80, black icons, Log out pinned at the bottom, no version line). Built only from
    App-components. Pair with settings.css. Read README.md before changing it.
@@ -10416,6 +10416,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
    v1.4.0 (user 2026-12-13): Log out asks first — a bottom sheet (motion rule 01; the Recruiter's Alerts page's "Not looking for a
    job?" sheet): "Log out of Shine?" · Cancel · Log out (red). Blocked Recruiters opens its page (pages.blocked →
    App-login/Settings/blocked-recruiters.html) like the other two rows.
+   v1.4.1 (user 2026-12-13): the Log out sheet asks "Are you sure you want to log out?" ("log out?" in the accent) — was "Log out of Shine?".
 
      ShineSettings.open({ trigger, instant })   the page, from the right (instant: already in place) · focus to ←,
                                                 back to `trigger` on close
@@ -10444,7 +10445,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
    ═══════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
-  var doc = global.document, VERSION = '1.4.0';
+  var doc = global.document, VERSION = '1.4.1';
   var AT = {
     "ic_arrow-left-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_arrow-left-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M8.28818 4C8.06711 4 7.85504 4.08781 7.69869 4.24414L2.24414 9.69869C2.16676 9.77603 2.1058 9.86783 2.06392 9.96857C2.02209 10.0696 2 10.1786 2 10.2882C2.00002 10.3976 2.0213 10.506 2.06303 10.6069C2.1049 10.7077 2.16655 10.8002 2.24414 10.8777L7.69869 16.3322C7.85507 16.4885 8.06724 16.5763 8.28818 16.5763C8.50916 16.5763 8.7213 16.4885 8.87766 16.3322C9.03392 16.176 9.12171 15.9637 9.1218 15.7427C9.1218 15.5217 9.03387 15.3095 8.87766 15.1532L4.84624 11.1218H16.1664C16.3873 11.1218 16.5997 11.0337 16.7559 10.8777C16.9121 10.7214 17 10.5091 17 10.2882C17 10.0672 16.9121 9.85496 16.7559 9.69869C16.5996 9.54246 16.3873 9.45455 16.1664 9.45455H4.84535L8.87766 5.42312C9.03398 5.26679 9.1218 5.05473 9.1218 4.83363C9.1218 4.61252 9.03399 4.40046 8.87766 4.24414C8.72133 4.08782 8.50929 4 8.28818 4Z\" fill=\"currentColor\"/></svg>",
     "ic_chevron-right-outline": "<svg aria-hidden=\"true\" focusable=\"false\" data-icon=\"ic_chevron-right-outline\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M8.37402 2C8.08113 2.00007 7.79989 2.11613 7.59277 2.32324C7.38566 2.53036 7.2696 2.81159 7.26953 3.10449C7.26953 3.39736 7.38576 3.67859 7.59277 3.88574L13.332 9.62402L7.59277 15.3643C7.38576 15.5714 7.26953 15.8526 7.26953 16.1455C7.2696 16.4384 7.38566 16.7196 7.59277 16.9268C7.79989 17.1339 8.08113 17.2499 8.37402 17.25C8.6669 17.25 8.94812 17.1338 9.15527 16.9268L15.6758 10.4062C15.7785 10.3038 15.8604 10.1819 15.916 10.0479C15.9716 9.91385 16 9.77009 16 9.625C16 9.47991 15.9716 9.33615 15.916 9.20215C15.8604 9.06813 15.7785 8.9462 15.6758 8.84375L9.15527 2.32324C8.94812 2.11623 8.6669 2 8.37402 2Z\" fill=\"currentColor\"/></svg>",
@@ -10559,7 +10560,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
     host.innerHTML =
       '<div class="bs stg-sheet" id="stgLogout" data-bs-cta="inline" data-bs-scrim="strong" hidden>' +
         '<div class="bs-top"><div class="bs-handle" aria-hidden="true"></div><div class="bs-head bs-head--display bs-head--lg"><div class="bs-heading">' +
-          '<h2 class="bs-title">Log out of <span class="accent">Shine?</span></h2></div></div></div>' +
+          '<h2 class="bs-title">Are you sure you want to <span class="accent">log&nbsp;out?</span></h2></div></div></div>' +   // "log out?" never splits
         '<div class="bs-body bs-body--gutter"></div>' +
         '<div class="bs-bottom"><div class="bs-actions bs-actions--row">' +
           '<button class="btn btn--secondary btn--lg btn--fill" type="button" data-bs-close>Cancel</button>' +
