@@ -4407,10 +4407,13 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 }
 </style>
 <!-- ▲ COMPONENT · bottom-sheet -->
-<!-- ▼ COMPONENT · hamburger-menu v1.8.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.css — do not edit here -->
+<!-- ▼ COMPONENT · hamburger-menu v1.9.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.css — do not edit here -->
 <style data-component="hamburger-menu">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.8.0
+   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.9.0
+   v1.9.0 (user 2026-12-13, iPhone preview: closing the menu on Home opened Profile) · the ✕ sits ABOVE the profile header's
+            tap layer (z-index 2): the header's haptics switch (z 1, later in the page) covered the ✕, so a tap on ✕ could land on
+            the header. Nothing moves or changes look.
    v1.8.0 (user 2026-12-12) · an option keeps its white when tapped — no pressed / hover fill, the lines stay (as Settings and Company)
    v1.7.0 (user 2026-12-12) · motion rule 06 (App-components/Motion): grows out of ☰ — down 12 px, 97 → 100 %, 240 in · 180 out,
             from motion-tokens.css (was: dropped from the top centre, 320 / 260)
@@ -4598,7 +4601,7 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
 
 /* ── 1 · Close — 40 white disc, 12 from the panel's top-left ───────── */
 .hm-close {
-  position: absolute; z-index: 1; top: var(--hm-close-offset); left: var(--hm-close-offset);
+  position: absolute; z-index: 2; top: var(--hm-close-offset); left: var(--hm-close-offset);   /* v1.9.0: above the header's tap layer (haptics, z 1) */
   display: grid; place-items: center; width: var(--hm-control-sm); height: var(--hm-control-sm); border-radius: var(--hm-radius-full);
   background: var(--hm-surface-neutral-raised); color: var(--hm-content-neutral-base); box-shadow: var(--hm-elevation-neutral-raised);
 }
@@ -6808,10 +6811,14 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
 })(window);
 </script>
 <!-- ▲ COMPONENT · motion -->
-<!-- ▼ COMPONENT · haptics v1.2.1 · verbatim copy of App-components/Haptics/haptics.js — a light tick on every tap that acts (do not edit here) -->
+<!-- ▼ COMPONENT · haptics v1.2.2 · verbatim copy of App-components/Haptics/haptics.js — a light tick on every tap that acts (do not edit here) -->
 <script data-component="haptics">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · HAPTICS  (App-components/Haptics · ShineHaptics)               v1.2.1
+   SHINE · HAPTICS  (App-components/Haptics · ShineHaptics)               v1.2.2
+   v1.2.2 (user 2026-12-13, on the iPhone preview: "when I close the menu, it takes me to the Profile page") · the switch's
+            click on an iPhone can come without a position, so the hand-off fell back to the switch's own host (the menu's
+            profile header, under the ✕). Now the finger's own position is kept (pointer / touch end) and used when the
+            click has none — the tap still goes to what was really under the finger.
    v1.2.1 (user 2026-12-13: "did you fix focus ring issue for all the places?") · the no-ring fallback (for phones whose
             browser ignores focusVisible: false — iOS before 18.4) also empties the cards' focus edge, the chips' and the
             upload row's rings; checked on every focusable thing of every App-login page and open sheet / menu.
@@ -6844,7 +6851,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
 (function (global) {
   'use strict';
   if (global.ShineHaptics) return;
-  var doc = global.document, VERSION = '1.2.1', GAP = 80, last = 0;
+  var doc = global.document, VERSION = '1.2.2', GAP = 80, last = 0;
   var N = global.ShineNative && typeof global.ShineNative.haptic === 'function' ? global.ShineNative : null;   // the Android app
   var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var OVERLAY = IOS && !N && !!global.customElements && !!doc.documentElement.attachShadow;
@@ -6953,16 +6960,22 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
     };
     if (doc.body) start(); else doc.addEventListener('DOMContentLoaded', start);
 
+    /* where the finger lifted — an iPhone's switch click can come without clientX / clientY (v1.2.2) */
+    var lastPt = null;
+    global.addEventListener('pointerup', function (e) { if (e.isTrusted && e.pointerType !== 'mouse') lastPt = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
+    global.addEventListener('touchend', function (e) { var p = e.changedTouches && e.changedTouches[0]; if (e.isTrusted && p) lastPt = { x: p.clientX, y: p.clientY, t: Date.now() }; }, { capture: true, passive: true });
     /* a tap on the switch: the page never sees it — it gets a plain click on what was under the finger */
     global.addEventListener('click', function (e) {
       var hx = e.target; if (!hx || hx.tagName !== 'SHINE-HAPTIC') return;
       e.stopImmediatePropagation();
       var host = SW.get(hx) || hx.parentElement, t = null, off = [];
-      if (e.clientX || e.clientY) {                                      // v1.2.0: what is really there, as if no switch were — another
+      var px = e.clientX, py = e.clientY;
+      if (!(px || py) && lastPt && Date.now() - lastPt.t < 1000) { px = lastPt.x; py = lastPt.y; }   // v1.2.2: the finger's own position
+      if (px || py) {                                                    // v1.2.0: what is really there, as if no switch were — another
         for (var n = hx, k = 0; n && n.tagName === 'SHINE-HAPTIC' && k < 6; k++) {   // tappable thing drawn over this one (a ✕ on a header)
           n.style.setProperty('pointer-events', 'none', 'important'); off.push(n);   // included; switches stacked under it are looked through
                                                                          // (important: the page rule is pointer-events:auto!important)
-          try { n = doc.elementFromPoint(e.clientX, e.clientY); } catch (x) { n = null; }
+          try { n = doc.elementFromPoint(px, py); } catch (x) { n = null; }
         }
         off.forEach(function (o) { o.style.removeProperty('pointer-events'); });
         t = n;
