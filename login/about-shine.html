@@ -1445,10 +1445,17 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
 })(window);
 </script>
 <!-- ▲ COMPONENT · motion -->
-<!-- ▼ COMPONENT · haptics v1.1.0 · verbatim copy of App-components/Haptics/haptics.js — a light tick on every tap that acts (do not edit here) -->
+<!-- ▼ COMPONENT · haptics v1.2.1 · verbatim copy of App-components/Haptics/haptics.js — a light tick on every tap that acts (do not edit here) -->
 <script data-component="haptics">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · HAPTICS  (App-components/Haptics · ShineHaptics)               v1.1.0
+   SHINE · HAPTICS  (App-components/Haptics · ShineHaptics)               v1.2.1
+   v1.2.1 (user 2026-12-13: "did you fix focus ring issue for all the places?") · the no-ring fallback (for phones whose
+            browser ignores focusVisible: false — iOS before 18.4) also empties the cards' focus edge, the chips' and the
+            upload row's rings; checked on every focusable thing of every App-login page and open sheet / menu.
+   v1.2.0 (user 2026-12-13, on the iPhone) · 1) the tap goes to what is really under the finger — another tappable thing drawn over
+            this one's switch included (the ☰ menu's ✕ sat over its profile header: closing the menu opened Profile).
+            2) no focus ring after a tap: when a script moves focus after a touch (a menu or sheet handing focus back to ☰),
+            the ring stays hidden; it shows again as soon as a keyboard is used (Tab, arrows, Enter, Space).
    v1.1.0 (user 2026-12-13) · iPhone: the tick comes from an invisible switch UNDER THE FINGER on every tappable thing —
             the only way iOS 26.5+ still allows (the user's menu test on iOS 27.2.1: only "Jobseeker Services", which had
             one, ticked). The tap is handed on to what was under the finger, as if the switch were not there.
@@ -1474,7 +1481,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
 (function (global) {
   'use strict';
   if (global.ShineHaptics) return;
-  var doc = global.document, VERSION = '1.1.0', GAP = 80, last = 0;
+  var doc = global.document, VERSION = '1.2.1', GAP = 80, last = 0;
   var N = global.ShineNative && typeof global.ShineNative.haptic === 'function' ? global.ShineNative : null;   // the Android app
   var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var OVERLAY = IOS && !N && !!global.customElements && !!doc.documentElement.attachShadow;
@@ -1587,19 +1594,61 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
     global.addEventListener('click', function (e) {
       var hx = e.target; if (!hx || hx.tagName !== 'SHINE-HAPTIC') return;
       e.stopImmediatePropagation();
-      var host = SW.get(hx) || hx.parentElement, t = null;
-      if (e.clientX || e.clientY) {
-        hx.style.pointerEvents = 'none';
-        try { t = doc.elementFromPoint(e.clientX, e.clientY); } catch (x) {}
-        hx.style.pointerEvents = '';
+      var host = SW.get(hx) || hx.parentElement, t = null, off = [];
+      if (e.clientX || e.clientY) {                                      // v1.2.0: what is really there, as if no switch were — another
+        for (var n = hx, k = 0; n && n.tagName === 'SHINE-HAPTIC' && k < 6; k++) {   // tappable thing drawn over this one (a ✕ on a header)
+          n.style.setProperty('pointer-events', 'none', 'important'); off.push(n);   // included; switches stacked under it are looked through
+                                                                         // (important: the page rule is pointer-events:auto!important)
+          try { n = doc.elementFromPoint(e.clientX, e.clientY); } catch (x) { n = null; }
+        }
+        off.forEach(function (o) { o.style.removeProperty('pointer-events'); });
+        t = n;
       }
-      if (!t || !host || !host.contains(t) || t.tagName === 'SHINE-HAPTIC') t = host;
+      if (!t || t === doc.body || t === doc.documentElement || t.tagName === 'SHINE-HAPTIC') t = host;
       if (t) { if (typeof t.click === 'function') t.click(); else t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: global })); }
     }, true);
     ['input', 'change', 'focus', 'focusin', 'blur', 'focusout'].forEach(function (type) {
       global.addEventListener(type, function (e) { if (e.target && e.target.tagName === 'SHINE-HAPTIC') e.stopImmediatePropagation(); }, true);
     });
   }
+
+  /* ── v1.2.0 · no focus ring after a tap ──────────────────────────────────────────────────────────────────────
+     A touch never shows a focus ring, but a script that moves focus right after one (a menu or a sheet handing focus back to
+     its ☰ / trigger) could: iPhone drew the blue ring on ☰. While the last input was a touch (or a mouse), focus moved by a
+     script asks for no ring (focusVisible: false) and the ring styles are hidden; the first keyboard key brings them back. */
+  var root = doc.documentElement, MODE = 'shine-input';
+  function setMode(m) { if (root.getAttribute('data-' + MODE) !== m) root.setAttribute('data-' + MODE, m); }
+  setMode(global.matchMedia && global.matchMedia('(pointer: coarse)').matches ? 'touch' : 'key');
+  global.addEventListener('pointerdown', function (e) { if (e.isTrusted) setMode(e.pointerType === 'mouse' ? 'mouse' : 'touch'); }, true);
+  global.addEventListener('touchstart', function (e) { if (e.isTrusted) setMode('touch'); }, { capture: true, passive: true });
+  global.addEventListener('keydown', function (e) {
+    if (e.isTrusted && /^(Tab|Arrow(Up|Down|Left|Right)|Enter| |Home|End|PageUp|PageDown)$/.test(e.key) && !(e.target && e.target.matches && e.target.matches(TYPING))) setMode('key');
+  }, true);
+  try {
+    var F0 = HTMLElement.prototype.focus;
+    HTMLElement.prototype.focus = function (o) {
+      if (root.getAttribute('data-' + MODE) !== 'key') { var p = {}; if (o) for (var q in o) p[q] = o[q]; if (!('focusVisible' in p)) p.focusVisible = false; o = p; }
+      return F0.call(this, o);
+    };
+  } catch (e) {}
+  var ring = doc.createElement('style'); ring.setAttribute('data-shine-haptics', 'focus');
+  var Z = '0 0 0 0 transparent!important;', K = 'html:not([data-' + MODE + '="key"]) ';   // the components' focus rings are tokens: empty them
+  ring.textContent = K + ':focus-visible:not(.upload-add){outline:none!important}' +
+    K + ':focus-visible{--card-ring:' + Z + '--_ring:' + Z +
+    '--hm-elevation-focus-default:' + Z + '--bs-elevation-focus-default:' + Z + '--stb-elevation-focus:' + Z +
+    '--stp-elevation-focus-default:' + Z + '--seg-elevation-focus-default:' + Z + '--wv-elevation-focus-default:' + Z +
+    '--upl-ring:' + Z + '--chip-ring:transparent!important;--card-stroke-focus:var(--card-stroke)!important}' +
+    K + '.btn:focus-visible{--btn-ring:var(--_sh)!important}' +
+    K + '.chip:focus-visible{--chip-on-w:var(--chip-edge-w)!important}' +
+    K + '.chip:focus-visible:not([aria-pressed="true"]):not([aria-checked="true"]){--chip-focus:var(--chip-edge,#E4E7EC)!important}' +   // stroke.neutral.base
+    K + '.field-trailing:focus-visible:not(:hover){color:var(--fld-faded,currentColor)!important}' +
+    K + '.field:not(.field--invalid) .field-control:has(.field-trailing:focus):not(:has(.field-input:focus)){--_edge:var(--fld-edge)!important;--_ring:' + Z + '}' +   // a field's ⌄ / eye focused by a script: the field stays at rest
+    K + ':is(.sp-tog,.stg-tog):focus-within{outline:none!important}' +   // a switch row (Settings and its pages) after a tap
+    K + '.bs .chip:focus-visible{box-shadow:inset 0 0 0 var(--_ew) var(--_edge),var(--_ring)!important}' +   // a chip in a sheet keeps its edge
+    K + '.hm .hm-close:focus-visible{box-shadow:var(--hm-elevation-neutral-raised)!important}' +             // the menu's ✕ keeps its shadow                       // a focused button keeps its own shadow (no ring)
+    K + '.upload-add:focus-visible{outline:1.5px dashed var(--upl-stroke-brand)!important;outline-offset:-1.5px!important}' +   // its outline IS its dashed edge
+    K + ':focus-visible~.switch-track{--sw-ring:' + Z + '}';
+  (doc.head || doc.documentElement).appendChild(ring);
 
   global.ShineHaptics = {
     version: VERSION,
