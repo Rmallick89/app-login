@@ -3470,10 +3470,12 @@ html.in-app .bs, html.in-app .bs-statusbar { --bs-safe: 0px; --bs-safe-top: 0px;
 @media (prefers-reduced-motion: reduce) { .shs-link { transition: none; } }
 </style>
 <!-- ▲ PAGE · share-sheet -->
-<!-- ▼ COMPONENT · hamburger-menu v1.9.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.css — do not edit here -->
+<!-- ▼ COMPONENT · hamburger-menu v1.10.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.css — do not edit here -->
 <style data-component="hamburger-menu">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.9.0
+   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.10.0
+   v1.10.0 (user 2026-12-14: "you have made whole … section tappable which is wrong … making "View profile" button as only
+            tappable") · the profile section (photo · name · role) is no longer a button; only "View profile →" is. Same look.
    v1.9.0 (user 2026-12-13, iPhone preview: closing the menu on Home opened Profile) · the ✕ sits ABOVE the profile header's
             tap layer (z-index 2): the header's haptics switch (z 1, later in the page) covered the ✕, so a tap on ✕ could land on
             the header. Nothing moves or changes look.
@@ -3672,7 +3674,7 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
 .hm-close:active { background: var(--hm-surface-neutral-state-pressed); }
 @media (hover: hover) { .hm-close:hover { background: var(--hm-surface-neutral-state-hover); } }
 
-/* ── 2 · Profile — photo · name · role · "View profile →" (one button → the Me tab) ── */
+/* ── 2 · Profile — photo · name · role (not tappable) · "View profile →" — the only button (→ the Me tab, v1.10.0) ── */
 .hm-me {
   display: flex; flex-direction: column; align-items: center; width: 100%;
   padding: var(--hm-me-top) var(--hm-spacing-inset-xl) var(--hm-me-gap);
@@ -3695,10 +3697,11 @@ html.hm-lock, html.hm-lock body { overflow: hidden !important; }
   background: var(--hm-surface-inverse-base); color: var(--hm-content-on-inverse);   /* the app's black (v1.4.0, was brand blue — user) */
   font: var(--hm-weight-semibold) var(--hm-label-md-size)/var(--hm-label-md-lh) var(--hm-typeface-brand);   /* Label / md 12 (v1.1.0, was Label / lg 14) */
   transition: background-color 120ms ease;
+  border: 0; margin-left: 0; margin-right: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;   /* v1.10.0: a <button> of its own */
 }
 .hm-view svg { width: var(--hm-icon-xs); height: var(--hm-icon-xs); }   /* size.icon.xs — pairs with 12 */
-.hm-me:active .hm-view { background: var(--hm-surface-inverse-state-pressed); }
-@media (hover: hover) { .hm-me:hover .hm-view { background: var(--hm-surface-inverse-state-hover); } }
+.hm-view:active { background: var(--hm-surface-inverse-state-pressed); }
+@media (hover: hover) { .hm-view:hover { background: var(--hm-surface-inverse-state-hover); } }
 
 /* ── 3 · Options — two white cards ─────────────────────────────────── */
 .hm-card {
@@ -9409,10 +9412,11 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
 })();
 </script>
 <!-- ▲ PAGE · Settings' pages -->
-<!-- ▼ COMPONENT · hamburger-menu v1.5.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.js — do not edit here -->
+<!-- ▼ COMPONENT · hamburger-menu v1.6.0 · verbatim copy of App-components/Modals/hamburger-menu/hamburger-menu.js — do not edit here -->
 <script data-component="hamburger-menu">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.5.0
+   SHINE · HAMBURGER MENU  (app component · App-login · Modals)      v1.6.0
+   v1.6.0 (user 2026-12-14) · only "View profile →" is a button (key "profile"); the photo · name · role above it are not.
    Pair with hamburger-menu.css — and load the bottom-sheet component's CSS first: the menu uses ITS scrim
    (`.bs-scrim`) and status-bar strip (`.bs-statusbar`), so the page dims exactly as under a bottom sheet.
    Zero dependencies (ShineSheet / ShineTopBar are not needed, only bottom-sheet.css). No build step.
@@ -9423,8 +9427,8 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
 
      ┌─ .hm (frosted panel, role=dialog) ───────────────┐
      │ (×)                                              │   .hm-close      — closes
-     │                 ( RM )                           │   .hm-me         — one button: photo · name · role ·
-     │             Rakesh Mallick                       │                    "View profile →"  → key "profile"
+     │                 ( RM )                           │   .hm-me         — photo · name · role (not a button) ·
+     │             Rakesh Mallick                       │   .hm-view         "View profile →" — the button → key "profile"
      │            Product Designer                      │
      │            [ View profile → ]                    │
      │ ┌ .hm-card ──────────────────────────────────┐   │   .hm-row        — key "services" · "courses" ·
@@ -9528,7 +9532,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
     el.querySelector('.hm-av').innerHTML = avatar();
     el.querySelector('.hm-name').textContent = u.name || '';
     el.querySelector('.hm-role').textContent = u.role || '';
-    el.querySelector('.hm-me').setAttribute('aria-label', (u.name ? u.name + ', ' : '') + 'view profile');
+    el.querySelector('.hm-view').setAttribute('aria-label', 'View profile' + (u.name ? ', ' + u.name : ''));   // v1.6.0: the button is View profile alone
     var v = el.querySelector('.hm-ver');
     v.textContent = cfg.version ? 'Shine · Version ' + cfg.version : ''; v.hidden = !cfg.version;
   }
@@ -9540,9 +9544,9 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
     el.hidden = true;
     el.innerHTML =
       '<button class="hm-close" type="button" data-hm-close aria-label="Close menu">' + IC['ic_close-outline'] + '</button>' +
-      '<button class="hm-me" type="button" data-hm-key="profile"><span class="hm-av" aria-hidden="true"></span>' +
+      '<div class="hm-me"><span class="hm-av" aria-hidden="true"></span>' +
         '<span class="hm-name"></span><span class="hm-role"></span>' +
-        '<span class="hm-view" aria-hidden="true">View profile ' + IC['ic_arrow-right-outline'] + '</span></button>' +
+        '<button class="hm-view" type="button" data-hm-key="profile">View profile ' + IC['ic_arrow-right-outline'] + '</button></div>' +   // v1.6.0 (user): only View profile is tappable
       '<nav aria-label="Menu options">' + GROUPS.map(function (g) { return '<ul class="hm-card">' + g.map(row).join('') + '</ul>'; }).join('') + '</nav>' +
       '<p class="hm-ver"></p>';
     // the bottom sheet's scrim — same element, same class, so the same 72 % + 3 px blur and 240 ms fade
