@@ -75,4 +75,8 @@ resumes (one card, ⋮ Make default / View / Delete, Expand), the Profile Streng
 (87 · Verify now → Add photo → Add link → Add details → all set), the editors as the onboarding, and 36-pt icon buttons on the
 section heads. Only `profile.html` and the offline cache (`sw.js`) changed.
 
+**2026-12-17 · Profile (v2.76 content):** Job search status › Actively Looking asks the last working day as Day · Month &
+year (as the Notice period sheet), every notice-period chip is Small, and the resume line reads “Default • 2 MB • date”.
+Only `profile.html` and `sw.js` changed.
+
 Limits on iPhone: no tap vibration (iOS doesn't allow it for web apps); the status bar is the standard light bar.
