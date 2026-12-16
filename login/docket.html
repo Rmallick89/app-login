@@ -16,9 +16,13 @@
      v-atoms (2026-11-03) — the atoms (user 2026-11-03: chips Small / Medium by screen · tags Small · badges Small · pills Small / Medium): the job cards' badges (Actively Hiring · Early Applicant · Applied · Expired …) are the badges atom, Small; the unread dot on a logo the pills atom, Medium; the Docket tab's dot the pills atom, Small; the share sheet's networks the chips atom, Medium and its eyebrow badge Small.
      The mobile Docket screen of Docket/docket.html as its own app page: same markup, styles and behaviour —
      "Docket." heading · Action Pending / Action Taken · recruiter invites and job matches by day (saved jobs live in My Jobs › Saved — user, 2026-10-23) ·
-     Interested / Not interested / Apply / save / share · remove-saved confirmation (shared bottom-sheet component) · expired list · empty states · toast.
+     Apply / save · remove-saved confirmation (shared bottom-sheet component) · expired list · empty states · toast.
+     2026-12-17 — cards and the day header as the web Docket's mobile view (Shine Web/Docket/docket-login.html, user), on the job-card
+     component v2.8.0 (its look unchanged): invite = the company + its logo · Required skills · Apply → (no recruiter initials, note,
+     Job details or Not interested / Interested); match = "Role That Matches Your Profile" · Save · Apply → (no Share); the day header
+     reads "Today · Thu, 17 Dec" (the day bold, its date faded) instead of the TODAY eyebrow.
      Phone-only (the ≤768px rules are always on). Top bar = shared top-app-bar component (title variant). Bottom tab bar = shared component (Docket active; Home → homepage).
-     A job card opens the JD page (JD Page/jd-page.html): a match or an Action Taken card anywhere on it, an invite through Job details. -->
+     A job card opens the JD page (JD Page/jd-page.html): any card but an expired one, anywhere on it. -->
 <title>Shine — Docket</title>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/plus-jakarta-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="fonts/fonts.css"><script src="native.js"></script>
 
@@ -634,7 +638,9 @@ h1, h2, h3, h4, p { overflow-wrap:break-word; word-wrap:break-word; }
 .mr-empty .ncard { margin: 28px 24px 26px; width: calc(100% - 48px); }   /* empty Action Pending: the expired nav card on the list gutter */
 /* list parts around the job cards (page-owned since job-card v2.0.0) */
 .jcard-list > .ncard { margin-top: 4px; }   /* expired nav card: 24 under the last card (list gap 20 + 4) */
-.mr-day { margin: 4px 0 -8px; font: 700 12px/12px var(--font-brand); letter-spacing: 1.5px; text-transform: uppercase; color: var(--content-faded); }   /* day header · Eyebrow / md · content.neutral.faded */
+.mr-day { display: flex; align-items: baseline; gap: var(--spacing-inline-md); margin: 4px 0 -8px; font: var(--typeface-weight-medium) var(--type-body-sm-size)/var(--type-body-sm-line) var(--font-brand); letter-spacing: 0; color: var(--content-faded); }   /* day header (web Docket, 2026-12-17): "Today · Thu, 17 Dec" · Body / sm */
+.mr-day-l { font-weight: var(--typeface-weight-extrabold); color: var(--content-base); }   /* the day · content.neutral.base */
+.mr-day-d::before { content: '\00b7'; margin-right: var(--spacing-inline-md); }         /* · its date · content.neutral.faded */
 .mr-day:first-child { margin-top: 0; }
 </style>
 <!-- ▼ COMPONENT · buttons v1.3.0 · verbatim copy of App-login/app-components/atoms/buttons/buttons.css — do not edit here -->
@@ -2209,10 +2215,10 @@ html.bs-lock .stp-strip { display: none; }                 /* a bottom sheet's s
 }
 </style>
 <!-- ▲ COMPONENT · card-container -->
-<!-- ▼ COMPONENT · job-card v2.7.0 · verbatim copy of App-login/app-components/cards/job-card/job-card.css — do not edit here -->
+<!-- ▼ COMPONENT · job-card v2.8.0 · verbatim copy of App-login/app-components/cards/job-card/job-card.css — do not edit here -->
 <style data-component="job-card">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · JOB CARD  (app component · App-login · cards/)        v2.7.0
+   SHINE · JOB CARD  (app component · App-login · cards/)        v2.8.0
    One card for every job in the logged-in app, built from the design system:
    M.02 Job Card · Portrait (the mobile job list), composed of the M.02 logo,
    A.04 Badge (the BADGES ATOM, Small), A.03 Pill (the PILLS ATOM: unread dot) and the app's BUTTONS ATOM (atoms/buttons — A.02). Cards only: the expired row (nav-card), the Expired-page
@@ -2365,7 +2371,7 @@ html.bs-lock .stp-strip { display: none; }                 /* a bottom sheet's s
 /* skills — M.02 skills row: Label / md semibold label · Label / lg bold list · faded dots */
 .jcard-skills { display: flex; align-items: center; gap: var(--jc-inline); min-width: 0; padding: var(--jc-stack) 0; border-bottom: 1px solid var(--jc-line-subtle); }
 .jcard-skills-label { flex: none; font: 600 12px/12px var(--jc-font); color: var(--jc-faded); }
-.jcard-skills-list { flex: 1 1 0; min-width: 0; font: 700 14px/14px var(--jc-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jcard-skills-list { flex: 1 1 0; min-width: 0; font: 700 14px/14px var(--jc-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  padding-block: 3px; margin-block: -3px; }   /* v2.8.0: room for the descenders (g, p, y were clipped by the 14 line box) — the row's height is unchanged */
 .jcard-skills-list i { font-style: normal; color: var(--jc-faded); margin: 0 4px; }
 
 /* ── Actions ──────────────────────────────────────────────────────── */
@@ -7191,10 +7197,10 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
 })(window);
 </script>
   <!-- ▲ COMPONENT · sub-view -->
-  <!-- ▼ COMPONENT · job-card v2.7.0 · verbatim copy of App-login/app-components/cards/job-card/job-card.js — do not edit here -->
+  <!-- ▼ COMPONENT · job-card v2.8.0 · verbatim copy of App-login/app-components/cards/job-card/job-card.js — do not edit here -->
 <script data-component="job-card">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · JOB CARD  (app component · App-login · cards/)        v2.7.0
+   SHINE · JOB CARD  (app component · App-login · cards/)        v2.8.0
    Pair with job-card.css (and, before it, atoms/buttons/buttons.css and cards/card-container/card-container.css). One renderer for every job card.
    Each card renders as <article class="card card--interactive jcard …"> — the shared card container draws its
    surface, edge, shadow, padding and corners (expired cards leave out card--interactive: inert).
@@ -7219,7 +7225,9 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
      id, name, sub, logo: { text, person?, color? },   // color: violet|pink|aqua|cyan|lime|ey (default: hash of name)
      ctx?: { kind: 'invite'|'match'|'saved', text },   // Docket: why the card is here (kept on done / expired cards)
      role, badges?: ['actively'|'early'|'urgent' | { kind, text }], desc?, meta: { exp, pay, loc }, details?, skills?: [],
-     state: 'active'  → Share · Save · Apply            { saved?, apply?: 'native'|'external' }
+     state: 'active'  → Share · Save · Apply            { saved?, apply?: 'native'|'external',
+                                                          share?: false, save?: false, cta? }   // v2.8.0 (Docket): leave out Share / Save;
+                                                          // cta: the Apply label, with the arrow ("Apply →"; default "Apply now", no arrow)
           | 'invite'  → Not interested · Interested + "Job details" link (default; details: false hides it) —
                         not a tap target (v2.5.0): the link opens the job, the card body does nothing
           | 'done'    → read-only outcome row           { outcome: 'applied'|'interested'|'declined', when }
@@ -7281,9 +7289,10 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
       return '<span class="badge badge--sm badge--' + o[0] + ' jcard-badge">' + o[1] + '</span>' +
              (j.when ? '<span class="jcard-when">' + esc(j.when) + '</span>' : '');
     }
-    var ext = j.apply === 'external';
-    return act('share', id, 'Share', AT['ic_share-outline'], 'btn btn--secondary btn--xl btn--icon jcard-ib') + saveBtn(id, !!j.saved) +
-      act('apply', id, ext ? 'Apply now on the company site' : 'Apply now', 'Apply now' + (ext ? AT['ic_arrow-up-right-outline'] : ''), 'btn btn--primary btn--xl btn--fill jcard-cta', ' data-apply="' + (ext ? 'external' : 'native') + '"');   // M.02 portrait wording
+    var ext = j.apply === 'external', cta = j.cta ? String(j.cta) : '';   // v2.8.0: cta = the Apply label + the arrow (Docket: "Apply →")
+    return (j.share === false ? '' : act('share', id, 'Share', AT['ic_share-outline'], 'btn btn--secondary btn--xl btn--icon jcard-ib')) +   // v2.8.0: share: false leaves it out
+      (j.save === false ? '' : saveBtn(id, !!j.saved)) +                                                                                      // v2.8.0: save: false leaves it out
+      act('apply', id, ext ? 'Apply now on the company site' : (cta ? '' : 'Apply now'), esc(cta || 'Apply now') + (ext ? AT['ic_arrow-up-right-outline'] : cta ? AT['ic_arrow-right-outline'] : ''), 'btn btn--primary btn--xl btn--fill jcard-cta', ' data-apply="' + (ext ? 'external' : 'native') + '"');   // M.02 portrait wording
   }
   function html(j) {
     var lg = j.logo || {}, c = lg.color || color(j.name), m = j.meta || {};
@@ -7380,7 +7389,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
   document.addEventListener('keydown', function (e) {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('jcard')) { e.preventDefault(); e.target.click(); }
   });
-  global.ShineJobCard = { version: '2.6.0', html: html, list: function (js) { return js.map(html).join(''); }, jd: jd, replace: replace, setSaved: setSaved, icons: AT };
+  global.ShineJobCard = { version: '2.8.0', html: html, list: function (js) { return js.map(html).join(''); }, jd: jd, replace: replace, setSaved: setSaved, icons: AT };
 })(window);
 </script>
 <!-- ▲ COMPONENT · job-card -->
@@ -9307,7 +9316,8 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
       who:'Kavita Sharma', org:'TalentBridge Staffing', mono:'KS', bg:'#B45309',
       h:'Urgent hiring \u2014 BPO Support Executive, night shift',
       p:'8 openings closing this week in Gurugram. 22\u201328k a month, cab facility included.',
-      exp:'0 to 2 Yrs', pay:'22 \u2013 28k/month', loc:'Gurugram' },
+      exp:'0 to 2 Yrs', pay:'22 \u2013 28k/month', loc:'Gurugram',
+      skills:'Voice Support \u00b7 Night Shift \u00b7 Hindi + English' },
     { id:'m1', kind:'match', age:0, time:'2:10 PM', unread:true, early:true,
       who:'Zentra Fintech', mono:'ZF', bg:'#1A56FF', h:'Sr. Product Manager \u2014 Growth',
       exp:'5 to 8 Yrs', pay:'28 \u2013 38 Lakh/Yr', loc:'Gurugram',
@@ -9321,7 +9331,8 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
       who:'Sneha Iyer', org:'Nova Retail Pvt Ltd', mono:'SI', bg:'#4D7C4F',
       h:'Your profile is shortlisted \u2014 Voice Process, Bengaluru',
       p:'Free for a 20-minute call on Thursday between 11 AM and 4 PM?',
-      exp:'1 to 3 Yrs', pay:'2.4 \u2013 3.6 Lakh/Yr', loc:'Bengaluru' },
+      exp:'1 to 3 Yrs', pay:'2.4 \u2013 3.6 Lakh/Yr', loc:'Bengaluru',
+      skills:'Voice Process \u00b7 Customer Support \u00b7 Kannada + English' },
     { id:'m3', kind:'match', age:1, time:'9:30 AM', unread:false,
       who:'Larkspur Logistics', mono:'LL', bg:'#6F46E0',
       h:'Warehouse Operations Executive',
@@ -9331,7 +9342,8 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
       who:'Rohit Menon', org:'Apex Talent Partners', mono:'RM', bg:'#BE185D',
       h:'Open to relocating to Hyderabad?',
       p:'Tier-1 support leads, three virtual rounds, relocation assistance on the table.',
-      exp:'2 to 5 Yrs', pay:'4.5 \u2013 6 Lakh/Yr', loc:'Hyderabad' },
+      exp:'2 to 5 Yrs', pay:'4.5 \u2013 6 Lakh/Yr', loc:'Hyderabad',
+      skills:'Tier-1 Support \u00b7 Escalations \u00b7 Ticketing' },
     { id:'m4', kind:'match', age:3, time:'10:15 AM', unread:false,
       who:'Brightline EdTech', mono:'BE', bg:'#0F766A',
       h:'Academic Counsellor \u2014 Inside Sales',
@@ -9341,13 +9353,15 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
       who:'Imran Qureshi', org:'Vertex HR Solutions', mono:'IQ', bg:'#6F46E0',
       h:'Walk-in drive this Saturday \u2014 Andheri East',
       p:'40 seats, customer support and backend. Printed CV and photo ID, 10 AM.',
-      exp:'0 to 3 Yrs', pay:'2.2 \u2013 3 Lakh/Yr', loc:'Mumbai' },
+      exp:'0 to 3 Yrs', pay:'2.2 \u2013 3 Lakh/Yr', loc:'Mumbai',
+      skills:'Customer Support \u00b7 Backend Ops \u00b7 MS Office' },
     // Earlier = 7 to 30 days ago (user, 2026-10-19: Today · Yesterday · weekday names · Earlier; older → Expired)
     { id:'n5', kind:'note', age:9, time:'10 Oct', unread:false,
       who:'Meera Kapoor', org:'Bluepeak Consulting', mono:'MK', bg:'#0F766A',
       h:'Inside Sales Executive \u2014 EdTech, Noida',
       p:'Two rounds over video, joining within 15 days. Incentives on top of fixed pay.',
-      exp:'1 to 3 Yrs', pay:'3 \u2013 4.5 Lakh/Yr', loc:'Noida' },
+      exp:'1 to 3 Yrs', pay:'3 \u2013 4.5 Lakh/Yr', loc:'Noida',
+      skills:'Inside Sales \u00b7 Counselling \u00b7 Hindi + English' },
     { id:'m5', kind:'match', age:14, time:'5 Oct', unread:false,
       who:'Orbit Logistics', mono:'OL', bg:'#1A56FF',
       h:'Operations Analyst \u2014 Last Mile',
@@ -9382,7 +9396,8 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
       who:'Priya Nair', org:'Cobalt HR', mono:'PN', bg:'#B45309',
       h:'Interview slots \u2014 Customer Success, Pune',
       p:'Three slots left on Thursday and Friday. Twenty minutes, over a call.',
-      exp:'3 to 6 Yrs', pay:'6 \u2013 9 Lakh/Yr', loc:'Pune' },
+      exp:'3 to 6 Yrs', pay:'6 \u2013 9 Lakh/Yr', loc:'Pune',
+      skills:'Account Management \u00b7 Retention \u00b7 CRM' },
     { id:'x2', age:40, kind:'match', day:'Expired', time:'9 Sep', unread:false, done:'expired',
       gone:'Expired 9 Sep',
       who:'Halcyon Labs', mono:'HL', bg:'#1A56FF',
@@ -9394,7 +9409,8 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
       who:'Arun Desai', org:'Meridian Staffing', mono:'AD', bg:'#BE185D',
       h:'Night shift openings \u2014 Noida',
       p:'Twelve seats across two processes. Cab both ways, fixed weekly off.',
-      exp:'0 to 2 Yrs', pay:'2.4 \u2013 3.2 Lakh/Yr', loc:'Noida' },
+      exp:'0 to 2 Yrs', pay:'2.4 \u2013 3.2 Lakh/Yr', loc:'Noida',
+      skills:'Night Shift \u00b7 Voice Support \u00b7 English' },
     { id:'x4', age:47, kind:'match', day:'Expired', time:'2 Sep', unread:false, done:'expired',
       gone:'Expired 2 Sep',
       who:'Kettle & Co', mono:'KC', bg:'#4D7C4F',
@@ -9428,9 +9444,11 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
   }
   function say(t){ if (typeof showToast === 'function') showToast(t); }
 
-  /* ── Cards = the shared job-card component (ShineJobCard, app-components/job-card) ──
-     invite (note)  → state 'invite'   · Not interested · Interested (+ Job details)
-     match / saved  → state 'active'   · Share · Save · Apply now
+  /* ── Cards = the shared job-card component (ShineJobCard, app-components/job-card v2.8.0) ──
+     The web Docket's mobile cards (Shine Web/Docket/docket-login.html, user 2026-12-17), on the component's own look:
+     invite (note)  → state 'active'   · amber strip · the company + its logo · Required skills · Apply →  (share: false, save: false)
+     match          → state 'active'   · "Role That Matches Your Profile" · Save · Apply →                  (share: false)
+     saved          → state 'active'   · Share · Save · Apply now (not used: Docket shows no saved jobs)
      acted on       → state 'done'     · outcome + when (Action Taken)
      expired        → state 'expired'  · Expired + when it closed (Expired page)
      Un-saving a saved job is not an action: the card leaves Docket. */
@@ -9438,12 +9456,12 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
   function jc(m){
     var first = String(m.who).split(' ')[0];
     var j = {
-      id: m.id, name: m.who, sub: m.kind === 'note' ? (m.org + ' · ' + m.time) : m.time,
-      logo: { text: m.mono, person: m.kind === 'note' },
+      id: m.id, name: coOf(m), sub: m.time,                                  // the company + the time (an invite too: the strip names the recruiter)
+      logo: { text: m.kind === 'note' ? mono(m.org) : m.mono },              // the company's tile (no recruiter initials)
       ctx: m.kind === 'note'  ? { kind: 'invite', text: first + ' liked your profile and invited you to apply' }
          : m.kind === 'saved' ? { kind: 'saved', text: 'You saved this job ' + m.saved + ' ago' }
-         :                      { kind: 'match', text: 'Matched to your profile and preferences' },
-      role: m.h, desc: m.p || '', meta: { exp: m.exp, pay: m.pay, loc: m.loc },
+         :                      { kind: 'match', text: 'Role That Matches Your Profile' },
+      role: m.h, meta: { exp: m.exp, pay: m.pay, loc: m.loc },              // no note under the role (web Docket)
       skills: m.skills ? String(m.skills).split(' · ') : null,
       badges: [], unread: !!m.unread
     };
@@ -9451,10 +9469,13 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
     if (m.early) j.badges.push({ kind: 'early', text: 'Early Applicant' });
     if (m.done === 'expired')      { j.state = 'expired'; j.when = 'Closed ' + String(m.gone || '').replace(/^Expired /, ''); }
     else if (OUTCOME[m.done])      { j.state = 'done'; j.outcome = OUTCOME[m.done]; j.when = m.doneAt || ''; }
-    else if (m.kind === 'note')    { j.state = 'invite'; j.details = true; }
-    else                           { j.state = 'active'; j.saved = m.kind === 'saved' || !!m.bookmarked; }
+    else if (m.kind === 'note')    { j.state = 'active'; j.share = false; j.save = false; j.cta = 'Apply'; }   // one Apply →
+    else if (m.kind === 'saved')   { j.state = 'active'; j.saved = true; }
+    else                           { j.state = 'active'; j.saved = !!m.bookmarked; j.share = false; j.cta = 'Apply'; }   // Save · Apply →
     return j;
   }
+  function coOf(m){ return m.kind === 'note' ? m.org : m.who; }            // the company a card is about
+  function mono(n){ var w = String(n || '').replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean); return ((w[0] || '').charAt(0) + (w[1] || w[0] || '').charAt(w[1] ? 0 : 1)).toUpperCase(); }
   function card(m){ return ShineJobCard.html(jc(m)); }
   var actSeq = 0;
 
@@ -9543,6 +9564,21 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
     '</div>';
   }
 
+  // the day header (web Docket, user 2026-12-17): the day in bold · its date, faded — "Today · Thu, 17 Dec"
+  var DAY3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function dayDate(day){
+    var fmt = function (d) { return DAY3[d.getDay()] + ', ' + d.getDate() + ' ' + MONTH[d.getMonth()]; };
+    if (day === 'Today') return fmt(dayAt(0));
+    if (day === 'Yesterday') return fmt(dayAt(1));
+    if (day === 'Earlier') { var a = dayAt(MAX_AGE), b = dayAt(7); return a.getDate() + ' ' + MONTH[a.getMonth()] + ' – ' + b.getDate() + ' ' + MONTH[b.getMonth()]; }
+    for (var k = 2; k <= 6; k++) if (WEEKDAY[dayAt(k).getDay()] === day) return dateOf(k);   // a weekday group: its date
+    return '';
+  }
+  function dayHead(day){
+    var d = dayDate(day);
+    return '<p class="mr-day"><span class="mr-day-l">' + esc(day) + '</span>' + (d ? '<span class="mr-day-d">' + esc(d) + '</span>' : '') + '</p>';
+  }
+
   function list(scope, mode){
     var rows = msgs.filter(function(m){
       return scope === 'taken' ? !!m.done : !m.done;
@@ -9558,7 +9594,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
       var day = m.day;
       // Only "Today" keeps its eyebrow in the list (user, 2026-10-19); the floating day chip names every other group.
       // If the list has no Today cards, its first group keeps the eyebrow so the list never starts unlabelled.
-      if (day !== last){ if (day === 'Today' || i === 0) out += '<p class="mr-day">' + day + '</p>'; last = day; }
+      if (day !== last){ if (day === 'Today' || i === 0) out += dayHead(day); last = day; }
       out += card(m).replace('<article ', '<article data-day="' + esc(day) + '" ');   // the day chip reads the group from the card
     });
     return out + tail + '</div>';
@@ -9670,7 +9706,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
     for (var i = 0; i < msgs.length; i++) if (msgs[i].id === d.id) m = msgs[i];
     if (!m) return;
     var a = d.action;
-    if (a === 'open' || a === 'details'){ m.unread = false; openJD(m); return; }   // whole card (match · saved · Action Taken) or an invite's Job details → the job's page
+    if (a === 'open' || a === 'details'){ m.unread = false; openJD(m); return; }   // the whole card (invite · match · Action Taken) → the job's page
     if (a === 'share'){ var co = m.kind === 'note' ? m.org : m.who; openShare({ url: shareUrl(m.h, co), title: m.h, company: co, trigger: d.button }); return; }   // share sheet (page block, bottom-sheet component)
     if (a === 'save'){ m.bookmarked = true; m.unread = false; render(); refocus(m.id); say('Saved to My Jobs'); return; }
     if (a === 'unsave'){ pendingUnsave = m.id; setConfirm(true, d.button, m); return; }   // always asks first (saved job or bookmarked match)
@@ -9678,7 +9714,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
     if (a === 'decline')   { m.done = 'declined';   stamp(m); render(); say('Marked not interested'); return; }
     if (a === 'apply'){
       if (d.button && d.button.getAttribute('data-apply') === 'external'){ say('Opening company site…'); return; }
-      m.done = 'applied'; stamp(m); render(); say('Applied to ' + m.who); return;
+      m.done = 'applied'; stamp(m); render(); say('Applied to ' + coOf(m)); return;
     }
   });
   // the expired nudge at the end of Action Pending opens the Expired page

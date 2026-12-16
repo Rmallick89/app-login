@@ -79,4 +79,8 @@ section heads. Only `profile.html` and the offline cache (`sw.js`) changed.
 year (as the Notice period sheet), every notice-period chip is Small, and the resume line reads “Default • 2 MB • date”.
 Only `profile.html` and `sw.js` changed.
 
+**2026-12-17 · Docket (v2.77 content):** the Docket's cards and day header as the web Docket's mobile view — invites show the
+company, its logo, the Required skills and one Apply →; matched jobs “Role That Matches Your Profile” with Save · Apply →; the
+header “Today · Thu, 17 Dec”. Only `docket.html` and `sw.js` changed.
+
 Limits on iPhone: no tap vibration (iOS doesn't allow it for web apps); the status bar is the standard light bar.
