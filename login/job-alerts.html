@@ -4410,10 +4410,13 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
 })(window);
 </script>
 <!-- ▲ COMPONENT · inline-dropdown -->
-<!-- ▼ COMPONENT · bottom-sheet v3.4.2 · verbatim copy of App-components/Modals/bottom-sheet/bottom-sheet.js — do not edit here -->
+<!-- ▼ COMPONENT · bottom-sheet v3.4.4 · verbatim copy of App-components/Modals/bottom-sheet/bottom-sheet.js — do not edit here -->
 <script data-component="bottom-sheet">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · BOTTOM SHEET  (app component · App-login)            v3.4.2
+   SHINE · BOTTOM SHEET  (app component · App-login)            v3.4.4
+   v3.4.4 · iPhone status bar with a sheet over a sheet (user 2026-12-17: "status bar color looks odd when a sheet appears above a
+            sheet"): the bar follows the motion rules' step-back — the one in front keeps its scrim clear (one scrim only) and a
+            full-screen that steps back sits on the dark backdrop (#0D1117), so the bar takes that colour, not a dimmed white
    v3.4.2 · a phone full-screen gets .is-up once it has risen — its white cover (css) waits for it, so the page shows while it slides
    v3.4.1 · auto bottom: an open dropdown inside a short sheet no longer flips the bottom inline ⇄ sticky every frame
    v3.4.0 · motion rules (App-components/Motion): the phone full-screen slides up (timings from motion-tokens.css)
@@ -4864,6 +4867,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
      layer, so while one is up we give html/body the page colour dimmed by it —
      the status bar dims together with the page, and is restored on close. */
   var tintSaved = null, themeSaved = null;
+  var STEPBACK = [13, 17, 23];                           // v3.4.4: motion.css — the backdrop round a full-screen stepped back (#0D1117)
   function rgba(s) { var m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?/.exec(s || ''); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null; }
   function theme(col) {                                  // v2.8.1: theme-color follows a full-screen too (iOS / Android chrome)
     var m = doc.querySelector('meta[name="theme-color"]'); if (!m) return;
@@ -4906,7 +4910,11 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
     }
     var col = tintSaved[2].slice(0, 3), fullCol = null;
     layers.forEach(function (el) {                       // stacked scrims compound; a full-screen (once up) resets to its surface
-      if (fullScreen(el)) { var f = rgba(getComputedStyle(el).backgroundColor); if (f && f[3] > 0.5) { col = f.slice(0, 3); fullCol = col; } return; }
+      if (fullScreen(el)) {
+        if (el.classList.contains('sm-behind')) { col = STEPBACK.slice(); fullCol = col; return; }   // v3.4.4: stepped back (motion 09·10) → the dark backdrop shows at the top
+        var f = rgba(getComputedStyle(el).backgroundColor); if (f && f[3] > 0.5) { col = f.slice(0, 3); fullCol = col; } return;
+      }
+      if (el.hasAttribute('data-motion-stacked')) return;  // v3.4.4: a sheet over a sheet keeps its scrim clear (motion: one scrim only)
       var sc = el.__bs.scrim; if (!sc) return;
       var c = rgba(getComputedStyle(sc).getPropertyValue('--bs-scrim-c')) || [13, 17, 23, 0.24];
       col = [0, 1, 2].map(function (k) { return c[k] * c[3] + col[k] * (1 - c[3]); });

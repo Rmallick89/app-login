@@ -87,4 +87,7 @@ header “Today · Thu, 17 Dec”. Only `docket.html` and `sw.js` changed.
 longer put over tappable cards, which iOS treated as a drag on the switch (haptics v1.3.0, every page). A card tap still
 opens the job, without a tick; its buttons still tick.
 
+**2026-12-17 · status bar (v2.79 content):** with a sheet over a sheet (a list over a full-height editor) the status bar now
+matches the dark backdrop at the top of the screen instead of a dimmed white (bottom sheet js v3.4.4).
+
 Limits on iPhone: no tap vibration (iOS doesn't allow it for web apps); the status bar is the standard light bar.
