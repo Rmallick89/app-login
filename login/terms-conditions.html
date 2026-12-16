@@ -1338,10 +1338,16 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
 })(window);
 </script>
 <!-- ▲ COMPONENT · motion -->
-<!-- ▼ COMPONENT · haptics v1.2.2 · verbatim copy of App-components/Haptics/haptics.js — a light tick on every tap that acts (do not edit here) -->
+<!-- ▼ COMPONENT · haptics v1.3.0 · verbatim copy of App-components/Haptics/haptics.js — a light tick on every tap that acts (do not edit here) -->
 <script data-component="haptics">
 /* ═══════════════════════════════════════════════════════════════════════
-   SHINE · HAPTICS  (App-components/Haptics · ShineHaptics)               v1.2.2
+   SHINE · HAPTICS  (App-components/Haptics · ShineHaptics)               v1.3.0
+   v1.3.0 (user 2026-12-17, on the iPhone preview: "I'm not able to scroll on my jobs & docket tab") · a CARD is a scroll surface,
+            not a switch: the invisible switch is no longer put over a tappable card (.card--interactive — job cards, the
+            expired row, company tiles…, or anything marked data-haptic-surface). iOS treats a drag that starts on a switch as
+            the switch's own gesture, so a list made of tappable cards could not be scrolled. A card's tap still works (it
+            opens the job); on an iPhone it no longer ticks. Its buttons (Save, Apply…) keep their switch and their tick.
+            Android is unchanged (it never used the switch).
    v1.2.2 (user 2026-12-13, on the iPhone preview: "when I close the menu, it takes me to the Profile page") · the switch's
             click on an iPhone can come without a position, so the hand-off fell back to the switch's own host (the menu's
             profile header, under the ✕). Now the finger's own position is kept (pointer / touch end) and used when the
@@ -1378,7 +1384,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
 (function (global) {
   'use strict';
   if (global.ShineHaptics) return;
-  var doc = global.document, VERSION = '1.2.2', GAP = 80, last = 0;
+  var doc = global.document, VERSION = '1.3.0', GAP = 80, last = 0;
   var N = global.ShineNative && typeof global.ShineNative.haptic === 'function' ? global.ShineNative : null;   // the Android app
   var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var OVERLAY = IOS && !N && !!global.customElements && !!doc.documentElement.attachShadow;
@@ -1434,6 +1440,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
     (doc.head || doc.documentElement).appendChild(css);
 
     var SW = new WeakMap(), hosts = new Set();
+    var SURFACE = '.card--interactive, [data-haptic-surface]';         // v1.3.0: tappable cards — no switch (they must scroll under the finger)
     var make = function (host) {
       var hx = doc.createElement('shine-haptic'); hx.setAttribute('aria-hidden', 'true');
       var root = hx.attachShadow({ mode: 'closed' });
@@ -1447,6 +1454,7 @@ html .bs.sm-instant, html .bs-scrim.sm-instant { transition: none !important; }
     var isHost = function (el) {                                         // a tappable thing that can hold the switch
       if (!el || el.nodeType !== 1 || NO_KIDS.test(el.tagName) || !(el instanceof HTMLElement)) return false;
       if (el.closest('[data-haptic="off"], .bs-scrim')) return false;
+      if (el.matches(SURFACE)) return false;                            // v1.3.0: a card is a scroll surface — a switch over it would take the drag
       if (el.querySelector(TYPING)) return false;                       // never over a field you type in (the keyboard needs the real tap)
       if (el.tagName === 'LABEL') { var c = el.control; return !!c && /^(checkbox|radio)$/i.test(c.type || ''); }
       if (el.matches(ACT)) return true;

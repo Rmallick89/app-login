@@ -83,4 +83,8 @@ Only `profile.html` and `sw.js` changed.
 company, its logo, the Required skills and one Apply →; matched jobs “Role That Matches Your Profile” with Save · Apply →; the
 header “Today · Thu, 17 Dec”. Only `docket.html` and `sw.js` changed.
 
+**2026-12-17 · scrolling (v2.78 content):** My Jobs and Docket scroll again — the haptics switch (the tap's tick) is no
+longer put over tappable cards, which iOS treated as a drag on the switch (haptics v1.3.0, every page). A card tap still
+opens the job, without a tick; its buttons still tick.
+
 Limits on iPhone: no tap vibration (iOS doesn't allow it for web apps); the status bar is the standard light bar.
