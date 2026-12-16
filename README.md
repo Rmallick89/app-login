@@ -70,4 +70,9 @@ Built from the pages the same way as above; the Android APK is rebuilt to v2.29 
 **2026-12-13 · Job Alerts (v2.67 content):** ☰ › Job Alerts opens `job-alerts.html` — alert cards (name · added date · ⋯
 View details / Edit / Delete · "N new jobs found" · View jobs), create up to 5, several keywords and cities per alert.
 
+**2026-12-16 · Profile (v2.75 content):** the Me tab's Profile page (`profile.html` v1.52) — Your Resume keeps up to 3
+resumes (one card, ⋮ Make default / View / Delete, Expand), the Profile Strength widget of `profile widget (exp)/profile-C1-S1B.html`
+(87 · Verify now → Add photo → Add link → Add details → all set), the editors as the onboarding, and 36-pt icon buttons on the
+section heads. Only `profile.html` and the offline cache (`sw.js`) changed.
+
 Limits on iPhone: no tap vibration (iOS doesn't allow it for web apps); the status bar is the standard light bar.
